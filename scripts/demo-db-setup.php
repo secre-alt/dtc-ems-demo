@@ -5,7 +5,7 @@
 //   php scripts/demo-db-setup.php C:\path\to\centralized_enrollment_for_DTC
 //
 // It creates <app>/.env.demo (if missing), creates a "<name>_demo" database,
-// migrates it, adds fictional staff accounts and class sections, and writes
+// migrates it, adds fictional staff and alumni accounts and class sections, and writes
 // demo.local.json for the recorder. It refuses to touch any other database.
 
 function stop(string $message): never
@@ -130,7 +130,7 @@ DB::transaction(function () use (&$accounts, $password) {
         Spatie\Permission\Models\Role::firstOrCreate(['name' => $role]);
     }
 
-    foreach (['registrar' => 'Demo Registrar', 'cashier' => 'Demo Cashier'] as $role => $name) {
+    foreach (['registrar' => 'Demo Registrar', 'cashier' => 'Demo Cashier', 'alumni' => 'Demo Alumni'] as $role => $name) {
         $email = "demo.{$role}@example.test";
         $secret = $password();
         $user = App\Models\User::where('email', $email)->first() ?? new App\Models\User();
@@ -201,15 +201,25 @@ DB::transaction(function () use (&$accounts, $password) {
     }
 });
 
+// Keeps your own local address (another port, for example) when run again.
+$configPath = dirname(__DIR__).'/demo.local.json';
+$previous = is_file($configPath) ? json_decode((string) file_get_contents($configPath), true) : null;
+$baseUrl = $previous['baseUrl'] ?? '';
+if (! in_array(parse_url((string) $baseUrl, PHP_URL_HOST), ['127.0.0.1', 'localhost', '[::1]'], true)) {
+    $baseUrl = 'http://127.0.0.1:8000';
+}
+
 $config = [
     'syntheticDataOnly' => true,
-    'baseUrl' => 'http://127.0.0.1:8000',
+    'baseUrl' => $baseUrl,
     'mailLog' => str_replace('\\', '/', storage_path('logs/laravel.log')),
     'program' => 'BS Information Systems',
     'applicantPassword' => $password(),
     'registrar' => $accounts['registrar'],
     'cashier' => $accounts['cashier'],
+    'alumni' => $accounts['alumni'],
 ];
-file_put_contents(dirname(__DIR__).'/demo.local.json', json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
+file_put_contents($configPath, json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
 
 echo "Demo database \"{$database}\" is ready. Wrote demo.local.json (private, ignored by Git).\n";
+echo "The recorder will use {$baseUrl}.\n";

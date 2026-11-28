@@ -34,12 +34,24 @@ New screenshots are excluded from Git and held behind review flags. Keep capture
 - Run `npm run sfx` after changing shots or timing.
 - Captures are taken at 2x (3840 x 2160). Older 1x captures still validate, with a warning.
 
-## Live demo pilot (real interaction recording)
+## Document request flow (LiveDemoPilot, real recording)
 
-1. Start the local app. In `capture.local.json`, use a synthetic alumni account and `syntheticDataOnly: true`.
-2. `npm run record` records the document request wizard. It never submits, and blocks all writes except login.
-3. Watch `public/assets/recordings/document-request.webm` for private data (ignored by Git).
-4. `npm run dev`, then open the `LiveDemoPilot` composition. The camera follows each click, with click and key sounds.
+Records an alumni request → Registrar assessment and preparation → Cashier walk-in payment → ready and release → the alumni's released status.
+
+It creates records, so it uses the **same separate demo database** as the full enrollment flow below. The request is paid at the Cashier, so no GCash QR, reference or proof file is needed.
+
+1. Run the demo database setup (step 1 below). Run it again if your `demo.local.json` has no `alumni` account. It keeps your local address and port, and gives the demo accounts new passwords.
+2. Start the demo app (step 2 below) on the address in `demo.local.json`.
+3. Record, then preview:
+
+   ```powershell
+   npm run record
+   npm run dev
+   ```
+
+   Open the `LiveDemoPilot` composition. Render it with `npx remotion render LiveDemoPilot out/dtc-ems-document-flow.mp4`.
+
+The recorder signs in the three demo accounts before it allows any change. Clips are saved in `public/assets/recordings/document-flow/` (ignored by Git). If a step fails, the terminal names it and saves `error-<step>.png` there. Watch the video before sharing it.
 
 ## Full enrollment flow (real recording)
 

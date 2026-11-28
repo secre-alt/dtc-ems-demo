@@ -19,7 +19,6 @@ import { theme } from "./config/theme";
 const FPS = 30;
 const ZOOM = 1.4;
 const CARD = 66;
-const FOLDER = "assets/recordings/flow";
 const ease = Easing.bezier(0.45, 0, 0.1, 1);
 const clamp = {
   extrapolateLeft: "clamp",
@@ -42,26 +41,38 @@ type Scene = {
   end: number;
   events: Event[];
 };
-type Flow = { width: number; height: number; scenes: Scene[] };
-export type FlowDemoProps = { flow: Flow | null };
+type Flow = {
+  width: number;
+  height: number;
+  scenes: Scene[];
+  // Where the clips are, inside public/.
+  folder: string;
+};
+export type FlowDemoProps = {
+  flow: Flow | null;
+  // The npm script that records this video.
+  command: string;
+};
 
 // Stops just short of the last frame, so a clip never runs past its video.
 const clipFrames = (scene: Scene) =>
   Math.floor((scene.end - scene.trim - 0.5) * FPS);
 
 // The recordings are private and ignored by Git, so they load at run time.
-export const flowDemoMetadata: CalculateMetadataFunction<
-  FlowDemoProps
-> = async () => {
-  const response = await fetch(staticFile(`${FOLDER}/flow.json`));
-  const flow: Flow | null = response.ok ? await response.json() : null;
-  return {
-    props: { flow },
-    durationInFrames: flow
-      ? flow.scenes.reduce((sum, scene) => sum + CARD + clipFrames(scene), 0)
-      : 90,
+export const flowMetadata =
+  (folder: string): CalculateMetadataFunction<FlowDemoProps> =>
+  async ({ props }) => {
+    const response = await fetch(staticFile(`${folder}/flow.json`));
+    const flow: Flow | null = response.ok
+      ? { ...(await response.json()), folder }
+      : null;
+    return {
+      props: { ...props, flow },
+      durationInFrames: flow
+        ? flow.scenes.reduce((sum, scene) => sum + CARD + clipFrames(scene), 0)
+        : 90,
+    };
   };
-};
 
 // Glides in shortly before each click and pulls back to show each result.
 const camera = (time: number, events: Event[], flow: Flow) => {
@@ -219,7 +230,7 @@ const Clip = ({ scene, flow }: { scene: Scene; flow: Flow }) => {
         style={{ transformOrigin: `${x * 100}% ${y * 100}%`, scale: `${zoom}` }}
       >
         <Video
-          src={staticFile(`${FOLDER}/${scene.file}`)}
+          src={staticFile(`${flow.folder}/${scene.file}`)}
           trimBefore={Math.round(scene.trim * fps)}
           muted
         />
@@ -278,7 +289,7 @@ const Clip = ({ scene, flow }: { scene: Scene; flow: Flow }) => {
   );
 };
 
-export const FlowDemo = ({ flow }: FlowDemoProps) => {
+export const FlowDemo = ({ flow, command }: FlowDemoProps) => {
   if (!flow) {
     return (
       <AbsoluteFill
@@ -290,7 +301,7 @@ export const FlowDemo = ({ flow }: FlowDemoProps) => {
           fontSize: 44,
         }}
       >
-        No recording yet. Run: npm run record:flow
+        No recording yet. Run: {command}
       </AbsoluteFill>
     );
   }

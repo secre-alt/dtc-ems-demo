@@ -4,32 +4,10 @@
 //
 // This one WRITES records, so it only runs against the demo database prepared
 // by scripts/demo-db-setup.php.
-import { chromium } from "playwright";
-import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
-import { createActor, overlay, size } from "./lib/stage.mjs";
-import { findFlashEnd, flash } from "./lib/sync.mjs";
+import { readFile, stat } from "node:fs/promises";
+import { createRecorder, loadDemoConfig } from "./lib/recorder.mjs";
 
-const config = JSON.parse(
-  await readFile("demo.local.json", "utf8").catch(() => {
-    throw new Error(
-      "demo.local.json is missing. Run scripts/demo-db-setup.php first.",
-    );
-  }),
-);
-const base = new URL(config.baseUrl);
-if (!["127.0.0.1", "localhost", "[::1]"].includes(base.hostname))
-  throw new Error("Recording is restricted to the local application.");
-for (const role of ["registrar", "cashier"]) {
-  const account = config[role];
-  if (
-    config.syntheticDataOnly !== true ||
-    !account?.email?.endsWith("@example.test") ||
-    !account.password
-  )
-    throw new Error(
-      "demo.local.json must contain the generated @example.test demo accounts.",
-    );
-}
+const { config, base } = await loadDemoConfig(["registrar", "cashier"]);
 
 const stamp = Date.now().toString(36);
 const applicant = {
@@ -39,10 +17,6 @@ const applicant = {
   email: `demo.applicant.${stamp}@example.test`,
   password: config.applicantPassword,
 };
-
-const out = "public/assets/recordings/flow";
-await rm(out, { recursive: true, force: true });
-await mkdir(out, { recursive: true });
 
 const logStart = await stat(config.mailLog).then(
   (s) => s.size,
@@ -85,41 +59,14 @@ const flowWrites = [
   /^\/cashier\/payments\/\d+$/,
   /^\/notifications\/student-welcome$/,
 ];
-let writesEnabled = false;
 
-const browser = await chromium.launch({
-  channel: process.env.BROWSER_CHANNEL ?? "msedge",
+const recorder = await createRecorder({
+  config,
+  base,
+  out: "public/assets/recordings/flow",
+  writes: flowWrites,
 });
-
-const newContext = async () => {
-  const context = await browser.newContext({
-    viewport: size,
-    locale: "en-US",
-    timezoneId: "Asia/Manila",
-    recordVideo: { dir: `${out}/raw`, size },
-  });
-  await context.route("**/*", (route) => {
-    const request = route.request();
-    const url = new URL(request.url());
-    if (["GET", "HEAD"].includes(request.method())) return route.continue();
-    const allowed =
-      url.origin === base.origin &&
-      (url.pathname === "/login" ||
-        (writesEnabled && flowWrites.some((path) => path.test(url.pathname))));
-    return allowed ? route.continue() : route.abort();
-  });
-  await context.addInitScript(overlay);
-  return context;
-};
-
-const href = (path) => new URL(path, base).href;
-const pathOf = (page) => new URL(page.url()).pathname;
-const expectPath = (page, pattern) => {
-  if (!pattern.test(pathOf(page)))
-    throw new Error(
-      `Expected a page matching ${pattern}, got ${pathOf(page).replace(/(set-password\/).+/, "$1…")}`,
-    );
-};
+const { href, expectPath, record } = recorder;
 
 // Signs in on the current page, which shows the sign-in dialog.
 const fillLogin = async (actor, account) => {
@@ -128,115 +75,18 @@ const fillLogin = async (actor, account) => {
   await actor.submit('#dtcSignInForm button[type="submit"]');
 };
 
-// Off camera: sign a staff member in. These accounts exist ONLY in the demo
-// database, so a failed sign-in means this is not the demo app.
-const signInStaff = async (role, landing) => {
-  const context = await newContext();
-  const page = await context.newPage();
-  page.setDefaultTimeout(30000);
-  await page.goto(href("/login"));
-  await page.locator("#modal_email").fill(config[role].email);
-  await page
-    .locator('#dtcSignInForm [name="password"]')
-    .fill(config[role].password);
-  await Promise.all([
-    page.waitForNavigation({ waitUntil: "load" }),
-    page.locator('#dtcSignInForm button[type="submit"]').click(),
-  ]);
-  if (!landing.test(pathOf(page))) {
-    const said = await page
-      .locator(".dtc-modal-error:visible, .alert-danger:visible")
-      .allInnerTexts()
-      .catch(() => []);
-    throw new Error(
-      [
-        `The demo ${role} could not sign in at ${base.origin}.`,
-        `Page reached: ${pathOf(page)} ("${await page.title()}")`,
-        said.length ? `Page says: ${said.join(" | ").trim()}` : "",
-        'Stop your normal app, then start the DEMO app on this port with $env:APP_ENV="demo". Nothing was changed.',
-      ]
-        .filter(Boolean)
-        .join("\n"),
-    );
-  }
-  await page.close();
-  await page.video().delete();
-  return context;
-};
-
-const scenes = [];
-// The last measured gap between the recorder clock and the video.
-let lastOffset = 0;
-const record = async (context, id, title, role, path, play) => {
-  const page = await context.newPage();
-  page.setDefaultTimeout(30000);
-  const actor = createActor(page);
-  try {
-    if (path) await page.goto(href(path), { waitUntil: "load" });
-    await page.evaluate(() => document.fonts.ready);
-    await actor.wait(500);
-    await page.mouse.move(1300, 760);
-    const marker = await flash(actor);
-    let trim = actor.now();
-    await actor.wait(1200);
-    const start = await play(actor, page);
-    // A clip may ask to begin later, once its first page has loaded.
-    if (start) trim = start;
-    await actor.wait(1200);
-    const end = actor.now();
-    const video = page.video();
-    await page.close();
-    const file = `${String(scenes.length + 1).padStart(2, "0")}-${id}.webm`;
-    await video.saveAs(`${out}/${file}`);
-    await video.delete();
-    const found = await findFlashEnd(browser, `${out}/${file}`, marker + 30);
-    // A missed flash only affects timing, and the step has already changed the
-    // demo records, so keep going instead of throwing the whole run away.
-    if (found === null)
-      console.warn(
-        `! ${title}: timing flash not found. Check that sounds and zooms line up in this clip.`,
-      );
-    // Convert every recorder time into a time inside the video file.
-    const offset = found === null ? lastOffset : marker - found;
-    lastOffset = offset;
-    scenes.push({
-      id,
-      title,
-      role,
-      file,
-      trim: trim - offset,
-      end: end - offset,
-      events: actor.events.map((event) => ({
-        ...event,
-        time: event.time - offset,
-      })),
-    });
-    console.log(`✓ ${title} (${(end - trim).toFixed(1)}s)`);
-  } catch (error) {
-    await page.screenshot({ path: `${out}/error-${id}.png` }).catch(() => {});
-    const messages = await page
-      .locator(
-        ".alert-danger:visible, .wiz-err-msg:visible, .dtc-modal-error:visible, .invalid-feedback:visible",
-      )
-      .allInnerTexts()
-      .catch(() => []);
-    console.error(
-      `✗ Step "${title}" failed. Screenshot: ${out}/error-${id}.png`,
-    );
-    if (messages.length) console.error(`  Page says: ${messages.join(" | ")}`);
-    throw error;
-  }
-};
-
 const confirmDialog = (actor) => actor.submit("#dtcConfirmOk");
 const search = (path) =>
   `${path}?search=${encodeURIComponent(applicant.email)}`;
 
 try {
-  const registrar = await signInStaff("registrar", /^\/registrar\/dashboard$/);
-  const cashier = await signInStaff("cashier", /^\/cashier\/dashboard$/);
-  writesEnabled = true;
-  const visitor = await newContext();
+  const registrar = await recorder.signIn(
+    "registrar",
+    /^\/registrar\/dashboard$/,
+  );
+  const cashier = await recorder.signIn("cashier", /^\/cashier\/dashboard$/);
+  recorder.enableWrites();
+  const visitor = await recorder.newContext();
 
   await record(
     visitor,
@@ -430,15 +280,7 @@ try {
     },
   );
 
-  await writeFile(
-    `${out}/flow.json`,
-    JSON.stringify({ ...size, scenes }, null, 2) + "\n",
-  );
-  await rm(`${out}/raw`, { recursive: true, force: true });
-  const total = scenes.reduce((sum, scene) => sum + scene.end - scene.trim, 0);
-  console.log(
-    `Recorded ${scenes.length} steps, ${total.toFixed(0)}s. Watch the clips before sharing the video.`,
-  );
+  await recorder.save();
 } finally {
-  await browser.close();
+  await recorder.close();
 }

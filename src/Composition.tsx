@@ -1,8 +1,7 @@
 import { Composition } from "remotion";
 import { DTCEMSDemo } from "./DTCEMSDemo";
 import { video } from "./config/timeline";
-import { LiveDemo, liveDemoMetadata } from "./LiveDemo";
-import { FlowDemo, flowDemoMetadata } from "./FlowDemo";
+import { FlowDemo, flowMetadata } from "./FlowDemo";
 
 export const MyComposition = () => {
   return (
@@ -22,18 +21,18 @@ export const MyComposition = () => {
         fps={30}
         width={1920}
         height={1080}
-        defaultProps={{ flow: null }}
-        calculateMetadata={flowDemoMetadata}
+        defaultProps={{ flow: null, command: "npm run record:flow" }}
+        calculateMetadata={flowMetadata("assets/recordings/flow")}
       />
       <Composition
         id="LiveDemoPilot"
-        component={LiveDemo}
+        component={FlowDemo}
         durationInFrames={90}
         fps={30}
         width={1920}
         height={1080}
-        defaultProps={{ recording: null }}
-        calculateMetadata={liveDemoMetadata}
+        defaultProps={{ flow: null, command: "npm run record" }}
+        calculateMetadata={flowMetadata("assets/recordings/document-flow")}
       />
     </>
   );
