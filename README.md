@@ -36,7 +36,7 @@ New screenshots are excluded from Git and held behind review flags. Keep capture
 
 ## Video style (both real-recording videos)
 
-`LiveDemoPilot` and `FullFlowDemo` share a brand opening, step titles that shrink into a header above the recording, and a closing group of real frames. These are adapted from three shot recipes in [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) (Apache-2.0): `brand-ink-open`, `title-demote-to-label` and `outro-group-photo-launch`. Changing the style does not require recording again. Opening and closing lines are in `src/Composition.tsx`, header names are in `src/FlowDemo.tsx`, and the bundled font is listed in `public/assets/fonts/LICENSES.txt`.
+`LiveDemoPilot` and `FullFlowDemo` share a brand opening, step titles that shrink into a header above the recording, and a closing group of real frames. These are adapted from three shot recipes in [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) (Apache-2.0): `brand-ink-open`, `title-demote-to-label` and `outro-group-photo-launch`. The recording itself plays on a 3D screen (`src/components/flow/Stage3D.tsx`): it swings in, turns toward each click, turns nearly flat when zoomed in so the form stays readable, and swings away when the step ends. Changing the style does not require recording again. Opening and closing lines are in `src/Composition.tsx`, header names are in `src/FlowDemo.tsx`, and the bundled font is listed in `public/assets/fonts/LICENSES.txt`.
 
 ## Document request flow (LiveDemoPilot, real recording)
 

@@ -18,11 +18,12 @@ import {
 } from "./components/Interaction";
 import { ENDING, Ending } from "./components/flow/Ending";
 import { OPENING, Opening } from "./components/flow/Opening";
+import { Stage3D } from "./components/flow/Stage3D";
 import { DEMOTE, HEADER, StepTitle } from "./components/flow/StepTitle";
 import { FPS, clamp, ease, font } from "./components/flow/shared";
 import { theme } from "./config/theme";
 
-const ZOOM = 1.4;
+const ZOOM = 1.3;
 // How long each step's title takes before its recording starts.
 const CARD = 76;
 
@@ -142,10 +143,6 @@ const LABELS: Record<string, string> = {
 };
 const labelOf = (scene: Scene) => LABELS[scene.id] ?? scene.title;
 
-// The recording sits under the header, so labels never cover the app.
-const STAGE_HEIGHT = 1080 - HEADER;
-const STAGE_WIDTH = (STAGE_HEIGHT * 16) / 9;
-
 // One step: its title, which becomes the header, then the real recording.
 const Step = ({
   scene,
@@ -159,6 +156,7 @@ const Step = ({
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const playing = frame - CARD;
+  const end = CARD + clipFrames(scene);
   const time = scene.trim + Math.max(0, playing) / fps;
   const { x, y, zoom } = camera(time, scene.events, flow);
   const { sounds, done } = soundsFor(scene.events);
@@ -169,11 +167,6 @@ const Step = ({
         easing: Easing.bezier(0.25, 0.8, 0.25, 1),
       })
     : 1;
-  // The screen grows in while the title is still on its way to the header.
-  const grow = interpolate(frame, [DEMOTE + 12, CARD - 1], [0, 1], {
-    ...clamp,
-    easing: ease,
-  });
   const chips = interpolate(frame, [DEMOTE + 18, DEMOTE + 28], [0, 1], clamp);
   const progress = interpolate(
     playing,
@@ -192,20 +185,11 @@ const Step = ({
   return (
     <AbsoluteFill style={{ backgroundColor: theme.paper, fontFamily: font }}>
       <Audio src={staticFile("assets/audio/chapter.wav")} volume={0.8} />
-      <div
-        style={{
-          position: "absolute",
-          left: (1920 - STAGE_WIDTH) / 2,
-          top: HEADER,
-          width: STAGE_WIDTH,
-          height: STAGE_HEIGHT,
-          overflow: "hidden",
-          borderRadius: "16px 16px 0 0",
-          backgroundColor: "#fff",
-          boxShadow: "0 8px 40px rgba(15,23,42,.14)",
-          opacity: grow,
-          translate: `0px ${(1 - grow) * 30}px`,
-        }}
+      <Stage3D
+        pose={{ x, y, near: (zoom - 1) / (ZOOM - 1) }}
+        // Arrives while the title is still on its way to the header.
+        enter={[DEMOTE + 10, CARD + 14]}
+        leave={[end - 14, end]}
       >
         {/* An origin inside the frame never exposes an empty edge. */}
         <AbsoluteFill
@@ -222,7 +206,7 @@ const Step = ({
             </Sequence>
           </Freeze>
         </AbsoluteFill>
-      </div>
+      </Stage3D>
       <StepTitle
         frame={frame}
         step={step}
