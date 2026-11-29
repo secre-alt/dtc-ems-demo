@@ -174,6 +174,19 @@ export const createActor = (page) => {
     await wait(hold);
   };
 
+  // The camera moves in on a result, without a click.
+  const look = async (selector, hold = 2200) => {
+    const box = await page.locator(selector).first().boundingBox();
+    // The camera starts moving 0.9 seconds before this time.
+    events.push({
+      type: "look",
+      time: now() + 0.9,
+      x: box.x + box.width / 2,
+      y: box.y + box.height / 2,
+    });
+    await wait(900 + hold);
+  };
+
   return {
     page,
     events,
@@ -186,5 +199,6 @@ export const createActor = (page) => {
     choose,
     setValue,
     wide,
+    look,
   };
 };

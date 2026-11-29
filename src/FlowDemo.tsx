@@ -28,7 +28,7 @@ const ZOOM = 1.3;
 const CARD = 76;
 
 type Event = {
-  type: "click" | "key" | "wide";
+  type: "click" | "key" | "wide" | "look";
   time: number;
   x?: number;
   y?: number;
@@ -82,12 +82,13 @@ export const flowMetadata =
     };
   };
 
-// Glides in shortly before each click and pulls back to show each result.
+// Glides in shortly before each click or look, and pulls back to show each result.
 const camera = (time: number, events: Event[], flow: Flow) => {
   let state = { x: 0.5, y: 0.5, zoom: 1 };
   for (const event of events) {
     if (event.type === "key") continue;
-    const click = event.type === "click";
+    // A "look" moves in like a click does.
+    const click = event.type === "click" || event.type === "look";
     const p = interpolate(
       time,
       click
@@ -110,7 +111,12 @@ const camera = (time: number, events: Event[], flow: Flow) => {
 // the success sound instead.
 const soundsFor = (events: Event[]) => {
   const done = events.filter((event) => event.type === "wide").at(-1);
-  const sounds: SoundEvent[] = events.map((event) => ({
+  // A "look" is only a camera move, so it makes no sound.
+  const heard = events.filter(
+    (event): event is Event & { type: SoundEvent["type"] } =>
+      event.type !== "look",
+  );
+  const sounds: SoundEvent[] = heard.map((event) => ({
     // A whoosh is loudest in its middle. This puts that on the fastest part of
     // the camera's pull back.
     time:
@@ -140,6 +146,11 @@ const LABELS: Record<string, string> = {
   sections: "Assign sections",
   approval: "Approve enrollment",
   certificate: "Get certificate",
+  booking: "Book consultation",
+  confirmation: "Confirm request",
+  confirmed: "See confirmation",
+  visit: "Record the visit",
+  completed: "Visit completed",
 };
 const labelOf = (scene: Scene) => LABELS[scene.id] ?? scene.title;
 

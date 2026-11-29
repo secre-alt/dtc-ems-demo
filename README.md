@@ -34,9 +34,9 @@ New screenshots are excluded from Git and held behind review flags. Keep capture
 - Run `npm run sfx` after changing shots or timing.
 - Captures are taken at 2x (3840 x 2160). Older 1x captures still validate, with a warning.
 
-## Video style (both real-recording videos)
+## Video style (all real-recording videos)
 
-`LiveDemoPilot` and `FullFlowDemo` share a brand opening, step titles that shrink into a header above the recording, and a closing group of real frames. These are adapted from three shot recipes in [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) (Apache-2.0): `brand-ink-open`, `title-demote-to-label` and `outro-group-photo-launch`. The recording itself plays on a 3D screen (`src/components/flow/Stage3D.tsx`): it swings in, turns toward each click, turns nearly flat when zoomed in so the form stays readable, and swings away when the step ends. Changing the style does not require recording again. Opening and closing lines are in `src/Composition.tsx`, header names are in `src/FlowDemo.tsx`, and the bundled font is listed in `public/assets/fonts/LICENSES.txt`.
+`LiveDemoPilot`, `FullFlowDemo` and `AppointmentDemo` share a brand opening, step titles that shrink into a header above the recording, and a closing group of real frames. These are adapted from three shot recipes in [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) (Apache-2.0): `brand-ink-open`, `title-demote-to-label` and `outro-group-photo-launch`. The recording itself plays on a 3D screen (`src/components/flow/Stage3D.tsx`): it swings in, turns toward each click, turns nearly flat when zoomed in so the form stays readable, and swings away when the step ends. Changing the style does not require recording again. Opening and closing lines are in `src/Composition.tsx`, header names are in `src/FlowDemo.tsx`, and the bundled font is listed in `public/assets/fonts/LICENSES.txt`.
 
 ## Document request flow (LiveDemoPilot, real recording)
 
@@ -56,6 +56,25 @@ It creates records, so it uses the **same separate demo database** as the full e
    Open the `LiveDemoPilot` composition. Render it with `npx remotion render LiveDemoPilot out/dtc-ems-document-flow.mp4`.
 
 The recorder signs in the three demo accounts before it allows any change. Clips are saved in `public/assets/recordings/document-flow/` (ignored by Git). If a step fails, the terminal names it and saves `error-<step>.png` there. Watch the video before sharing it.
+
+## Appointments (AppointmentDemo, real recording)
+
+Records the Registrar consultation flow: an alumni books → the Registrar confirms → the alumni sees it confirmed → the Registrar checks them in, saves a staff-only note (in the **Details** window) and completes the visit → the alumni sees it completed.
+
+Your app needs the consultation appointments feature (the **Book Appointment** page at `/portal/advising`). It uses the **same separate demo database** as the full enrollment flow below.
+
+1. Run the demo database setup (step 1 below) **on the day you record**. It prints the appointment time it opened for today, because check-in works only on the appointment date. Record before that time. The video shows this time, so run the setup during office hours if you want it to look natural.
+2. Start the demo app (step 2 below) on the address in `demo.local.json`.
+3. Record, then preview:
+
+   ```powershell
+   npm run record:appointments
+   npm run dev
+   ```
+
+   Open the `AppointmentDemo` composition. Render it with `npx remotion render AppointmentDemo out/dtc-ems-appointments.mp4`.
+
+Clips are saved in `public/assets/recordings/appointment-flow/` (ignored by Git). If a step fails, the terminal names it and saves `error-<step>.png` there. Watch the video before sharing it.
 
 ## Full enrollment flow (real recording)
 

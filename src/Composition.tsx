@@ -34,6 +34,21 @@ export const MyComposition = () => {
         }}
         calculateMetadata={flowMetadata("assets/recordings/document-flow")}
       />
+      <Composition
+        id="AppointmentDemo"
+        component={FlowDemo}
+        durationInFrames={90}
+        fps={30}
+        width={1920}
+        height={1080}
+        defaultProps={{
+          flow: null,
+          command: "npm run record:appointments",
+          subtitle: "Registrar consultations, from booking to completion",
+          signoff: "Every consultation, booked and tracked.",
+        }}
+        calculateMetadata={flowMetadata("assets/recordings/appointment-flow")}
+      />
     </>
   );
 };
