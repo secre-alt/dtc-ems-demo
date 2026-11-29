@@ -1,6 +1,4 @@
 import { Composition } from "remotion";
-import { DTCEMSDemo } from "./DTCEMSDemo";
-import { video } from "./config/timeline";
 import { FlowDemo, flowMetadata } from "./FlowDemo";
 
 export const MyComposition = () => {
@@ -13,7 +11,12 @@ export const MyComposition = () => {
         fps={30}
         width={1920}
         height={1080}
-        defaultProps={{ flow: null, command: "npm run record:flow" }}
+        defaultProps={{
+          flow: null,
+          command: "npm run record:flow",
+          subtitle: "From application to Certificate of Registration",
+          signoff: "From application to enrolled student.",
+        }}
         calculateMetadata={flowMetadata("assets/recordings/flow")}
       />
       <Composition
@@ -23,7 +26,12 @@ export const MyComposition = () => {
         fps={30}
         width={1920}
         height={1080}
-        defaultProps={{ flow: null, command: "npm run record" }}
+        defaultProps={{
+          flow: null,
+          command: "npm run record",
+          subtitle: "Document requests, from submission to release",
+          signoff: "Every request, tracked to release.",
+        }}
         calculateMetadata={flowMetadata("assets/recordings/document-flow")}
       />
     </>

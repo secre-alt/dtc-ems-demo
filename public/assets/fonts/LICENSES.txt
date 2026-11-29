@@ -1,0 +1,4 @@
+Poppins (Medium and Bold)
+Copyright 2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins)
+Licensed under the SIL Open Font License, Version 1.1: https://scripts.sil.org/OFL
+The unmodified font files also carry this notice in their metadata.
