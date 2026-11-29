@@ -40,18 +40,18 @@ function write(name, seconds, peak, sample) {
   writeFileSync(`public/assets/audio/${name}.wav`, wav);
 }
 
-// A key press: a crisp tick, a low "thock", then a quieter release.
-const keystroke = (name, seconds, { body, tick, release, peak }) => {
+// A key press: an earshot-inspired physical key down with a quieter release.
+const keystroke = (name, seconds, { body, tick, release, peak, weight = 1 }) => {
   let last = 0;
   write(name, seconds, peak, (t) => {
     const white = noise();
     const crisp = white - last; // Removes the dull low end of the noise.
     last = white;
     return (
-      crisp * 0.45 * hit(t, 0, 420) +
-      sine(body, t) * 0.55 * hit(t, 0.001, 95) +
-      sine(tick, t) * 0.18 * hit(t, 0, 260) +
-      crisp * 0.16 * hit(t, release, 520)
+      crisp * 0.34 * hit(t, 0, 500) +
+      sine(body, t) * 0.62 * weight * hit(t, 0.001, 112) +
+      sine(tick, t) * 0.13 * hit(t, 0, 310) +
+      crisp * 0.11 * hit(t, release, 620)
     );
   });
 };
@@ -60,40 +60,41 @@ mkdirSync("public/assets/audio", { recursive: true });
 
 // Four slightly different keys, so typing does not sound like a machine.
 [
-  { body: 205, tick: 2300, release: 0.052, peak: 0.42 },
-  { body: 232, tick: 2750, release: 0.047, peak: 0.37 },
-  { body: 188, tick: 2050, release: 0.056, peak: 0.45 },
-  { body: 218, tick: 2520, release: 0.05, peak: 0.39 },
+  { body: 188, tick: 2050, release: 0.052, peak: 0.34 },
+  { body: 214, tick: 2460, release: 0.047, peak: 0.31 },
+  { body: 176, tick: 1900, release: 0.056, peak: 0.36 },
+  { body: 202, tick: 2290, release: 0.05, peak: 0.32 },
 ].forEach((key, i) => keystroke(`key-${i + 1}`, 0.09, key));
 keystroke("key-space", 0.12, {
   body: 128,
   tick: 1500,
   release: 0.07,
-  peak: 0.5,
+  peak: 0.4,
 });
 
 // A mouse button going down and coming back up.
 write(
   "click",
   0.13,
-  0.55,
+  0.4,
   (t) =>
-    noise() * 0.35 * hit(t, 0, 430) +
-    sine(1900, t) * 0.4 * hit(t, 0, 160) +
-    noise() * 0.2 * hit(t, 0.08, 500) +
-    sine(2500, t) * 0.22 * hit(t, 0.08, 220),
+    noise() * 0.28 * hit(t, 0, 520) +
+    sine(1650, t) * 0.34 * hit(t, 0, 210) +
+    sine(235, t) * 0.3 * hit(t, 0.002, 68) +
+    noise() * 0.12 * hit(t, 0.075, 600) +
+    sine(2200, t) * 0.16 * hit(t, 0.075, 260),
 );
 
 // Soft moving air for a new page or the next form step.
 let low = 0;
 let band = 0;
-write("whoosh", 0.45, 0.2, (t) => {
-  const arc = Math.sin((Math.PI * t) / 0.45);
-  const f = 2 * Math.sin((Math.PI * (300 + 1700 * arc)) / rate);
+write("whoosh", 0.34, 0.17, (t) => {
+  const arc = Math.sin((Math.PI * t) / 0.34);
+  const f = 2 * Math.sin((Math.PI * (500 + 2100 * arc)) / rate);
   low += f * band;
   const high = noise() - low - 0.9 * band;
   band += f * high;
-  return band * arc ** 2;
+  return band * arc ** 2.5;
 });
 
 // A weighty but quiet landing: a falling low tone with a soft tap on top. It
@@ -109,7 +110,7 @@ const thump = (t, at) => {
   );
 };
 // A step is finished. No musical notes: they sound like an alert.
-write("success", 0.36, 0.38, (t) => thump(t, 0));
+write("success", 0.3, 0.32, (t) => thump(t, 0));
 
 // Chapter card: air that builds, then lands as the title appears.
 const swish = (seconds, from, to) => {
@@ -125,5 +126,5 @@ const swish = (seconds, from, to) => {
   };
 };
 const rise = swish(0.4, 350, 1800);
-write("chapter", 0.75, 0.4, (t) => rise(t) * 0.5 + thump(t, 0.36));
+write("chapter", 0.68, 0.34, (t) => rise(t) * 0.42 + thump(t, 0.32));
 console.log("Wrote the click, keyboard, whoosh, success and chapter sounds");
