@@ -4,7 +4,7 @@ Editable Remotion 4.0.547 project for Danao Technological College, 1920 × 1080,
 
 | Video | What it shows | Record it with |
 | --- | --- | --- |
-| `PromoDemo` | A promo of about 72 seconds covering all three flows | uses the three recordings below |
+| `PromoDemo` | A promo of about 79 seconds covering all three flows | uses the three recordings below |
 | `FullFlowDemo` | Application to Certificate of Registration | `npm run record:flow` |
 | `LiveDemoPilot` | A document request, to release | `npm run record` |
 | `AppointmentDemo` | A Registrar consultation, to completion | `npm run record:appointments` |
@@ -36,10 +36,12 @@ The Laravel application is a read-only source. Keep capture.local.json and demo.
 `PromoDemo` is made from the same real recordings as the other three videos:
 
 1. **Opening:** a question types itself over floating paperwork illustrations, then "Meet", then the DTC logo and a glowing pill. Then one pill for each feature.
-2. **One chapter for each flow** (enrollment, documents, appointments): a title, a close-up of the main button being clicked, a few seconds of each highlight on a 3D screen, then a ring and check that name the result.
+2. **One chapter for each flow** (enrollment, documents, appointments): a title, a close-up of the main button being clicked, a few seconds of each highlight on a 3D screen with a click close-up, then a ring and check that name the result.
 3. **Ending:** the features are ticked off, then the closing words and the DTC name.
 
 The words and highlights of each chapter are in `CHAPTERS` in `src/PromoDemo.tsx`. A highlight names a recorded step and the moment of it to show. A flow that has not been recorded is left out, and so is a missing step. Check that the console shows no "leaves out" warning if you expect all three. The paperwork and the large buttons are drawn for the video and are not app screens. Highlights play a little faster than real time. The recorders stop with an error unless the app shows each result.
+
+**Click highlights:** on the key click of a highlight, the clip stops, the camera pushes in, the page blurs, the button lifts with a gold glow and a drawn hand presses it. Other clicks and the field being typed in get a gold outline. The recorders save each button's size for this. A recording made before they did shows a round spotlight instead, so record that flow again to outline the exact button. Watch each close-up: if one shows the wrong page, the clip's timing is off, so record that flow again.
 
 **Sound:** original music at 100 beats a minute and original effects, made by `scripts/generate-promo-audio.py` (needs Python with numpy; the finished files are included). Each part of the video lasts a whole number of beats (`src/components/promo/beat.ts`), so cuts land on the beat. The music level is `MUSIC` in `src/PromoDemo.tsx` and the effects level is `LEVEL` in `src/components/promo/Cue.tsx`.
 

@@ -5,6 +5,7 @@ import { theme } from "../../config/theme";
 import { clamp, ease, font } from "../flow/shared";
 import { Backdrop } from "./Backdrop";
 import { Cue } from "./Cue";
+import { Hand } from "./Hand";
 import { Kinetic } from "./Kinetic";
 import { BEAT } from "./beat";
 
@@ -207,25 +208,12 @@ export const HeroButton = ({ label }: { label: string }) => {
             {label}
           </div>
         </AbsoluteFill>
-        <svg
-          width={96}
-          height={116}
-          viewBox="0 0 30 36"
-          style={{
-            position: "absolute",
-            left: 1760 - 640 * travel,
-            top: 1080 - 480 * travel,
-            scale: String(1 - 0.14 * press),
-            filter: "drop-shadow(0 10px 18px rgba(0,0,0,.5))",
-          }}
-        >
-          <path
-            d="M2 2V29L9 22L15 34L21 31L15 20H27Z"
-            fill="#fff"
-            stroke="#0B1020"
-            strokeWidth={2}
-          />
-        </svg>
+        <Hand
+          x={1760 - 590 * travel}
+          y={1130 - 555 * travel}
+          size={170}
+          press={press}
+        />
       </AbsoluteFill>
       <Cue at={0} sound="promo-pop" />
       <Cue at={PRESS - 2} sound="click" volume={1} />

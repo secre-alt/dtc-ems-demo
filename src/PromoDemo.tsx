@@ -23,7 +23,8 @@ import {
   Pillars,
   TITLE,
 } from "./components/promo/Sections";
-import { Moment, SHOT, Shot } from "./components/promo/Shot";
+import { Shot } from "./components/promo/Shot";
+import { Moment, SHOT } from "./components/promo/focus";
 import { theme } from "./config/theme";
 
 const HOOK = "Still lining up for school paperwork?";

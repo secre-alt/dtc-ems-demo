@@ -148,7 +148,7 @@ CHORDS = [
 DROP = 2
 
 
-def music(bars=31):
+def music(bars=34):
     total = int(RATE * BAR * bars)
     drums = np.zeros(total)
     bass = np.zeros(total)
@@ -215,7 +215,7 @@ def music(bars=31):
             place(bass, at + offset * BEAT, tone * np.minimum(1, b / 0.008) * np.minimum(1, (length * BEAT - b) / 0.03))
 
     # The pad and bass dip on each kick, which makes the track pulse.
-    clock = times(total / RATE)[:total]
+    clock = np.arange(total) / RATE
     since = np.mod(clock, BEAT)
     duck = np.where(clock < DROP * BAR, 1.0, 1 - 0.62 * np.exp(-since * 11))
     opening = np.clip(clock / 1.5, 0, 1)

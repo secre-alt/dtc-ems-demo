@@ -10,6 +10,8 @@ export type Event = {
   x?: number;
   y?: number;
   space?: boolean;
+  // Where the clicked or shown element is. Older recordings do not have it.
+  box?: { x: number; y: number; width: number; height: number };
 };
 export type Scene = {
   id: string;

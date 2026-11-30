@@ -9,8 +9,8 @@ import { clamp, ease } from "../flow/shared";
 // The room above the screen, for the caption.
 export const HEADER = 150;
 const AREA = 1080 - HEADER;
-const SCREEN_HEIGHT = AREA;
-const SCREEN_WIDTH = (SCREEN_HEIGHT * 16) / 9;
+export const SCREEN_HEIGHT = AREA;
+export const SCREEN_WIDTH = (SCREEN_HEIGHT * 16) / 9;
 // How many layers make the visible edge, and the gap between them.
 const LAYERS = 6;
 const GAP = 5;
@@ -28,6 +28,7 @@ export const Stage3D = ({
   enter,
   leave,
   mirror = false,
+  focus = 0,
   children,
 }: {
   pose: Pose;
@@ -36,6 +37,8 @@ export const Stage3D = ({
   leave: [number, number];
   // Angles and swings the screen the other way.
   mirror?: boolean;
+  // From 0 to 1 during a close-up, which leans the screen a little more.
+  focus?: number;
   children: React.ReactNode;
 }) => {
   const frame = useCurrentFrame();
@@ -54,12 +57,14 @@ export const Stage3D = ({
   // From far away the screen sits at an angle. Up close it turns only a little,
   // bringing the side that was clicked toward the viewer.
   const side = mirror ? -1 : 1;
+  // Up close it keeps some of its angle, so no frame looks like a flat page.
   const turnY =
-    mix(side * (-13 + float * 2), -(pose.x - 0.5) * 11) -
-    side * (32 * away - 24 * gone);
-  const turnX = mix(7, (pose.y - 0.5) * 7) + 30 * away - 4 * gone;
+    mix(side * (-13 + float * 2), -(pose.x - 0.5) * 8 - side * 5) -
+    side * (32 * away - 24 * gone + 4 * focus);
+  const turnX =
+    mix(7, 2.5 + (pose.y - 0.5) * 6) + 2 * focus + 30 * away - 4 * gone;
   const roll = -1.2 * far - 4 * away;
-  const scale = mix(0.87, 0.955) * (1 - 0.22 * away) * (1 - 0.12 * gone);
+  const scale = mix(0.87, 0.94) * (1 - 0.22 * away) * (1 - 0.12 * gone);
   const moveX = -side * 380 * gone;
   const moveY = float * 7 + 260 * away;
   const visible =
