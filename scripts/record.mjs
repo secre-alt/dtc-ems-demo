@@ -102,7 +102,10 @@ try {
       const modal = `#assessmentModal${id}`;
       const status = `button[data-target="#statusModal${id}"]`;
       await actor.click(`button[data-target="${modal}"]:visible`, 1400);
-      await actor.choose(`#assessment-status-${id}`, "complete");
+      await actor.click(
+        `${modal} label:has(input[name="assessment_status"][value="complete"])`,
+        700,
+      );
       await actor.click(`#fee-confirmed-${id}`, 700);
       await actor.submit(`${modal} button[type="submit"]`, 1600);
       await page.goto(href(`/registrar/documents${mine}`), {
@@ -198,12 +201,18 @@ try {
         "The request does not show as released.",
       );
       await actor.wait(1800);
-      // The last "details" block in the card is "Request details".
-      await actor.click(
-        `${myCard} details.dr-request-details:last-of-type > summary`,
-        1600,
-      );
-      await actor.wide(800);
+      // The card shows the request details beside a timeline.
+      const done = `${myCard} .dr-document-track li.is-done:has-text("Released")`;
+      await confirm(page, done, "The timeline does not show the release.");
+      await page
+        .locator(done)
+        .first()
+        .evaluate((el) =>
+          el.scrollIntoView({ block: "center", behavior: "smooth" }),
+        );
+      await actor.wait(900);
+      await actor.look(done);
+      await actor.wide(1200);
       // The receipt link downloads a file, so it is shown but not clicked.
       await page
         .locator(`${myCard} .dr-pay`)

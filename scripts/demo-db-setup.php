@@ -213,6 +213,8 @@ if (Schema::hasTable('appointment_services')) {
             ['end_time' => $start->copy()->addMinutes(30)->format('H:i:s'), 'max_bookings' => 5, 'source' => 'manual', 'status' => 'open'],
         );
     };
+    $isClosed = fn ($slot): bool => class_exists(App\Services\AppointmentScheduleService::class)
+        && app(App\Services\AppointmentScheduleService::class)->isClosed($slot->date, $slot->start_time, $slot->end_time);
     $alumniId = App\Models\User::where('email', $accounts['alumni']['email'])->value('id');
 
     // The next half hour that is at least 15 minutes away.
@@ -223,7 +225,8 @@ if (Schema::hasTable('appointment_services')) {
         // An earlier recording keeps this time, even after the visit is completed.
         $taken = $slot->appointments()->where('user_id', $alumniId)
             ->whereIn('status', ['pending', 'confirmed', 'checked_in', 'completed'])->exists();
-        if (! $taken && $slot->isAvailable()) {
+        // The booking page hides times during an office closure, such as a holiday.
+        if (! $taken && $slot->isAvailable() && ! $isClosed($slot)) {
             $appointment = ['date' => $start->toDateString(), 'slotId' => $slot->id];
             echo 'Appointment video time: today at '.$start->format('g:i A').".\n";
             break;
@@ -231,7 +234,7 @@ if (Schema::hasTable('appointment_services')) {
         $start->addMinutes(30);
     }
     if (! $appointment) {
-        echo "No appointment time is left today. To record the appointment video, run this setup again tomorrow.\n";
+        echo "No appointment time is open today. The day may be over or marked as an office closure. To record the appointment video, run this setup again on an open day.\n";
     }
 
     // A few more days, so the date list looks like a real one.

@@ -1,31 +1,24 @@
-﻿# DTC EMS — Official System Demonstration
+﻿# DTC EMS — System Demonstration
 
-Editable Remotion 4.0.547 project for Danao Technological College. Eight scenes, 1920 × 1080, 30 fps, 210 seconds. Uses real reviewed application screenshots; missing captures are explicitly labeled placeholders.
+Editable Remotion 4.0.547 project for Danao Technological College, 1920 × 1080, 30 fps. The videos play real recordings of the app, made with fictional data in a separate demo database.
+
+| Video | What it shows | Record it with |
+| --- | --- | --- |
+| `PromoDemo` | A promo of about 72 seconds covering all three flows | uses the three recordings below |
+| `FullFlowDemo` | Application to Certificate of Registration | `npm run record:flow` |
+| `LiveDemoPilot` | A document request, to release | `npm run record` |
+| `AppointmentDemo` | A Registrar consultation, to completion | `npm run record:appointments` |
 
 ```text
-npm run dev
-npm run sfx
-npm run capture -- --public
-npm run capture
-npm run check
-npm run render:draft
-node scripts/validate-assets.mjs --strict
-npm run render
+npm run dev                          preview in Remotion Studio
+npm run render                       render the promo to out/PromoDemo.mp4
+npm run render -- FullFlowDemo       render another video by name
+npm run render:draft                 half size, for a quick look
 ```
 
 On PowerShell systems that block npm.ps1/npx.ps1, use npm.cmd and npx.cmd.
 
-- Composition: DTCEMSDemo at http://localhost:3000/DTCEMSDemo when Studio uses port 3000.
-- Official output: out/dtc-ems-official-demo.mp4, H.264 / yuv420p; AAC when audio is supplied.
-- Draft output while capture coverage is incomplete: out/dtc-ems-review-draft.mp4.
-- Central timing and configurable total duration: src/config/timeline.ts.
-- Independent audio sources and volumes: src/config/assets.ts. Empty sources render silently.
-- Eight scene components: src/scenes/. Reusable motion: src/components/Motion.tsx.
-- Official college seal and blue/gold colors come from the source application. No separate EMS logo was located.
-
-Read [capture instructions](docs/CAPTURE_GUIDE.md), [verified storyboard](docs/STORYBOARD.md), and [timed narration](docs/NARRATION.md). The Laravel application is a read-only source; this project does not create demo records or bypass authentication.
-
-New screenshots are excluded from Git and held behind review flags. Keep capture.local.json private. All 21 capture slots now have reviewed real interfaces from the user-confirmed synthetic dataset. Original synthesized whooshes and chimes accompany browser entrances, chapter changes and logo reveals. Narration and music remain unconfigured. Regenerate effects with `node scripts/generate-sfx.mjs`. See docs/VALIDATION.md for saved-state versus unsubmitted-form details.
+The Laravel application is a read-only source. Keep capture.local.json and demo.local.json private. The sections about shots below, and the files in `docs/`, belong to the earlier screenshot video, which is no longer one of the compositions.
 
 ## Editing shots and sound
 
@@ -40,14 +33,17 @@ New screenshots are excluded from Git and held behind review flags. Keep capture
 
 ## PromoDemo (product-promo style)
 
-`PromoDemo` is a fourth video with the same real recordings in a different style:
+`PromoDemo` is made from the same real recordings as the other three videos:
 
-1. **Opening:** a question types itself over floating paperwork illustrations, then "Meet", then the DTC logo and a glowing pill.
-2. **Each step:** a large line types in, then the recording arrives on a 3D screen with a glowing edge (`src/components/promo/Stage3D.tsx`).
-3. **After each step:** a ring and check name the result. The recorders stop with an error unless the app shows each result.
-4. **Ending:** every step is ticked off in a list, then the closing line and the DTC name.
+1. **Opening:** a question types itself over floating paperwork illustrations, then "Meet", then the DTC logo and a glowing pill. Then one pill for each feature.
+2. **One chapter for each flow** (enrollment, documents, appointments): a title, a close-up of the main button being clicked, a few seconds of each highlight on a 3D screen, then a ring and check that name the result.
+3. **Ending:** the features are ticked off, then the closing words and the DTC name.
 
-It has no recorder of its own. It uses the first recording it finds, in this order: appointments, documents, full enrollment. The order and the matching words are in `SOURCES` in `src/PromoDemo.tsx`; result lines are in the same file. The paperwork in the opening is drawn for the video and is not an app screen. The step-title idea is adapted from `title-demote-to-label` in video-shotcraft.
+The words and highlights of each chapter are in `CHAPTERS` in `src/PromoDemo.tsx`. A highlight names a recorded step and the moment of it to show. A flow that has not been recorded is left out, and so is a missing step. Check that the console shows no "leaves out" warning if you expect all three. The paperwork and the large buttons are drawn for the video and are not app screens. Highlights play a little faster than real time. The recorders stop with an error unless the app shows each result.
+
+**Sound:** original music at 100 beats a minute and original effects, made by `scripts/generate-promo-audio.py` (needs Python with numpy; the finished files are included). Each part of the video lasts a whole number of beats (`src/components/promo/beat.ts`), so cuts land on the beat. The music level is `MUSIC` in `src/PromoDemo.tsx` and the effects level is `LEVEL` in `src/components/promo/Cue.tsx`.
+
+Render it with `npm run render`.
 
 ## Document request flow (LiveDemoPilot, real recording)
 
@@ -125,3 +121,7 @@ Before sharing, watch the video. Everything in it should be fictional.
 The recorder signs in the generated demo staff accounts first. They exist only in the demo database, so if port 8000 is serving anything else it stops before creating records. The setup assigns plain class sections, so the video shows the Registrar assigning them; if your app publishes a timetable group instead, that step is skipped by the app and the recorder needs adjusting.
 
 If a step fails, the terminal names it and saves `public/assets/recordings/flow/error-<step>.png`.
+
+## When a recording step fails
+
+All three recorders print what the app answered to the last form, the current page and title, and the newest error the demo app logged during that step. Passwords you typed are not printed. Check the error line and the screenshot for private details before you share them. Run the demo database setup again before you record again.

@@ -1,11 +1,9 @@
 // The opening: a question typed over floating paperwork, then "Meet", then the
 // DTC logo, name and a glowing pill that says what the video shows.
-import { Audio } from "@remotion/media";
 import {
   AbsoluteFill,
   Easing,
   Img,
-  Sequence,
   interpolate,
   staticFile,
   useCurrentFrame,
@@ -13,12 +11,16 @@ import {
 import { theme } from "../../config/theme";
 import { Backdrop } from "./Backdrop";
 import { Kinetic } from "./Kinetic";
+import { Cue } from "./Cue";
+import { GlowPill } from "./Sections";
+import { BEAT } from "./beat";
 import { clamp, ease, font } from "../flow/shared";
 
-// Where the question ends, and where "Meet" gives way to the name.
-const HOOK = 108;
-const MEET = 134;
-export const OPENING = 232;
+// Where the question ends, and where "Meet" gives way to the name. The music's
+// beat arrives with the name.
+const HOOK = BEAT * 6;
+const MEET = BEAT * 8;
+export const OPENING = BEAT * 14;
 
 const land = Easing.bezier(0.22, 0.8, 0.24, 1);
 
@@ -131,14 +133,16 @@ export const Opening = ({
   return (
     <AbsoluteFill style={{ fontFamily: font }}>
       <Backdrop glow={1 - 0.75 * interpolate(frame, [20, 40], [0, 1], clamp)} />
-      {[HOOK - 10, MEET - 5].map((from) => (
-        <Sequence key={from} from={from}>
-          <Audio src={staticFile("assets/audio/whoosh.wav")} volume={0.75} />
-        </Sequence>
+      {PAPERS.map((paper, i) => (
+        <Cue key={paper.title} at={20 + i * 4} sound="promo-pop" volume={0.3} />
       ))}
-      <Sequence from={MEET + 4}>
-        <Audio src={staticFile("assets/audio/chapter.wav")} volume={0.9} />
-      </Sequence>
+      <Cue at={HOOK - 10} sound="promo-whoosh" />
+      <Cue at={MEET - 36} sound="promo-riser" volume={0.7} />
+      <Cue at={MEET - 7} sound="promo-whoosh" />
+      <Cue at={MEET} sound="promo-impact" volume={0.9} />
+      <Cue at={MEET + 6} sound="promo-shimmer" volume={0.55} />
+      <Cue at={MEET + 24} sound="promo-pop" />
+      <Cue at={OPENING - 14} sound="promo-whoosh" />
       {frame < HOOK && (
         <>
           {PAPERS.map((paper, i) => (
@@ -232,33 +236,15 @@ export const Opening = ({
               translate: `0px ${(1 - pill) * 50}px`,
             }}
           >
-            {/* A bright spot travels around the edge of the pill. */}
-            <div
-              style={{
-                padding: 3,
-                borderRadius: 80,
-                background: `conic-gradient(from ${frame * 5}deg, rgba(127,170,255,.2), #fff, ${theme.gold}, rgba(127,170,255,.2) 45%, rgba(127,170,255,.2))`,
-                boxShadow: "0 0 45px rgba(15,76,219,.85)",
-              }}
-            >
-              <div
-                style={{
-                  padding: "22px 58px",
-                  borderRadius: 80,
-                  backgroundColor: "#070A18",
-                  fontSize: 40,
-                  fontWeight: 500,
-                }}
-              >
-                <Kinetic
-                  frame={frame}
-                  text={subtitle}
-                  start={MEET + 32}
-                  speed={1.8}
-                  caret={false}
-                />
-              </div>
-            </div>
+            <GlowPill size={40}>
+              <Kinetic
+                frame={frame}
+                text={subtitle}
+                start={MEET + 32}
+                speed={1.8}
+                caret={false}
+              />
+            </GlowPill>
           </div>
         </AbsoluteFill>
       )}

@@ -1,116 +1,70 @@
-// The ending: every step ticked off in a list, then a flash to a bright screen
-// with the closing line, then the DTC logo and name.
-import { Audio } from "@remotion/media";
+// The ending: the features ticked off in a list, then a flash to a bright
+// screen where the closing words land one beat apart, then the DTC name.
 import {
   AbsoluteFill,
   Easing,
   Img,
-  Sequence,
   interpolate,
   staticFile,
   useCurrentFrame,
 } from "remotion";
 import { theme } from "../../config/theme";
-import { Backdrop, NIGHT } from "./Backdrop";
-import { Kinetic } from "./Kinetic";
-import { GREEN } from "./Result";
 import { clamp, ease, font } from "../flow/shared";
+import { Backdrop, NIGHT } from "./Backdrop";
+import { Cue } from "./Cue";
+import { GREEN } from "./Result";
+import { BEAT } from "./beat";
 
-// Where the list gives way to the closing line, and that to the name.
-const LINE = 112;
-const BRAND = 196;
-export const ENDING = 290;
+// Where the list gives way to the closing words, and those to the name.
+const LINE = BEAT * 6;
+const BRAND = BEAT * 12;
+export const ENDING = BEAT * 20;
 
 const land = Easing.bezier(0.22, 0.8, 0.24, 1);
-const WIDTH = 1060;
+const overshoot = Easing.bezier(0.34, 1.6, 0.44, 1);
+const WIDTH = 1180;
+const ROW = 140;
 
-export type Recap = { id: string; label: string; role: string };
-
-const Row = ({
-  top,
-  height,
-  from,
-  children,
-}: {
-  top: number;
-  height: number;
-  from: number;
-  children: React.ReactNode;
-}) => {
-  const frame = useCurrentFrame();
-  const t = interpolate(frame, [from, from + 14], [0, 1], {
-    ...clamp,
-    easing: land,
-  });
-  return (
-    <div
-      style={{
-        position: "absolute",
-        left: (1920 - WIDTH) / 2,
-        top,
-        width: WIDTH,
-        height,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        padding: "0 44px",
-        boxSizing: "border-box",
-        borderRadius: 22,
-        backgroundColor: "#F8FAFF",
-        boxShadow: "0 18px 50px rgba(0,0,0,.35)",
-        color: "#0B1020",
-        opacity: t,
-        translate: `0px ${(1 - t) * 70}px`,
-        scale: String(0.92 + 0.08 * t),
-      }}
-    >
-      {children}
-    </div>
-  );
-};
+export type Recap = { name: string; detail: string };
 
 export const Ending = ({
-  steps,
-  signoff,
+  rows,
+  words,
 }: {
-  steps: Recap[];
-  signoff: string;
+  rows: Recap[];
+  // One short word for each feature.
+  words: string[];
 }) => {
   const frame = useCurrentFrame();
-  const height = Math.min(104, Math.floor(820 / (steps.length + 1)) - 16);
-  const gap = 16;
-  const total = (steps.length + 1) * (height + gap) - gap;
-  const top = (1080 - total) / 2;
+  const top = (1080 - rows.length * (ROW + 28) + 28) / 2;
   const listGone = interpolate(frame, [LINE - 10, LINE], [0, 1], {
     ...clamp,
     easing: ease,
   });
-  const flash = interpolate(frame, [LINE - 5, LINE + 5], [0, 1], clamp);
+  const flash = interpolate(frame, [LINE - 4, LINE + 4], [0, 1], clamp);
   const lineGone = interpolate(frame, [BRAND - 9, BRAND], [0, 1], clamp);
   const brand = interpolate(frame, [BRAND, BRAND + 16], [0, 1], {
     ...clamp,
     easing: land,
   });
-  const school = interpolate(frame, [BRAND + 22, BRAND + 36], [0, 1], {
+  const school = interpolate(frame, [BRAND + BEAT, BRAND + BEAT + 14], [0, 1], {
     ...clamp,
     easing: land,
   });
-  // The list ticks faster when there are more steps.
-  const beat = Math.min(10, Math.floor(60 / steps.length));
+  const together = interpolate(
+    frame,
+    [LINE + BEAT * words.length, LINE + BEAT * words.length + 14],
+    [0, 1],
+    { ...clamp, easing: land },
+  );
   return (
     <AbsoluteFill style={{ fontFamily: font, backgroundColor: NIGHT }}>
       <AbsoluteFill
         style={{
-          opacity: interpolate(frame, [ENDING - 12, ENDING - 1], [1, 0], clamp),
+          opacity: interpolate(frame, [ENDING - 14, ENDING - 1], [1, 0], clamp),
         }}
       >
         <Backdrop />
-        <Sequence from={LINE - 8}>
-          <Audio src={staticFile("assets/audio/whoosh.wav")} volume={0.8} />
-        </Sequence>
-        <Sequence from={BRAND + 4}>
-          <Audio src={staticFile("assets/audio/chapter.wav")} volume={0.9} />
-        </Sequence>
         {frame < LINE && (
           <AbsoluteFill
             style={{
@@ -119,59 +73,70 @@ export const Ending = ({
               filter: listGone > 0 ? `blur(${listGone * 12}px)` : "none",
             }}
           >
-            <Row top={top} height={height} from={0}>
-              <span style={{ fontSize: 38, fontWeight: 700 }}>Steps</span>
-              <span style={{ fontSize: 38, fontWeight: 700 }}>Status</span>
-            </Row>
-            {steps.map((item, i) => {
-              const from = 7 + i * beat;
-              const tick = interpolate(frame, [from + 12, from + 22], [0, 1], {
+            {rows.map((row, i) => {
+              const from = i * BEAT;
+              const t = interpolate(frame, [from, from + 14], [0, 1], {
                 ...clamp,
-                easing: Easing.bezier(0.34, 1.7, 0.44, 1),
+                easing: land,
+              });
+              const tick = interpolate(frame, [from + 18, from + 28], [0, 1], {
+                ...clamp,
+                easing: overshoot,
               });
               return (
-                <Row
-                  key={item.id}
-                  top={top + (i + 1) * (height + gap)}
-                  height={height}
-                  from={from}
+                <div
+                  key={row.name}
+                  style={{
+                    position: "absolute",
+                    left: (1920 - WIDTH) / 2,
+                    top: top + i * (ROW + 28),
+                    width: WIDTH,
+                    height: ROW,
+                    boxSizing: "border-box",
+                    padding: "0 48px",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    borderRadius: 28,
+                    backgroundColor: "#F8FAFF",
+                    boxShadow: "0 18px 50px rgba(0,0,0,.35)",
+                    color: "#0B1020",
+                    opacity: t,
+                    translate: `0px ${(1 - t) * 80}px`,
+                    scale: String(0.9 + 0.1 * t),
+                  }}
                 >
-                  <span style={{ fontSize: 36, fontWeight: 700 }}>
-                    {item.label}
-                    <span
+                  <div>
+                    <div style={{ fontSize: 46, fontWeight: 700 }}>
+                      {row.name}
+                    </div>
+                    <div
                       style={{
-                        marginLeft: 22,
-                        fontSize: 28,
+                        fontSize: 30,
                         fontWeight: 500,
                         color: "#5A6786",
                       }}
                     >
-                      {item.role}
-                    </span>
-                  </span>
-                  <span
+                      {row.detail}
+                    </div>
+                  </div>
+                  <div
                     style={{
-                      width: 54,
-                      height: 54,
-                      borderRadius: 54,
+                      width: 72,
+                      height: 72,
+                      borderRadius: 72,
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
                       backgroundColor: GREEN,
-                      fontSize: 34,
+                      fontSize: 46,
                       fontWeight: 700,
                       scale: String(tick),
                     }}
                   >
                     ✓
-                  </span>
-                  <Sequence from={from + 12} durationInFrames={6} layout="none">
-                    <Audio
-                      src={staticFile("assets/audio/click.wav")}
-                      volume={0.7}
-                    />
-                  </Sequence>
-                </Row>
+                  </div>
+                </div>
               );
             })}
           </AbsoluteFill>
@@ -191,22 +156,41 @@ export const Ending = ({
               ),
             }}
           >
+            <div style={{ display: "flex", gap: 48 }}>
+              {words.map((word, i) => {
+                const from = LINE + i * BEAT;
+                const t = interpolate(frame, [from, from + 10], [0, 1], {
+                  ...clamp,
+                  easing: land,
+                });
+                return (
+                  <span
+                    key={word}
+                    style={{
+                      fontSize: 140,
+                      fontWeight: 700,
+                      color: i === words.length - 1 ? theme.blue : "#0B1020",
+                      opacity: t,
+                      scale: String(1.7 - 0.7 * t),
+                      filter: t < 1 ? `blur(${(1 - t) * 16}px)` : "none",
+                    }}
+                  >
+                    {word}.
+                  </span>
+                );
+              })}
+            </div>
             <div
               style={{
-                maxWidth: 1300,
-                textAlign: "center",
-                fontSize: 86,
+                marginTop: 36,
+                fontSize: 58,
                 fontWeight: 500,
-                lineHeight: 1.28,
+                color: "#33415F",
+                opacity: together,
+                translate: `0px ${(1 - together) * 30}px`,
               }}
             >
-              <Kinetic
-                frame={frame}
-                text={signoff}
-                start={LINE + 4}
-                speed={1.1}
-                light
-              />
+              All in one system.
             </div>
           </AbsoluteFill>
         )}
@@ -226,10 +210,10 @@ export const Ending = ({
             >
               <Img
                 src={staticFile("assets/branding/DTC-LOGO.png")}
-                style={{ height: 180 }}
+                style={{ height: 190 }}
               />
               <span
-                style={{ fontSize: 140, fontWeight: 700, color: "#0B1020" }}
+                style={{ fontSize: 150, fontWeight: 700, color: "#0B1020" }}
               >
                 DTC <span style={{ color: theme.blue }}>EMS</span>
               </span>
@@ -241,7 +225,7 @@ export const Ending = ({
                 borderRadius: 60,
                 backgroundColor: "#0B1020",
                 color: "#fff",
-                fontSize: 34,
+                fontSize: 36,
                 fontWeight: 500,
                 opacity: school,
                 translate: `0px ${(1 - school) * 36}px`,
@@ -252,6 +236,24 @@ export const Ending = ({
           </AbsoluteFill>
         )}
       </AbsoluteFill>
+      {rows.map((row, i) => (
+        <Cue key={row.name} at={i * BEAT} sound="promo-pop" />
+      ))}
+      {rows.map((row, i) => (
+        <Cue key={row.detail} at={i * BEAT + 18} sound="click" />
+      ))}
+      <Cue at={LINE - 12} sound="promo-whoosh" volume={0.85} />
+      {words.map((word, i) => (
+        <Cue
+          key={word}
+          at={LINE + i * BEAT}
+          sound="promo-impact"
+          volume={0.45}
+        />
+      ))}
+      <Cue at={BRAND - 36} sound="promo-riser" volume={0.65} />
+      <Cue at={BRAND} sound="promo-impact" volume={0.85} />
+      <Cue at={BRAND + 5} sound="promo-shimmer" volume={0.6} />
     </AbsoluteFill>
   );
 };

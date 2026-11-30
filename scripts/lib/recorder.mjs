@@ -6,6 +6,7 @@
 import { chromium } from "playwright";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createActor, overlay, size } from "./stage.mjs";
+import { createDiagnostics } from "./diagnose.mjs";
 import { findFlashEnd, flash } from "./sync.mjs";
 
 // Reads demo.local.json and checks that it points at the local demo accounts.
@@ -39,6 +40,8 @@ export const createRecorder = async ({ config, base, out, writes }) => {
   await rm(out, { recursive: true, force: true });
   await mkdir(out, { recursive: true });
 
+  const diagnostics = await createDiagnostics(config.mailLog);
+
   // Stays off until every demo account has signed in.
   let writesEnabled = false;
   const browser = await chromium.launch({
@@ -60,8 +63,10 @@ export const createRecorder = async ({ config, base, out, writes }) => {
         url.origin === base.origin &&
         (url.pathname === "/login" ||
           (writesEnabled && writes.some((path) => path.test(url.pathname))));
+      if (!allowed) diagnostics.blocked(url.pathname);
       return allowed ? route.continue() : route.abort();
     });
+    diagnostics.watch(context);
     await context.addInitScript(overlay);
     return context;
   };
@@ -118,6 +123,7 @@ export const createRecorder = async ({ config, base, out, writes }) => {
     const page = await context.newPage();
     page.setDefaultTimeout(30000);
     const actor = createActor(page);
+    await diagnostics.startStep();
     try {
       if (path) await page.goto(href(path), { waitUntil: "load" });
       await page.evaluate(() => document.fonts.ready);
@@ -172,6 +178,8 @@ export const createRecorder = async ({ config, base, out, writes }) => {
       );
       if (messages.length)
         console.error(`  Page says: ${messages.join(" | ")}`);
+      for (const line of await diagnostics.report(page))
+        console.error(`  ${line}`);
       throw error;
     }
   };

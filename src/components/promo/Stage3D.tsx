@@ -4,9 +4,10 @@
 import React from "react";
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from "remotion";
 import { theme } from "../../config/theme";
-import { HEADER } from "./StepTitle";
 import { clamp, ease } from "../flow/shared";
 
+// The room above the screen, for the caption.
+export const HEADER = 150;
 const AREA = 1080 - HEADER;
 const SCREEN_HEIGHT = AREA;
 const SCREEN_WIDTH = (SCREEN_HEIGHT * 16) / 9;
@@ -26,12 +27,15 @@ export const Stage3D = ({
   pose,
   enter,
   leave,
+  mirror = false,
   children,
 }: {
   pose: Pose;
   // The frames over which the screen arrives and goes.
   enter: [number, number];
   leave: [number, number];
+  // Angles and swings the screen the other way.
+  mirror?: boolean;
   children: React.ReactNode;
 }) => {
   const frame = useCurrentFrame();
@@ -49,12 +53,14 @@ export const Stage3D = ({
 
   // From far away the screen sits at an angle. Up close it turns only a little,
   // bringing the side that was clicked toward the viewer.
+  const side = mirror ? -1 : 1;
   const turnY =
-    mix(-13 + float * 2, -(pose.x - 0.5) * 11) - 32 * away + 24 * gone;
+    mix(side * (-13 + float * 2), -(pose.x - 0.5) * 11) -
+    side * (32 * away - 24 * gone);
   const turnX = mix(7, (pose.y - 0.5) * 7) + 30 * away - 4 * gone;
   const roll = -1.2 * far - 4 * away;
   const scale = mix(0.87, 0.955) * (1 - 0.22 * away) * (1 - 0.12 * gone);
-  const moveX = -380 * gone;
+  const moveX = -side * 380 * gone;
   const moveY = float * 7 + 260 * away;
   const visible =
     interpolate(arrived, [0, 0.45], [0, 1], clamp) * (1 - gone ** 2);

@@ -1,17 +1,13 @@
-// After each step, a ring closes, a check is drawn and the result is named.
+// At the end of each chapter a ring closes, a check is drawn and the result is
+// named.
 // The recorders stop with an error unless the app shows each result.
-import { Audio } from "@remotion/media";
-import {
-  AbsoluteFill,
-  Easing,
-  Sequence,
-  interpolate,
-  staticFile,
-} from "remotion";
+import { AbsoluteFill, Easing, interpolate } from "remotion";
+import { Cue } from "./Cue";
 import { Kinetic } from "./Kinetic";
+import { BEAT } from "./beat";
 import { clamp, ease, font } from "../flow/shared";
 
-export const RESULT = 54;
+export const RESULT = BEAT * 3;
 export const GREEN = "#4ADE9A";
 
 export const Result = ({ frame, text }: { frame: number; text: string }) => {
@@ -39,9 +35,8 @@ export const Result = ({ frame, text }: { frame: number; text: string }) => {
         filter: leave > 0 ? `blur(${leave * 10}px)` : "none",
       }}
     >
-      <Sequence from={18}>
-        <Audio src={staticFile("assets/audio/success.wav")} volume={0.55} />
-      </Sequence>
+      <Cue at={14} sound="promo-ding" volume={0.75} />
+      <Cue at={RESULT - 14} sound="promo-whoosh" />
       <svg
         width={240}
         height={240}

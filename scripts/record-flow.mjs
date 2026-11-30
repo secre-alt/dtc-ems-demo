@@ -118,6 +118,7 @@ try {
       await actor.choose("#education_level", "Senior High School");
       await actor.choose("#education_status", "Graduated");
       await actor.type("#most_recent_school", "Demo Senior High School");
+      await actor.choose("#shs_strand", "STEM");
       await next();
       await next(); // Family details are optional.
       await next(); // Document uploads are optional.
