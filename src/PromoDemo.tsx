@@ -199,6 +199,7 @@ export const PromoDemo = ({ chapters }: PromoDemoProps) => {
     <AbsoluteFill>
       <Audio
         src={staticFile("assets/audio/promo-music.wav")}
+        loop
         volume={(frame) =>
           interpolate(
             frame,

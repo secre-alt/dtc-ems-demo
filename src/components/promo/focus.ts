@@ -4,15 +4,15 @@ import { FPS } from "../flow/shared";
 import { Part } from "./Footage";
 import { BEAT } from "./beat";
 
-export const SHOT = BEAT * 6;
+export const SHOT = BEAT * 10;
 // The clip runs, stops for a close-up, then runs on.
 export const STOP = BEAT * 2;
-export const HOLD = BEAT * 2;
+export const HOLD = BEAT * 3;
 // The hand presses on a beat.
 export const PRESS = STOP + BEAT;
 export const RESUME = STOP + HOLD;
-// The recordings play a little faster than they happened.
-const SPEED = 1.25;
+// Keep form entry readable at its recorded pace.
+const SPEED = 1;
 
 // Which moment of a recorded step a highlight shows.
 export type Moment =

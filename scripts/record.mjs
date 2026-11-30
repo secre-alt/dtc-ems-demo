@@ -144,7 +144,8 @@ try {
       );
       await actor.type("#walkin-receipt", receiptNumber);
       await actor.wait(600);
-      await actor.submit(".dpr-verification-form .dpr-action-btn", 2800);
+      await actor.click(".dpr-verification-form .dpr-action-btn", 1400);
+      await actor.submit("#dtcConfirmOk", 2800);
       await confirm(
         page,
         "text=No payment action needed",
