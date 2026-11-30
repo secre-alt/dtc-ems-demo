@@ -87,6 +87,11 @@ const CHAPTERS: {
     highlights: [
       { scene: "request", moment: "typing", caption: "Ask from your account" },
       {
+        scene: "request",
+        moment: "result",
+        caption: "Submit your request",
+      },
+      {
         scene: "assessment",
         moment: "result",
         caption: "Requirements are checked",
@@ -106,6 +111,11 @@ const CHAPTERS: {
     highlights: [
       // The fourth click picks the time.
       { scene: "booking", moment: 3, caption: "Pick a date and time" },
+      {
+        scene: "booking",
+        moment: "result",
+        caption: "Submit your appointment",
+      },
       {
         scene: "confirmation",
         moment: "result",
