@@ -55,6 +55,11 @@ const CHAPTERS: {
     highlights: [
       { scene: "admission", moment: "typing", caption: "Apply online" },
       {
+        scene: "admission",
+        moment: "result",
+        caption: "Submit your application",
+      },
+      {
         scene: "application-review",
         moment: "result",
         caption: "The Registrar approves",
