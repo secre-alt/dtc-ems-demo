@@ -86,13 +86,13 @@ export const createRecorder = async ({ config, base, out, writes }) => {
     const context = await newContext();
     const page = await context.newPage();
     page.setDefaultTimeout(30000);
-    await page.goto(href("/login"));
+    await page.goto(href("/login"), { waitUntil: "domcontentloaded" });
     await page.locator("#modal_email").fill(config[role].email);
     await page
       .locator('#dtcSignInForm [name="password"]')
       .fill(config[role].password);
     await Promise.all([
-      page.waitForNavigation({ waitUntil: "load" }),
+      page.waitForNavigation({ waitUntil: "domcontentloaded" }),
       page.locator('#dtcSignInForm button[type="submit"]').click(),
     ]);
     if (!landing.test(pathOf(page))) {
