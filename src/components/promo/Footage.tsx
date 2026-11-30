@@ -1,7 +1,6 @@
 // A recorded step, played in three parts so it can stop on a click: up to the
 // click, held still, then on to what happens next.
-import { Video } from "@remotion/media";
-import { Freeze, Sequence, staticFile } from "remotion";
+import { Freeze, OffthreadVideo, Sequence, staticFile } from "remotion";
 import { FPS } from "../flow/shared";
 
 export type Part = {
@@ -22,7 +21,7 @@ export const timeAt = (parts: Part[], frame: number) => {
 
 export const Still = ({ src, time }: { src: string; time: number }) => (
   <Freeze frame={0}>
-    <Video
+    <OffthreadVideo
       src={staticFile(src)}
       trimBefore={Math.round(time * FPS)}
       muted
@@ -43,7 +42,7 @@ export const Footage = ({ src, parts }: { src: string; parts: Part[] }) => (
         {part.speed === 0 ? (
           <Still src={src} time={part.from} />
         ) : (
-          <Video
+          <OffthreadVideo
             src={staticFile(src)}
             trimBefore={Math.round(part.from * FPS)}
             playbackRate={part.speed}

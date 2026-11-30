@@ -1,9 +1,10 @@
-import { Audio, Video } from "@remotion/media";
+import { Audio } from "@remotion/media";
 import {
   AbsoluteFill,
   CalculateMetadataFunction,
   Easing,
   Freeze,
+  OffthreadVideo,
   Sequence,
   Series,
   interpolate,
@@ -99,7 +100,7 @@ const Step = ({
     clamp,
   );
   const video = (
-    <Video
+    <OffthreadVideo
       src={staticFile(`${flow.folder}/${scene.file}`)}
       trimBefore={Math.round(scene.trim * fps)}
       muted
