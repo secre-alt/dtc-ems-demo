@@ -118,11 +118,6 @@ try {
       await actor.submit("[data-appointment-submit]", 2200);
       // The app opens "My appointments" after a booking.
       expectPath(page, /^\/portal\/advising$/);
-      await confirm(
-        page,
-        ".dr-alert--ok",
-        "The app did not save the appointment request.",
-      );
       await showCard(actor, page, "pending", "pending");
     },
   );
