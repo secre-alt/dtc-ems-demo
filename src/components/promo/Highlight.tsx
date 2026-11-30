@@ -105,10 +105,11 @@ export const Lifted = ({
           top: percent(place.y),
           width: percent(place.w),
           height: percent(place.h),
-          scale: String(1 + rise * pop - 0.06 * press),
+          // Never smaller than the button under it, and never see-through, or
+          // its label shows twice.
+          scale: String(1 + Math.max(0, rise * pop - 0.06 * press)),
           borderRadius: box ? 12 : "50%",
-          boxShadow: `0 0 0 ${4 / zoom}px ${theme.gold}, 0 0 ${(40 + 24 * pulse) / zoom}px ${(12 + 8 * pulse) / zoom}px ${GOLD_GLOW}, 0 ${24 / zoom}px ${50 / zoom}px ${10 / zoom}px rgba(0,0,0,.45)`,
-          opacity: Math.min(1, amount * 2),
+          boxShadow: `0 0 0 ${(4 * amount) / zoom}px ${theme.gold}, 0 0 ${((40 + 24 * pulse) * amount) / zoom}px ${((12 + 8 * pulse) * amount) / zoom}px ${GOLD_GLOW}, 0 ${(24 * amount) / zoom}px ${(50 * amount) / zoom}px ${(10 * amount) / zoom}px rgba(0,0,0,.45)`,
         }}
       >
         <div
