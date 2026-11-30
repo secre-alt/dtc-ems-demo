@@ -7,7 +7,7 @@ import { Kinetic } from "./Kinetic";
 import { BEAT } from "./beat";
 import { clamp, ease, font } from "../flow/shared";
 
-export const RESULT = BEAT * 3;
+export const RESULT = BEAT * 5;
 export const GREEN = "#4ADE9A";
 
 export const Result = ({ frame, text }: { frame: number; text: string }) => {

@@ -59,9 +59,8 @@ export const plan = (
     );
     return { parts: [{ at: 0, frames: SHOT, from, speed }] };
   }
-  // Just before a click the button is still on screen. A result has settled
-  // just after the camera reaches it.
-  const still = clamp(focus.time + (focus.type === "click" ? -0.15 : 0.2));
+  // Leave room for capture timing drift so the hold precedes navigation.
+  const still = clamp(focus.time + (focus.type === "click" ? -1 : 0.2));
   const from = clamp(still - (STOP / FPS) * SPEED);
   // After the click that gave the result, skip the wait for the next page.
   const done = scene.events.filter((event) => event.type === "wide").at(-1);
