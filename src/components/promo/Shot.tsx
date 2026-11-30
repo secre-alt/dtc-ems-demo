@@ -19,7 +19,7 @@ import { Hand } from "./Hand";
 import { Lifted, Outline } from "./Highlight";
 import { Kinetic } from "./Kinetic";
 import { HEADER, SCREEN_HEIGHT, SCREEN_WIDTH, Stage3D } from "./Stage3D";
-import { Moment, PRESS, RESUME, SHOT, STOP, plan } from "./focus";
+import { Moment, PRESS, RESUME, STOP, plan } from "./focus";
 
 const ZOOM = 1.3;
 // A shot of typing has no close-up, so it stays nearer the fields.
@@ -82,6 +82,7 @@ export const Shot = ({
 }) => {
   const frame = useCurrentFrame();
   const { parts, focus } = plan(scene, moment);
+  const duration = parts.reduce((sum, part) => sum + part.frames, 0);
   const time = timeAt(parts, frame);
   const maxZoom = focus ? ZOOM : TYPING_ZOOM;
   const base = camera(time, scene.events, flow, maxZoom);
@@ -139,14 +140,14 @@ export const Shot = ({
     return parts.flatMap((part) => {
       if (part.speed === 0) return [];
       const at = ((event.time - part.from) / part.speed) * FPS;
-      return at >= 0 && at < part.frames && part.at + at < SHOT - 6
+      return at >= 0 && at < part.frames && part.at + at < duration - 6
         ? [{ type: event.type, time: (part.at + at) / FPS, space: event.space }]
         : [];
     });
   });
 
   const src = `${flow.folder}/${scene.file}`;
-  const leave = interpolate(frame, [SHOT - 8, SHOT], [1, 0], clamp);
+  const leave = interpolate(frame, [duration - 8, duration], [1, 0], clamp);
   return (
     <AbsoluteFill style={{ backgroundColor: NIGHT, fontFamily: font }}>
       <Backdrop glow={0.5} />
@@ -157,7 +158,7 @@ export const Shot = ({
           near: within((base.zoom - 1) / (maxZoom - 1), 0, 1),
         }}
         enter={[0, 16]}
-        leave={[SHOT - 9, SHOT]}
+        leave={[duration - 9, duration]}
         mirror={mirror}
         focus={push}
       >

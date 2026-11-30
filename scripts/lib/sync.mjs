@@ -1,7 +1,11 @@
 // A recorded video starts at a slightly different moment than the recorder's
 // clock, by an amount that varies between computers. Each clip therefore shows
 // a short colour flash, and we measure where it landed in the saved file.
-import { readFile } from "node:fs/promises";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import { RenderInternals } from "@remotion/renderer";
+
+const run = promisify(execFile);
 
 const FLASH_ID = "demo-sync-flash";
 
@@ -36,50 +40,43 @@ export const flash = async (actor) => {
   return removed;
 };
 
-// Returns the time in the video file at which the flash disappears.
-export const findFlashEnd = async (browser, file, latest) => {
-  const data = (await readFile(file)).toString("base64");
-  const context = await browser.newContext();
-  const page = await context.newPage();
-  try {
-    await page.setContent("<video muted preload=auto></video>");
-    return await page.evaluate(
-      async ({ data, latest }) => {
-        const video = document.querySelector("video");
-        const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
-        const once = (name) =>
-          new Promise((resolve, reject) => {
-            video.addEventListener(name, resolve, { once: true });
-            video.addEventListener(
-              "error",
-              () => reject(new Error("Unreadable video")),
-              { once: true },
-            );
-          });
-        const loaded = once("loadeddata");
-        video.src = URL.createObjectURL(
-          new Blob([bytes], { type: "video/webm" }),
-        );
-        await loaded;
-        const canvas = document.createElement("canvas");
-        canvas.width = canvas.height = 8;
-        const draw = canvas.getContext("2d", { willReadFrequently: true });
-        let seen = false;
-        for (let t = 0.001; t <= latest; t += 0.02) {
-          const seeked = once("seeked");
-          video.currentTime = t;
-          await seeked;
-          draw.drawImage(video, 0, 0, 8, 8);
-          const [r, g, b] = draw.getImageData(2, 2, 1, 1).data;
-          const magenta = r > 180 && g < 90 && b > 180;
-          if (magenta) seen = true;
-          else if (seen) return t;
-        }
-        return null;
-      },
-      { data, latest },
-    );
-  } finally {
-    await context.close();
+// Decode in order: browser WebM seeks can report seeked with a stale frame.
+export const findFlashEnd = async (file, latest) => {
+  const ffmpeg = RenderInternals.getExecutablePath({
+    type: "ffmpeg",
+    indent: false,
+    logLevel: "error",
+  });
+  const { stdout } = await run(
+    ffmpeg,
+    [
+      "-v",
+      "error",
+      "-i",
+      file,
+      "-t",
+      String(latest),
+      "-vf",
+      "scale=1:1",
+      "-r",
+      "25",
+      "-fps_mode",
+      "cfr",
+      "-f",
+      "image2pipe",
+      "-c:v",
+      "rawvideo",
+      "-pix_fmt",
+      "rgb24",
+      "pipe:1",
+    ],
+    { encoding: "buffer", windowsHide: true, maxBuffer: 10 * 1024 * 1024 },
+  );
+  let last = -1;
+  for (let i = 0; i < stdout.length; i += 3) {
+    const [r, g, b] = stdout.subarray(i, i + 3);
+    if (r > 180 && g < 90 && b > 180) last = i / 3;
   }
+  // Allow two samples for frame rounding at the marker boundary.
+  return last < 0 || last >= stdout.length / 3 - 2 ? null : (last + 2) / 25;
 };

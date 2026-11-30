@@ -16,6 +16,8 @@ const SPEED = 1;
 
 // Which moment of a recorded step a highlight shows.
 export type Moment =
+  // The whole action and its confirmation, without an internal cut.
+  | "complete"
   // Typing in a form.
   | "typing"
   // The click that gave the step its result, or the result itself.
@@ -47,17 +49,50 @@ export const plan = (
 ): { parts: Part[]; focus?: Event } => {
   const last = scene.end - 0.5;
   const clamp = (time: number) => Math.max(scene.trim, Math.min(time, last));
+  if (moment === "complete") {
+    const frames = Math.floor((last - scene.trim) * FPS);
+    // Hold the settled result without speeding up or skipping the real action.
+    const duration = Math.ceil((frames + FPS * 3) / BEAT) * BEAT;
+    return {
+      parts: [
+        { at: 0, frames, from: scene.trim, speed: 1 },
+        {
+          at: frames,
+          frames: duration - frames,
+          from: scene.trim + frames / FPS,
+          speed: 0,
+        },
+      ],
+    };
+  }
   const focus = focusOf(scene, moment);
   if (!focus) {
-    const speed = speedFor(last - scene.trim, SHOT);
     const typed = scene.events.find((event) => event.type === "key");
-    const from = clamp(
-      Math.min(
-        typed ? typed.time - 0.5 : last - 3,
-        last - (SHOT / FPS) * speed,
-      ),
-    );
-    return { parts: [{ at: 0, frames: SHOT, from, speed }] };
+    const lastKey = scene.events.filter((event) => event.type === "key").at(-1);
+    const typingStart =
+      moment === "typing" && lastKey
+        ? scene.trim
+        : clamp(typed ? typed.time - 0.5 : last - 3);
+    const submission =
+      moment === "typing" && lastKey ? plan(scene, "result") : undefined;
+    // Keep form setup and entry connected to the following submission shot.
+    const frames =
+      moment === "typing" && lastKey
+        ? Math.max(
+            SHOT,
+            Math.ceil(
+              ((clamp(
+                Math.max(lastKey.time + 1.5, submission?.parts[0].from ?? 0),
+              ) -
+                typingStart) *
+                FPS) /
+                BEAT,
+            ) * BEAT,
+          )
+        : SHOT;
+    const speed = speedFor(last - scene.trim, frames);
+    const from = clamp(Math.min(typingStart, last - (frames / FPS) * speed));
+    return { parts: [{ at: 0, frames, from, speed }] };
   }
   // Leave room for capture timing drift so the hold precedes navigation.
   const still = clamp(focus.time + (focus.type === "click" ? -1 : 0.2));

@@ -1,0 +1,88 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import ts from "typescript";
+
+// Load the pure clip planner without the React video components.
+const source = await readFile("src/components/promo/focus.ts", "utf8");
+const compiled = ts.transpileModule(source, {
+  compilerOptions: { module: ts.ModuleKind.CommonJS },
+}).outputText;
+const module = { exports: {} };
+new Function("require", "exports", compiled)((name) => {
+  if (name.endsWith("/shared")) return { FPS: 30 };
+  if (name === "./beat") return { BEAT: 18 };
+  throw new Error(`Unexpected planner dependency: ${name}`);
+}, module.exports);
+const { plan } = module.exports;
+// Reproduce long application entry without depending on private recordings.
+for (const scene of [
+  {
+    id: "application",
+    trim: 6.5,
+    end: 74,
+    events: [
+      { type: "key", time: 16.5 },
+      { type: "key", time: 48.1 },
+      { type: "click", time: 65 },
+      { type: "wide", time: 69 },
+    ],
+  },
+  {
+    id: "short-form",
+    trim: 1,
+    end: 5,
+    events: [
+      { type: "key", time: 2 },
+      { type: "key", time: 3 },
+    ],
+  },
+  { id: "result-only", trim: 1, end: 8, events: [] },
+]) {
+  for (const moment of ["typing", "result", "complete", 3]) {
+    const { parts } = plan(scene, moment);
+    let end = 0;
+    for (const part of parts) {
+      assert.equal(part.at, end, `${scene.id}: gap in footage`);
+      assert(part.frames > 0 && Number.isInteger(part.frames));
+      assert(part.from >= scene.trim);
+      assert(
+        part.from + (part.frames / 30) * part.speed <= scene.end - 0.5 + 1e-6,
+      );
+      end += part.frames;
+    }
+    assert.equal(end % 18, 0, `${scene.id}: cut misses music beat`);
+    if (moment === "complete") {
+      assert.equal(parts[0].from, scene.trim, "Complete scene skips setup");
+      assert.equal(parts[0].speed, 1, "Complete scene changes action speed");
+      assert.equal(parts.length, 2, "Complete scene must play then hold");
+      assert.equal(parts[1].speed, 0);
+      assert(parts[1].frames >= 90, "Confirmation needs three seconds to read");
+      assert.equal(parts[1].from, parts[0].from + parts[0].frames / 30);
+      assert(scene.end - 0.5 - parts[1].from < 1 / 30 + 1e-6);
+    }
+    const lastKey = scene.events.filter((event) => event.type === "key").at(-1);
+    if (moment === "typing" && lastKey) {
+      const last = parts.at(-1);
+      assert(
+        last.from + ((last.frames - 18) / 30) * last.speed >= lastKey.time,
+        `${scene.id}: typing cuts before the last key can settle`,
+      );
+      assert.equal(
+        parts[0].from,
+        scene.trim,
+        `${scene.id}: form setup skipped`,
+      );
+      const submission = plan(scene, "result");
+      if (submission.focus?.type === "click") {
+        assert(
+          last.from + (last.frames / 30) * last.speed >=
+            submission.parts[0].from,
+          `${scene.id}: gap between form entry and submission`,
+        );
+      }
+    }
+  }
+}
+console.log(
+  "Promo clips finish typing, stay within recordings, and cut on beats.",
+);

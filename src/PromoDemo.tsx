@@ -24,7 +24,7 @@ import {
   TITLE,
 } from "./components/promo/Sections";
 import { Shot } from "./components/promo/Shot";
-import { Moment, SHOT } from "./components/promo/focus";
+import { Moment, plan } from "./components/promo/focus";
 import { theme } from "./config/theme";
 
 const HOOK = "Still lining up for school paperwork?";
@@ -53,11 +53,10 @@ const CHAPTERS: {
     detail: "From application to Certificate of Registration",
     word: "Enroll",
     highlights: [
-      { scene: "admission", moment: "typing", caption: "Apply online" },
       {
         scene: "admission",
-        moment: "result",
-        caption: "Submit your application",
+        moment: "complete",
+        caption: "Apply online and submit your application",
       },
       {
         scene: "application-review",
@@ -138,11 +137,25 @@ export type PromoDemoProps = { chapters: Chapter[] };
 const highlightsOf = (chapter: Chapter) =>
   chapter.highlights.flatMap((highlight) => {
     const scene = chapter.flow.scenes.find((s) => s.id === highlight.scene);
-    return scene ? [{ ...highlight, scene }] : [];
+    return scene
+      ? [
+          {
+            ...highlight,
+            scene,
+            frames: plan(scene, highlight.moment).parts.reduce(
+              (sum, part) => sum + part.frames,
+              0,
+            ),
+          },
+        ]
+      : [];
   });
 
 const chapterFrames = (chapter: Chapter) =>
-  TITLE + HERO + highlightsOf(chapter).length * SHOT + RESULT;
+  TITLE +
+  HERO +
+  highlightsOf(chapter).reduce((sum, highlight) => sum + highlight.frames, 0) +
+  RESULT;
 
 // Uses every flow that has been recorded. One that has not is left out.
 export const promoMetadata: CalculateMetadataFunction<
@@ -254,7 +267,7 @@ export const PromoDemo = ({ chapters }: PromoDemoProps) => {
           ...highlightsOf(chapter).map((highlight, i) => (
             <Series.Sequence
               key={`${chapter.folder}-${highlight.caption}`}
-              durationInFrames={SHOT}
+              durationInFrames={highlight.frames}
             >
               <Shot
                 flow={chapter.flow}

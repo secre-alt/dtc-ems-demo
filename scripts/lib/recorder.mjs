@@ -142,7 +142,7 @@ export const createRecorder = async ({ config, base, out, writes }) => {
       const file = `${String(scenes.length + 1).padStart(2, "0")}-${id}.webm`;
       await video.saveAs(`${out}/${file}`);
       await video.delete();
-      const found = await findFlashEnd(browser, `${out}/${file}`, marker + 30);
+      const found = await findFlashEnd(`${out}/${file}`, marker + 30);
       // A missed flash only affects timing, and the step has already changed
       // the demo records, so keep going instead of throwing the run away.
       if (found === null)
