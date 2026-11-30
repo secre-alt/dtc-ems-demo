@@ -34,9 +34,20 @@ New screenshots are excluded from Git and held behind review flags. Keep capture
 - Run `npm run sfx` after changing shots or timing.
 - Captures are taken at 2x (3840 x 2160). Older 1x captures still validate, with a warning.
 
-## Video style (all real-recording videos)
+## Video style: the three simple demos
 
-`LiveDemoPilot`, `FullFlowDemo` and `AppointmentDemo` share a brand opening, step titles that shrink into a header above the recording, and a closing group of real frames. These are adapted from three shot recipes in [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) (Apache-2.0): `brand-ink-open`, `title-demote-to-label` and `outro-group-photo-launch`. The recording itself plays on a 3D screen (`src/components/flow/Stage3D.tsx`): it swings in, turns toward each click, turns nearly flat when zoomed in so the form stays readable, and swings away when the step ends. Changing the style does not require recording again. Opening and closing lines are in `src/Composition.tsx`, header names are in `src/FlowDemo.tsx`, and the bundled font is listed in `public/assets/fonts/LICENSES.txt`.
+`LiveDemoPilot`, `FullFlowDemo` and `AppointmentDemo` share a brand opening, step titles that shrink into a header above a flat recording screen, and a closing group of real frames. These are adapted from three shot recipes in [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) (Apache-2.0): `brand-ink-open`, `title-demote-to-label` and `outro-group-photo-launch`. Opening and closing lines are in `src/Composition.tsx`, header names are in `src/components/flow/recording.ts`, and the bundled font is listed in `public/assets/fonts/LICENSES.txt`.
+
+## PromoDemo (product-promo style)
+
+`PromoDemo` is a fourth video with the same real recordings in a different style:
+
+1. **Opening:** a question types itself over floating paperwork illustrations, then "Meet", then the DTC logo and a glowing pill.
+2. **Each step:** a large line types in, then the recording arrives on a 3D screen with a glowing edge (`src/components/promo/Stage3D.tsx`).
+3. **After each step:** a ring and check name the result. The recorders stop with an error unless the app shows each result.
+4. **Ending:** every step is ticked off in a list, then the closing line and the DTC name.
+
+It has no recorder of its own. It uses the first recording it finds, in this order: appointments, documents, full enrollment. The order and the matching words are in `SOURCES` in `src/PromoDemo.tsx`; result lines are in the same file. The paperwork in the opening is drawn for the video and is not an app screen. The step-title idea is adapted from `title-demote-to-label` in video-shotcraft.
 
 ## Document request flow (LiveDemoPilot, real recording)
 

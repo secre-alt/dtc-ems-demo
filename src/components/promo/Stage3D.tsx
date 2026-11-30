@@ -1,16 +1,17 @@
-// The recording as a screen floating in 3D. It swings in, turns toward each
-// click, shows its depth between actions and swings away when the step ends.
-// Up close it is nearly flat, so the app stays readable.
+// The recording as a screen with a glowing edge, floating in 3D. It swings in,
+// turns toward each click and swings away when the step ends. Up close it is
+// nearly flat, so the app stays readable.
 import React from "react";
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from "remotion";
+import { theme } from "../../config/theme";
 import { HEADER } from "./StepTitle";
-import { clamp, ease } from "./shared";
+import { clamp, ease } from "../flow/shared";
 
 const AREA = 1080 - HEADER;
 const SCREEN_HEIGHT = AREA;
 const SCREEN_WIDTH = (SCREEN_HEIGHT * 16) / 9;
 // How many layers make the visible edge, and the gap between them.
-const LAYERS = 11;
+const LAYERS = 6;
 const GAP = 5;
 
 export type Pose = {
@@ -52,7 +53,7 @@ export const Stage3D = ({
     mix(-13 + float * 2, -(pose.x - 0.5) * 11) - 32 * away + 24 * gone;
   const turnX = mix(7, (pose.y - 0.5) * 7) + 30 * away - 4 * gone;
   const roll = -1.2 * far - 4 * away;
-  const scale = mix(0.87, 0.965) * (1 - 0.22 * away) * (1 - 0.12 * gone);
+  const scale = mix(0.87, 0.955) * (1 - 0.22 * away) * (1 - 0.12 * gone);
   const moveX = -380 * gone;
   const moveY = float * 7 + 260 * away;
   const visible =
@@ -72,42 +73,20 @@ export const Stage3D = ({
         top: HEADER,
         width: 1920,
         height: AREA,
-        // A tilted screen never covers the header.
-        overflow: "hidden",
-        background:
-          "linear-gradient(180deg, #F5F7FA 0%, #DDE6F8 55%, #BDCDF0 100%)",
       }}
     >
-      {/* A floor grid running into the distance gives the room its depth. */}
+      {/* The light the screen throws on the room. */}
       <div
         style={{
           position: "absolute",
-          left: -960,
-          right: -960,
-          bottom: -260,
-          height: 780,
-          transformOrigin: "50% 100%",
-          transform: "perspective(900px) rotateX(70deg)",
-          backgroundImage:
-            "linear-gradient(rgba(15,76,219,.2) 2px, transparent 2px), linear-gradient(90deg, rgba(15,76,219,.2) 2px, transparent 2px)",
-          backgroundSize: "120px 120px",
-          backgroundPosition: `${(pose.x - 0.5) * -90}px 0px`,
-          maskImage: "linear-gradient(transparent 5%, #000 70%)",
-          WebkitMaskImage: "linear-gradient(transparent 5%, #000 70%)",
-        }}
-      />
-      {/* The shadow the screen casts on the floor. */}
-      <div
-        style={{
-          position: "absolute",
-          left: 960 - 700 + moveX,
-          bottom: -50,
-          width: 1400,
-          height: 130,
+          left: 960 - 760 + moveX,
+          bottom: -110,
+          width: 1520,
+          height: 260,
           borderRadius: "50%",
-          backgroundColor: "rgba(15,35,90,.32)",
-          filter: "blur(45px)",
-          opacity: visible * (0.5 + 0.5 * far),
+          backgroundColor: "rgba(70,125,255,.55)",
+          filter: "blur(80px)",
+          opacity: visible * (0.6 + 0.4 * far),
           scale: String(1 - float * 0.025),
         }}
       />
@@ -137,18 +116,30 @@ export const Stage3D = ({
                 key={depth}
                 style={{
                   ...screen,
-                  backgroundColor: depth === LAYERS ? "#123a9c" : "#6d89cc",
+                  backgroundColor: depth === LAYERS ? "#0A1E55" : "#1C3A8A",
                   transform: `translateZ(${-depth * GAP}px)`,
                 }}
               />
             );
           })}
+          {/* The glowing edge: blue, with a gold spot that travels round it. */}
+          <div
+            style={{
+              ...screen,
+              inset: -4,
+              borderRadius: 24,
+              background: `conic-gradient(from ${frame * 2.4}deg, #3F7BFF, #CFE0FF, #3F7BFF 30%, #1B49C4 55%, ${theme.gold} 72%, #3F7BFF)`,
+              boxShadow:
+                "0 0 34px 6px rgba(63,123,255,.8), 0 0 110px 24px rgba(15,76,219,.45)",
+            }}
+          />
           <div
             style={{
               ...screen,
               overflow: "hidden",
               backgroundColor: "#fff",
-              boxShadow: "inset 0 0 0 1px rgba(15,23,42,.1)",
+              // In front of the edge, so only its rim shows around the app.
+              transform: "translateZ(1px)",
             }}
           >
             {children}

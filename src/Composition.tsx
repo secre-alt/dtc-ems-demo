@@ -1,5 +1,6 @@
 import { Composition } from "remotion";
 import { FlowDemo, flowMetadata } from "./FlowDemo";
+import { PromoDemo, promoMetadata } from "./PromoDemo";
 
 export const MyComposition = () => {
   return (
@@ -48,6 +49,16 @@ export const MyComposition = () => {
           signoff: "Every consultation, booked and tracked.",
         }}
         calculateMetadata={flowMetadata("assets/recordings/appointment-flow")}
+      />
+      <Composition
+        id="PromoDemo"
+        component={PromoDemo}
+        durationInFrames={90}
+        fps={30}
+        width={1920}
+        height={1080}
+        defaultProps={{ flow: null, hook: "", subtitle: "", signoff: "" }}
+        calculateMetadata={promoMetadata}
       />
     </>
   );

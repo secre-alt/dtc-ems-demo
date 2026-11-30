@@ -18,38 +18,23 @@ import {
 } from "./components/Interaction";
 import { ENDING, Ending } from "./components/flow/Ending";
 import { OPENING, Opening } from "./components/flow/Opening";
-import { Stage3D } from "./components/flow/Stage3D";
 import { DEMOTE, HEADER, StepTitle } from "./components/flow/StepTitle";
 import { FPS, clamp, ease, font } from "./components/flow/shared";
+import {
+  Flow,
+  Scene,
+  camera,
+  clipFrames,
+  labelOf,
+  loadFlow,
+  soundsFor,
+} from "./components/flow/recording";
 import { theme } from "./config/theme";
 
-const ZOOM = 1.3;
+const ZOOM = 1.4;
 // How long each step's title takes before its recording starts.
 const CARD = 76;
 
-type Event = {
-  type: "click" | "key" | "wide" | "look";
-  time: number;
-  x?: number;
-  y?: number;
-  space?: boolean;
-};
-type Scene = {
-  id: string;
-  title: string;
-  role: string;
-  file: string;
-  trim: number;
-  end: number;
-  events: Event[];
-};
-type Flow = {
-  width: number;
-  height: number;
-  scenes: Scene[];
-  // Where the clips are, inside public/.
-  folder: string;
-};
 export type FlowDemoProps = {
   flow: Flow | null;
   // The npm script that records this video.
@@ -59,18 +44,10 @@ export type FlowDemoProps = {
   signoff: string;
 };
 
-// Stops just short of the last frame, so a clip never runs past its video.
-const clipFrames = (scene: Scene) =>
-  Math.floor((scene.end - scene.trim - 0.5) * FPS);
-
-// The recordings are private and ignored by Git, so they load at run time.
 export const flowMetadata =
   (folder: string): CalculateMetadataFunction<FlowDemoProps> =>
   async ({ props }) => {
-    const response = await fetch(staticFile(`${folder}/flow.json`));
-    const flow: Flow | null = response.ok
-      ? { ...(await response.json()), folder }
-      : null;
+    const flow = await loadFlow(folder);
     return {
       props: { ...props, flow },
       durationInFrames: flow
@@ -82,77 +59,9 @@ export const flowMetadata =
     };
   };
 
-// Glides in shortly before each click or look, and pulls back to show each result.
-const camera = (time: number, events: Event[], flow: Flow) => {
-  let state = { x: 0.5, y: 0.5, zoom: 1 };
-  for (const event of events) {
-    if (event.type === "key") continue;
-    // A "look" moves in like a click does.
-    const click = event.type === "click" || event.type === "look";
-    const p = interpolate(
-      time,
-      click
-        ? [event.time - 0.9, event.time - 0.1]
-        : [event.time, event.time + 0.8],
-      [0, 1],
-      { ...clamp, easing: ease },
-    );
-    const mix = (a: number, b: number) => a + (b - a) * p;
-    state = {
-      x: click ? mix(state.x, event.x! / flow.width) : state.x,
-      y: click ? mix(state.y, event.y! / flow.height) : state.y,
-      zoom: mix(state.zoom, click ? ZOOM : 1),
-    };
-  }
-  return state;
-};
-
-// A page change gets a whoosh. The last one is the step's result, so it gets
-// the success sound instead.
-const soundsFor = (events: Event[]) => {
-  const done = events.filter((event) => event.type === "wide").at(-1);
-  // A "look" is only a camera move, so it makes no sound.
-  const heard = events.filter(
-    (event): event is Event & { type: SoundEvent["type"] } =>
-      event.type !== "look",
-  );
-  const sounds: SoundEvent[] = heard.map((event) => ({
-    // A whoosh is loudest in its middle. This puts that on the fastest part of
-    // the camera's pull back.
-    time:
-      event.type === "wide" && event !== done ? event.time + 0.08 : event.time,
-    space: event.space,
-    type:
-      event.type !== "wide"
-        ? event.type
-        : event === done
-          ? "success"
-          : "whoosh",
-  }));
-  return { sounds, done: done?.time ?? null };
-};
-
-// Short names for the header. Other recordings fall back to their full title.
-const LABELS: Record<string, string> = {
-  request: "Submit request",
-  assessment: "Check requirements",
-  payment: "Record payment",
-  release: "Release document",
-  released: "Track status",
-  admission: "Apply online",
-  "application-review": "Approve application",
-  activation: "Activate account",
-  enrollment: "Enroll",
-  sections: "Assign sections",
-  approval: "Approve enrollment",
-  certificate: "Get certificate",
-  booking: "Book consultation",
-  confirmation: "Confirm request",
-  confirmed: "See confirmation",
-  visit: "Record the visit",
-  completed: "Visit completed",
-};
-const labelOf = (scene: Scene) => LABELS[scene.id] ?? scene.title;
+// The recording sits under the header, so labels never cover the app.
+const STAGE_HEIGHT = 1080 - HEADER;
+const STAGE_WIDTH = (STAGE_HEIGHT * 16) / 9;
 
 // One step: its title, which becomes the header, then the real recording.
 const Step = ({
@@ -167,9 +76,8 @@ const Step = ({
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const playing = frame - CARD;
-  const end = CARD + clipFrames(scene);
   const time = scene.trim + Math.max(0, playing) / fps;
-  const { x, y, zoom } = camera(time, scene.events, flow);
+  const { x, y, zoom } = camera(time, scene.events, flow, ZOOM);
   const { sounds, done } = soundsFor(scene.events);
   const complete = playing >= 0 && done !== null && time >= done;
   const landed = complete
@@ -178,6 +86,11 @@ const Step = ({
         easing: Easing.bezier(0.25, 0.8, 0.25, 1),
       })
     : 1;
+  // The screen grows in while the title is still on its way to the header.
+  const grow = interpolate(frame, [DEMOTE + 12, CARD - 1], [0, 1], {
+    ...clamp,
+    easing: ease,
+  });
   const chips = interpolate(frame, [DEMOTE + 18, DEMOTE + 28], [0, 1], clamp);
   const progress = interpolate(
     playing,
@@ -196,11 +109,20 @@ const Step = ({
   return (
     <AbsoluteFill style={{ backgroundColor: theme.paper, fontFamily: font }}>
       <Audio src={staticFile("assets/audio/chapter.wav")} volume={0.8} />
-      <Stage3D
-        pose={{ x, y, near: (zoom - 1) / (ZOOM - 1) }}
-        // Arrives while the title is still on its way to the header.
-        enter={[DEMOTE + 10, CARD + 14]}
-        leave={[end - 14, end]}
+      <div
+        style={{
+          position: "absolute",
+          left: (1920 - STAGE_WIDTH) / 2,
+          top: HEADER,
+          width: STAGE_WIDTH,
+          height: STAGE_HEIGHT,
+          overflow: "hidden",
+          borderRadius: "16px 16px 0 0",
+          backgroundColor: "#fff",
+          boxShadow: "0 8px 40px rgba(15,23,42,.14)",
+          opacity: grow,
+          translate: `0px ${(1 - grow) * 30}px`,
+        }}
       >
         {/* An origin inside the frame never exposes an empty edge. */}
         <AbsoluteFill
@@ -217,7 +139,7 @@ const Step = ({
             </Sequence>
           </Freeze>
         </AbsoluteFill>
-      </Stage3D>
+      </div>
       <StepTitle
         frame={frame}
         step={step}
