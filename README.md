@@ -56,7 +56,24 @@ Render it with `npm run render`.
 2. **Chapters:** a hand clicks the chapter in a stack of menu pills, then its main button. Each highlight plays in a floating window that the camera dives into, with the clicked button lifted in a blue glow. The chapter ends with its highlights stacked as cards.
 3. **Ending:** the checklist, the closing words and the DTC name.
 
-Its original, calmer music and effects are made by `scripts/generate-promo-v2-audio.py`. The music level is `MUSIC` in `src/PromoDemoV2.tsx` and the effects level is `LEVEL` in `src/components/promo2/ui.tsx`. It has no voiceover.
+Its original, calmer music and effects are made by `scripts/generate-promo-v2-audio.py`. The music level is `MUSIC` in `src/PromoDemoV2.tsx` and the effects level is `LEVEL` in `src/components/promo2/ui.tsx`. It plays a voiceover if you have made one (below).
+
+### Voiceover (ElevenLabs)
+
+Uses the official [elevenlabs-python](https://github.com/elevenlabs/elevenlabs-python) library (MIT). It needs Python, an ElevenLabs account and an API key. It uses your account's credits.
+
+```powershell
+py -m pip install elevenlabs
+$secure = Read-Host "ElevenLabs API key" -AsSecureString
+$env:ELEVENLABS_API_KEY = [System.Net.NetworkCredential]::new("", $secure).Password
+py scripts\generate-voiceover.py
+```
+
+Typing the key at the prompt keeps it out of your command history. It lasts only in that window. Never put it in a file in this folder, a chat or Git.
+
+The words, `voiceId` and `model` are in `src/config/voiceover.json`. Run the script again after a change; only changed lines are made again. The clips go to `public/assets/voiceover/` (ignored by Git). The music drops while someone speaks. A line too long for its part is sped up by at most 15%; if it would still be cut off, the console names it. Keep the lines true to what the video shows.
+
+ElevenLabs' free plan does not allow commercial use, and shared free-plan audio needs credit to ElevenLabs. Check their current terms before you publish.
 
 Render it with `npm run render -- PromoDemoV2`.
 

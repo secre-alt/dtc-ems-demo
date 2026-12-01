@@ -2,7 +2,13 @@
 // windows and layered cards. It tells the same story as PromoDemo, with the
 // same chapters, highlights and timing, so edits to those apply to both.
 import { Audio } from "@remotion/media";
-import { AbsoluteFill, Series, interpolate, staticFile } from "remotion";
+import {
+  AbsoluteFill,
+  CalculateMetadataFunction,
+  Series,
+  interpolate,
+  staticFile,
+} from "remotion";
 import { clamp } from "./components/flow/shared";
 import { ENDING } from "./components/promo/Ending";
 import { OPENING } from "./components/promo/Opening";
@@ -15,17 +21,92 @@ import { Shot2 } from "./components/promo2/Shot";
 import { Stack } from "./components/promo2/Stack";
 import { iconFor } from "./components/promo2/ui";
 import {
+  Slot,
+  VoiceClips,
+  Voiceover,
+  duck,
+  loadVoice,
+  speak,
+} from "./components/promo2/Voice";
+import { BEAT } from "./components/promo/beat";
+import {
   HOOK,
   PromoDemoProps,
   chapterFrames,
   highlightsOf,
   list,
+  promoMetadata,
 } from "./PromoDemo";
 import { theme } from "./config/theme";
 
 const MUSIC = 0.55;
 
-export const PromoDemoV2 = ({ chapters }: PromoDemoProps) => {
+export type PromoV2Props = PromoDemoProps & { voice: VoiceClips };
+
+// Where each line of the voiceover can start, and how long it may take.
+const voiceSlots = (chapters: PromoDemoProps["chapters"]): Slot[] => {
+  const slots: Slot[] = [
+    { keys: ["hook"], from: 8, frames: BEAT * 8 - 8 },
+    { keys: ["meet"], from: BEAT * 8 + 12, frames: OPENING - BEAT * 8 - 12 },
+  ];
+  let at = OPENING + PILLARS;
+  chapters.forEach((chapter) => {
+    slots.push({
+      keys: [`${chapter.word}.intro`],
+      from: at + 6,
+      frames: TITLE + HERO - 6,
+    });
+    at += TITLE + HERO;
+    highlightsOf(chapter).forEach((highlight) => {
+      const name = `${chapter.word}.${highlight.scene.id}`;
+      slots.push({
+        // A step shown twice has a line for each moment.
+        keys: [`${name}.${highlight.moment}`, name],
+        from: at + 10,
+        frames: highlight.frames - 12,
+      });
+      at += highlight.frames;
+    });
+    slots.push({
+      keys: [`${chapter.word}.result`],
+      from: at + 10,
+      frames: RESULT - 10,
+    });
+    at += RESULT;
+  });
+  // The ending's closing words, then the name.
+  slots.push(
+    { keys: ["words"], from: at + BEAT * 6, frames: BEAT * 6 },
+    {
+      keys: ["brand"],
+      from: at + BEAT * 12 + 8,
+      frames: ENDING - BEAT * 12 - 8,
+    },
+  );
+  return slots;
+};
+
+export const promoV2Metadata: CalculateMetadataFunction<PromoV2Props> = async (
+  options,
+) => {
+  const base = await promoMetadata(options);
+  const chapters = base.props!.chapters!;
+  const voice = await loadVoice();
+  if (!Object.keys(voice).length) {
+    console.warn("PromoDemoV2 has no voiceover. See README.md to make one.");
+  } else {
+    speak(voiceSlots(chapters), voice)
+      .filter((line) => line.tooLong)
+      .forEach((line) =>
+        console.warn(
+          `Voiceover "${line.key}" is cut off. Shorten it in src/config/voiceover.json.`,
+        ),
+      );
+  }
+  return { ...base, props: { chapters, voice } };
+};
+
+export const PromoDemoV2 = ({ chapters, voice }: PromoV2Props) => {
   if (!chapters.length) {
     return (
       <AbsoluteFill
@@ -50,6 +131,7 @@ export const PromoDemoV2 = ({ chapters }: PromoDemoProps) => {
     (sum, chapter) => sum + chapterFrames(chapter),
     OPENING + PILLARS + ENDING,
   );
+  const spoken = speak(voiceSlots(chapters), voice);
   const lowered = list(names.map((name) => name.toLowerCase()));
   // The screen that rises in the opening: the first step, as it begins.
   const first = highlightsOf(chapters[0])[0].scene;
@@ -64,9 +146,12 @@ export const PromoDemoV2 = ({ chapters }: PromoDemoProps) => {
             [0, 30, total - 60, total - 1],
             [0, 1, 1, 0],
             clamp,
-          ) * MUSIC
+          ) *
+          MUSIC *
+          duck(frame, spoken)
         }
       />
+      <Voiceover lines={spoken} />
       <Series>
         <Series.Sequence durationInFrames={OPENING}>
           <Opening2

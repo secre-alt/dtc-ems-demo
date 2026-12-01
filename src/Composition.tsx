@@ -1,7 +1,7 @@
 import { Composition } from "remotion";
 import { FlowDemo, flowMetadata } from "./FlowDemo";
 import { PromoDemo, promoMetadata } from "./PromoDemo";
-import { PromoDemoV2 } from "./PromoDemoV2";
+import { PromoDemoV2, promoV2Metadata } from "./PromoDemoV2";
 
 export const MyComposition = () => {
   return (
@@ -68,8 +68,8 @@ export const MyComposition = () => {
         fps={30}
         width={1920}
         height={1080}
-        defaultProps={{ chapters: [] }}
-        calculateMetadata={promoMetadata}
+        defaultProps={{ chapters: [], voice: {} }}
+        calculateMetadata={promoV2Metadata}
       />
     </>
   );

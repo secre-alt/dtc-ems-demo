@@ -1,0 +1,33 @@
+{
+  "voiceId": "JBFqnCBsd6RMkjVDRZzb",
+  "model": "eleven_multilingual_v2",
+  "lines": {
+    "hook": "Still lining up for school paperwork?",
+    "meet": "Meet the D T C E M S.",
+
+    "Enroll.intro": "First, enroll online.",
+    "Enroll.admission": "Apply online. Fill in your details, review them, then submit your application.",
+    "Enroll.application-review": "The Registrar reviews and approves it.",
+    "Enroll.enrollment": "Then submit your enrollment.",
+    "Enroll.certificate": "Get your Certificate of Registration.",
+    "Enroll.result": "From applicant to enrolled.",
+
+    "Request.intro": "Next, request documents.",
+    "Request.request.typing": "Ask right from your account.",
+    "Request.request.result": "Then submit your request.",
+    "Request.assessment": "Requirements are checked.",
+    "Request.payment": "The payment is recorded.",
+    "Request.released": "And you can follow every status.",
+    "Request.result": "Tracked to release.",
+
+    "Book.intro": "You can also book the Registrar.",
+    "Book.booking.3": "Pick a date and time.",
+    "Book.booking.result": "Then send your appointment request.",
+    "Book.confirmation": "The Registrar confirms it.",
+    "Book.completed": "And every visit stays on record.",
+    "Book.result": "Consultation completed.",
+
+    "words": "Enroll. Request. Book. All in one system.",
+    "brand": "D T C E M S. Danao Technological College."
+  }
+}
