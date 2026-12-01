@@ -1,7 +1,7 @@
 // A recorded step, played in three parts so it can stop on a click: up to the
 // click, held still, then on to what happens next.
 import { Video } from "@remotion/media";
-import { Freeze, Sequence, staticFile } from "remotion";
+import { Freeze, Sequence, getRemotionEnvironment, staticFile } from "remotion";
 import { FPS } from "../flow/shared";
 
 export type Part = {
@@ -38,7 +38,7 @@ export const Footage = ({ src, parts }: { src: string; parts: Part[] }) => (
         key={part.at}
         from={part.at}
         durationInFrames={part.frames}
-        premountFor={FPS}
+        premountFor={getRemotionEnvironment().isRendering ? 0 : FPS}
       >
         {part.speed === 0 ? (
           <Still src={src} time={part.from} />

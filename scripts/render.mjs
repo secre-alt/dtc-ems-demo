@@ -32,6 +32,7 @@ const child = spawn(
     "--codec=h264",
     "--pixel-format=yuv420p",
     "--concurrency=1",
+    "--disallow-parallel-encoding",
     "--media-cache-size-in-bytes=268435456",
     "--offthreadvideo-cache-size-in-bytes=268435456",
     "--offthreadvideo-video-threads=1",
