@@ -27,7 +27,7 @@ import { Shot } from "./components/promo/Shot";
 import { Moment, plan } from "./components/promo/focus";
 import { theme } from "./config/theme";
 
-const HOOK = "Still lining up for school paperwork?";
+export const HOOK = "Still lining up for school paperwork?";
 const MUSIC = 0.5;
 
 type Highlight = { scene: string; moment: Moment; caption: string };
@@ -134,7 +134,7 @@ type Chapter = (typeof CHAPTERS)[number] & { flow: Flow };
 export type PromoDemoProps = { chapters: Chapter[] };
 
 // The highlights whose step is in the recording.
-const highlightsOf = (chapter: Chapter) =>
+export const highlightsOf = (chapter: Chapter) =>
   chapter.highlights.flatMap((highlight) => {
     const scene = chapter.flow.scenes.find((s) => s.id === highlight.scene);
     return scene
@@ -151,7 +151,7 @@ const highlightsOf = (chapter: Chapter) =>
       : [];
   });
 
-const chapterFrames = (chapter: Chapter) =>
+export const chapterFrames = (chapter: Chapter) =>
   TITLE +
   HERO +
   highlightsOf(chapter).reduce((sum, highlight) => sum + highlight.frames, 0) +
@@ -196,7 +196,7 @@ const ResultScreen = ({ text }: { text: string }) => (
   </AbsoluteFill>
 );
 
-const list = (names: string[]) =>
+export const list = (names: string[]) =>
   names.length < 2
     ? (names[0] ?? "")
     : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;

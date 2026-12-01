@@ -8,6 +8,7 @@ import { mkdirSync } from "node:fs";
 
 const videos = [
   "PromoDemo",
+  "PromoDemoV2",
   "FullFlowDemo",
   "LiveDemoPilot",
   "AppointmentDemo",

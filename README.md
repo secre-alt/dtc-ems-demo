@@ -5,6 +5,7 @@ Editable Remotion 4.0.547 project for Danao Technological College, 1920 × 1080,
 | Video | What it shows | Record it with |
 | --- | --- | --- |
 | `PromoDemo` | A promo of about 79 seconds covering all three flows | uses the three recordings below |
+| `PromoDemoV2` | The same promo story with a bright blue-and-white look | uses the same three recordings |
 | `FullFlowDemo` | Application to Certificate of Registration | `npm run record:flow` |
 | `LiveDemoPilot` | A document request, to release | `npm run record` |
 | `AppointmentDemo` | A Registrar consultation, to completion | `npm run record:appointments` |
@@ -46,6 +47,18 @@ The words and highlights of each chapter are in `CHAPTERS` in `src/PromoDemo.tsx
 **Sound:** original music at 100 beats a minute and original effects, made by `scripts/generate-promo-audio.py` (needs Python with numpy; the finished files are included). Each part of the video lasts a whole number of beats (`src/components/promo/beat.ts`), so cuts land on the beat. The music level is `MUSIC` in `src/PromoDemo.tsx` and the effects level is `LEVEL` in `src/components/promo/Cue.tsx`.
 
 Render it with `npm run render`.
+
+## PromoDemoV2 (bright look)
+
+`PromoDemoV2` tells the same story as `PromoDemo` with another look and sound. It reads the same chapters, highlights and timing from `src/PromoDemo.tsx`, so a change to those shows in both. Its own look is in `src/PromoDemoV2.tsx` and `src/components/promo2/`.
+
+1. **Opening:** the question and "Meet" on a blue and white sky, then the DTC logo, the headline and your first recorded screen rising from below.
+2. **Chapters:** a hand clicks the chapter in a stack of menu pills, then its main button. Each highlight plays in a floating window that the camera dives into, with the clicked button lifted in a blue glow. The chapter ends with its highlights stacked as cards.
+3. **Ending:** the checklist, the closing words and the DTC name.
+
+Its original, calmer music and effects are made by `scripts/generate-promo-v2-audio.py`. The music level is `MUSIC` in `src/PromoDemoV2.tsx` and the effects level is `LEVEL` in `src/components/promo2/ui.tsx`. It has no voiceover.
+
+Render it with `npm run render -- PromoDemoV2`.
 
 ## Document request flow (LiveDemoPilot, real recording)
 
