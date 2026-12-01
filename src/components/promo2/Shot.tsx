@@ -127,7 +127,24 @@ export const Shot2 = ({
   const time = timeAt(parts, frame);
   const jump = jumpOf(parts);
   const maxZoom = focus ? BASE_ZOOM : TYPING_ZOOM;
-  const base = camera(time, scene.events, flow, maxZoom);
+  // The camera glides across a skip in the footage instead of snapping.
+  const now = camera(time, scene.events, flow, maxZoom);
+  const before =
+    jump !== undefined && frame >= jump
+      ? camera(timeAt(parts, jump - 1), scene.events, flow, maxZoom)
+      : now;
+  const glide =
+    jump === undefined
+      ? 1
+      : interpolate(frame, [jump, jump + 20], [0, 1], {
+          ...clamp,
+          easing: ease,
+        });
+  const base = {
+    x: mix(before.x, now.x, glide),
+    y: mix(before.y, now.y, glide),
+    zoom: mix(before.zoom, now.zoom, glide),
+  };
   const clicked = focus?.type === "click";
 
   // How far the camera has pushed in for the close-up.
@@ -140,7 +157,9 @@ export const Shot2 = ({
       )
     : 0;
   const held = focus !== undefined && frame >= STOP && frame < RESUME;
-  const lift = held ? tween(frame, STOP, STOP + 11, (t) => t) : 0;
+  // The lifted button and the hand settle back before the clip runs on.
+  const settle = interpolate(frame, [RESUME - 9, RESUME], [1, 0], clamp);
+  const lift = held ? settle * tween(frame, STOP, STOP + 11, (t) => t) : 0;
   const press = clicked
     ? interpolate(frame, [PRESS - 4, PRESS, PRESS + 8], [0, 1, 0], clamp)
     : 0;
@@ -283,7 +302,7 @@ export const Shot2 = ({
               />
             ) : null;
           })}
-          <div style={{ opacity: tween(frame, STOP, STOP + 6) }}>
+          <div style={{ opacity: tween(frame, STOP, STOP + 6) * settle }}>
             <Hand
               x={point.x + 260 * (1 - reach)}
               y={point.y + 220 * (1 - reach)}
@@ -292,24 +311,6 @@ export const Shot2 = ({
             />
           </div>
         </>
-      )}
-      {/* A flash also marks a cut inside the footage. */}
-      {jump !== undefined && frame >= jump && frame < jump + 9 && (
-        <AbsoluteFill
-          style={{
-            backgroundColor: "#FFFFFF",
-            opacity: interpolate(frame, [jump, jump + 9], [0.9, 0], clamp),
-          }}
-        />
-      )}
-      {/* A short flash covers the jump to what happens next. */}
-      {focus && frame >= RESUME && (
-        <AbsoluteFill
-          style={{
-            backgroundColor: "#FFFFFF",
-            opacity: interpolate(frame, [RESUME, RESUME + 9], [0.8, 0], clamp),
-          }}
-        />
       )}
       <div
         style={{
@@ -347,7 +348,6 @@ export const Shot2 = ({
       </div>
       {first && <Veil length={duration} leave={false} />}
       <Sfx at={0} sound="promo2-air" volume={0.65} />
-      {jump !== undefined && <Sfx at={jump} sound="promo2-air" volume={0.55} />}
       {focus && <Sfx at={STOP - 8} sound="promo2-air" volume={0.55} />}
       {focus && !clicked && <Sfx at={STOP + 5} sound="promo2-pop" />}
       {clicked && (

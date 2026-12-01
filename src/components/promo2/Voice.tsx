@@ -14,8 +14,8 @@ const FADE = 8;
 
 export type VoiceClips = Record<string, { file: string; seconds: number }>;
 
-export const loadVoice = async (): Promise<VoiceClips> => {
-  const response = await fetch(staticFile(`${FOLDER}/voiceover.json`));
+export const loadVoice = async (folder = FOLDER): Promise<VoiceClips> => {
+  const response = await fetch(staticFile(`${folder}/voiceover.json`));
   return response.ok ? (await response.json()).lines : {};
 };
 
@@ -64,7 +64,13 @@ export const duck = (frame: number, lines: Spoken[]) =>
     ),
   );
 
-export const Voiceover = ({ lines }: { lines: Spoken[] }) => (
+export const Voiceover = ({
+  lines,
+  folder = FOLDER,
+}: {
+  lines: Spoken[];
+  folder?: string;
+}) => (
   <>
     {lines.map((line) => (
       <Sequence
@@ -74,7 +80,7 @@ export const Voiceover = ({ lines }: { lines: Spoken[] }) => (
         layout="none"
       >
         <Audio
-          src={staticFile(`${FOLDER}/${line.file}`)}
+          src={staticFile(`${folder}/${line.file}`)}
           playbackRate={line.rate}
         />
       </Sequence>

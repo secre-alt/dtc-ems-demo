@@ -87,6 +87,19 @@ Running `generate-voiceover.py` afterwards replaces this setup.
 
 Render it with `npm run render -- PromoDemoV2`.
 
+## Defense highlights (DefenseHighlights)
+
+A highlights video of the manuscript's Chapters 1 to 3, with a voiceover. It needs no recordings. Each of its 12 scenes lasts as long as its line (never under 11 seconds), so it runs over two minutes.
+
+```powershell
+$env:ELEVENLABS_API_KEY = "$(Get-Clipboard)".Trim()
+py scripts\generate-voiceover.py defense
+npm run dev
+npm run render -- DefenseHighlights
+```
+
+The words and the voice are in `src/config/defense-voiceover.json`; the scenes are in `src/DefenseHighlights.tsx`. The clips go to `public/assets/defense-voiceover/` (ignored by Git). Every fact comes from the manuscript; check them against the final version before the defense.
+
 ## Document request flow (LiveDemoPilot, real recording)
 
 Records an alumni request → Registrar assessment and preparation → Cashier walk-in payment → ready and release → the alumni's released status.

@@ -4,15 +4,21 @@ import { FPS } from "../flow/shared";
 import { Part } from "./Footage";
 import { BEAT } from "./beat";
 
-export const SHOT = BEAT * 10;
+export const SHOT = BEAT * 9;
 // The clip runs, stops for a close-up, then runs on.
 export const STOP = BEAT * 2;
 export const HOLD = BEAT * 3;
 // The hand presses on a beat.
 export const PRESS = STOP + BEAT;
 export const RESUME = STOP + HOLD;
-// Keep form entry readable at its recorded pace.
+// Footage never plays faster than recorded in a close-up shot.
 const SPEED = 1;
+// Form entry is sped up a little to save time without cutting it. The review
+// and the confirmation after it play closer to the recorded pace.
+export const FORM_SPEED = 1.5;
+export const REVIEW_SPEED = 1.25;
+// How long a finished step stays still, in seconds.
+const READ = 2;
 
 // Which moment of a recorded step a highlight shows.
 export type Moment =
@@ -75,22 +81,24 @@ const MIDDLE_NAME = 3;
 
 // Plays footage to the end of a step, then holds the result long enough to
 // read. `stretches` are the pieces of the recording to play, in order.
-const playAndHold = (stretches: { from: number; to: number }[]): Part[] => {
+const playAndHold = (
+  stretches: { from: number; to: number; speed: number }[],
+): Part[] => {
   let at = 0;
-  const parts: Part[] = stretches.map(({ from, to }) => {
-    const frames = Math.floor((to - from) * FPS);
-    const part = { at, frames, from, speed: 1 };
+  const parts: Part[] = stretches.map(({ from, to, speed }) => {
+    const frames = Math.floor(((to - from) / speed) * FPS);
+    const part = { at, frames, from, speed };
     at += frames;
     return part;
   });
   const end = parts[parts.length - 1];
-  const duration = Math.ceil((at + FPS * 3) / BEAT) * BEAT;
+  const duration = Math.ceil((at + FPS * READ) / BEAT) * BEAT;
   return [
     ...parts,
     {
       at,
       frames: duration - at,
-      from: end.from + end.frames / FPS,
+      from: end.from + (end.frames / FPS) * end.speed,
       speed: 0,
     },
   ];
@@ -120,16 +128,18 @@ export const plan = (
       parts: playAndHold(
         cut
           ? [
-              { from: scene.trim, to: cut.end },
-              { from: cut.resume, to: last },
+              { from: scene.trim, to: cut.end, speed: FORM_SPEED },
+              { from: cut.resume, to: last, speed: REVIEW_SPEED },
             ]
-          : [{ from: scene.trim, to: last }],
+          : [{ from: scene.trim, to: last, speed: FORM_SPEED }],
       ),
     };
   }
   if (moment === "complete") {
     // Hold the settled result without speeding up or skipping the real action.
-    return { parts: playAndHold([{ from: scene.trim, to: last }]) };
+    return {
+      parts: playAndHold([{ from: scene.trim, to: last, speed: SPEED }]),
+    };
   }
   const focus = focusOf(scene, moment);
   if (!focus) {
@@ -152,11 +162,16 @@ export const plan = (
               ) -
                 typingStart) *
                 FPS) /
+                FORM_SPEED /
                 BEAT,
             ) * BEAT,
           )
         : SHOT;
-    const speed = speedFor(last - scene.trim, frames);
+    // A long form plays faster. A short one stays at its recorded pace.
+    const speed = Math.min(
+      frames > SHOT ? FORM_SPEED : SPEED,
+      Math.max(0.1, ((last - scene.trim) * FPS) / frames),
+    );
     const from = clamp(Math.min(typingStart, last - (frames / FPS) * speed));
     return { parts: [{ at: 0, frames, from, speed }] };
   }

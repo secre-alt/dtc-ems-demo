@@ -13,8 +13,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CONFIG = ROOT / "src/config/voiceover.json"
-OUT = ROOT / "public/assets/voiceover"
+# "python scripts/generate-voiceover.py defense" makes the defense video's
+# voiceover instead, from src/config/defense-voiceover.json.
+SET = sys.argv[1] if len(sys.argv) > 1 else None
+CONFIG = ROOT / f"src/config/{SET + '-' if SET else ''}voiceover.json"
+OUT = ROOT / f"public/assets/{SET + '-' if SET else ''}voiceover"
 MANIFEST = OUT / "voiceover.json"
 # Constant bit rate, so a file's size gives its length.
 FORMAT = "mp3_44100_128"
@@ -30,6 +33,8 @@ def main():
     except ImportError:
         sys.exit("The ElevenLabs library is missing. Run: pip install elevenlabs")
 
+    if not CONFIG.exists():
+        sys.exit(f"No {CONFIG.relative_to(ROOT)}. Use no name, or: defense")
     config = json.loads(CONFIG.read_text(encoding="utf-8-sig"))
     voice, model = config["voiceId"], config["model"]
     OUT.mkdir(parents=True, exist_ok=True)

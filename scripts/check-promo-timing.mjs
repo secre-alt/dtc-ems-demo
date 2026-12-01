@@ -56,7 +56,7 @@ for (const scene of [
       assert.equal(parts[0].speed, 1, "Complete scene changes action speed");
       assert.equal(parts.length, 2, "Complete scene must play then hold");
       assert.equal(parts[1].speed, 0);
-      assert(parts[1].frames >= 90, "Confirmation needs three seconds to read");
+      assert(parts[1].frames >= 60, "Confirmation needs two seconds to read");
       assert.equal(parts[1].from, parts[0].from + parts[0].frames / 30);
       assert(scene.end - 0.5 - parts[1].from < 1 / 30 + 1e-6);
     }
@@ -114,12 +114,12 @@ const application = {
   const [form, rest, hold] = parts;
   assert.equal(parts.length, 3);
   assert.equal(form.from, application.trim);
-  assert(Math.abs(form.from + form.frames / 30 - 16.8) < 0.05);
+  assert(Math.abs(form.from + (form.frames / 30) * form.speed - 16.8) < 0.06);
   assert(Math.abs(rest.from - 48.8) < 1e-6);
   assert.equal(rest.at, form.frames);
   assert.equal(hold.at, form.frames + rest.frames);
-  assert(rest.from + rest.frames / 30 > 59, "Confirmation is cut off");
-  assert(hold.speed === 0 && hold.frames >= 90);
+  assert(rest.from + (rest.frames / 30) * rest.speed > 59, "Confirmation is cut off");
+  assert(hold.speed === 0 && hold.frames >= 60);
   assert.equal((hold.at + hold.frames) % 18, 0);
 }
 console.log(

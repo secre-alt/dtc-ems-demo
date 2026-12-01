@@ -1,7 +1,18 @@
 // A recorded step, played in three parts so it can stop on a click: up to the
 // click, held still, then on to what happens next.
-import { Freeze, OffthreadVideo, Sequence, staticFile } from "remotion";
-import { FPS } from "../flow/shared";
+import {
+  AbsoluteFill,
+  Freeze,
+  OffthreadVideo,
+  Sequence,
+  interpolate,
+  staticFile,
+  useCurrentFrame,
+} from "remotion";
+import { FPS, clamp } from "../flow/shared";
+
+// How long one moment takes to fade into a later one.
+export const DISSOLVE = 12;
 
 export type Part = {
   // The video frame this part starts on, and how many it lasts.
@@ -30,6 +41,25 @@ export const Still = ({ src, time }: { src: string; time: number }) => (
   </Freeze>
 );
 
+const FadeOut = ({ children }: { children: React.ReactNode }) => (
+  <AbsoluteFill
+    style={{
+      opacity: interpolate(useCurrentFrame(), [0, DISSOLVE], [1, 0], clamp),
+    }}
+  >
+    {children}
+  </AbsoluteFill>
+);
+
+// Where the recording skips ahead, the last moment before the skip fades out
+// over what follows.
+const skips = (parts: Part[]) =>
+  parts.slice(1).flatMap((part, i) => {
+    const before = parts[i];
+    const left = before.from + (before.frames / FPS) * before.speed;
+    return part.from - left > 0.1 ? [{ at: part.at, left }] : [];
+  });
+
 export const Footage = ({ src, parts }: { src: string; parts: Part[] }) => (
   <>
     {parts.map((part) => (
@@ -50,6 +80,18 @@ export const Footage = ({ src, parts }: { src: string; parts: Part[] }) => (
             style={{ width: "100%", height: "100%" }}
           />
         )}
+      </Sequence>
+    ))}
+    {skips(parts).map(({ at, left }) => (
+      <Sequence
+        key={`skip-${at}`}
+        from={at}
+        durationInFrames={DISSOLVE}
+        premountFor={FPS}
+      >
+        <FadeOut>
+          <Still src={src} time={left} />
+        </FadeOut>
       </Sequence>
     ))}
   </>
