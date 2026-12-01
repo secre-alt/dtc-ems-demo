@@ -26,7 +26,6 @@ const ZOOM = 1.3;
 const TYPING_ZOOM = 1.7;
 
 const between = (a: number, b: number, t: number) => a + (b - a) * t;
-const mix = between;
 const within = (value: number, low: number, high: number) =>
   Math.max(low, Math.min(high, value));
 
@@ -87,24 +86,7 @@ export const Shot = ({
   const time = timeAt(parts, frame);
   const jump = jumpOf(parts);
   const maxZoom = focus ? ZOOM : TYPING_ZOOM;
-  // The camera glides across a skip in the footage instead of snapping.
-  const now = camera(time, scene.events, flow, maxZoom);
-  const before =
-    jump !== undefined && frame >= jump
-      ? camera(timeAt(parts, jump - 1), scene.events, flow, maxZoom)
-      : now;
-  const glide =
-    jump === undefined
-      ? 1
-      : interpolate(frame, [jump, jump + 20], [0, 1], {
-          ...clamp,
-          easing: ease,
-        });
-  const base = {
-    x: mix(before.x, now.x, glide),
-    y: mix(before.y, now.y, glide),
-    zoom: mix(before.zoom, now.zoom, glide),
-  };
+  const base = camera(time, scene.events, flow, maxZoom);
   const clicked = focus?.type === "click";
 
   // How far the camera has pushed in for the close-up.
@@ -117,9 +99,7 @@ export const Shot = ({
       )
     : 0;
   const held = focus !== undefined && frame >= STOP && frame < RESUME;
-  // The lifted button and the hand settle back before the clip runs on.
-  const settle = interpolate(frame, [RESUME - 9, RESUME], [1, 0], clamp);
-  const lift = held ? settle * interpolate(frame, [STOP, STOP + 11], [0, 1], clamp) : 0;
+  const lift = held ? interpolate(frame, [STOP, STOP + 11], [0, 1], clamp) : 0;
   const press = clicked
     ? interpolate(frame, [PRESS - 4, PRESS, PRESS + 8], [0, 1, 0], clamp)
     : 0;
@@ -253,8 +233,7 @@ export const Shot = ({
             })}
             <div
               style={{
-                opacity:
-                  interpolate(frame, [STOP, STOP + 6], [0, 1], clamp) * settle,
+                opacity: interpolate(frame, [STOP, STOP + 6], [0, 1], clamp),
               }}
             >
               <Hand
@@ -264,6 +243,34 @@ export const Shot = ({
               />
             </div>
           </>
+        )}
+        {/* A flash also marks a cut inside the footage. */}
+        {jump !== undefined && frame >= jump - 6 && frame < jump + 9 && (
+          <AbsoluteFill
+            style={{
+              backgroundColor: "#DCE8FF",
+              opacity: interpolate(
+                frame,
+                [jump - 6, jump, jump + 9],
+                [0, 0.75, 0],
+                clamp,
+              ),
+            }}
+          />
+        )}
+        {/* A short flash covers the jump to what happens next. */}
+        {focus && frame >= RESUME - 6 && (
+          <AbsoluteFill
+            style={{
+              backgroundColor: "#DCE8FF",
+              opacity: interpolate(
+                frame,
+                [RESUME - 6, RESUME, RESUME + 8],
+                [0, 0.65, 0],
+                clamp,
+              ),
+            }}
+          />
         )}
       </Stage3D>
       <div
@@ -307,6 +314,9 @@ export const Shot = ({
         {scene.role}
       </div>
       <Cue at={0} sound="promo-whoosh" volume={0.5} />
+      {jump !== undefined && (
+        <Cue at={jump} sound="promo-whoosh" volume={0.45} />
+      )}
       {focus && <Cue at={STOP - 6} sound="promo-whoosh" volume={0.45} />}
       {focus && !clicked && <Cue at={STOP + 5} sound="promo-pop" />}
       {clicked && (

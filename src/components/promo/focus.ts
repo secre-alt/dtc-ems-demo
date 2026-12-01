@@ -4,21 +4,15 @@ import { FPS } from "../flow/shared";
 import { Part } from "./Footage";
 import { BEAT } from "./beat";
 
-export const SHOT = BEAT * 9;
+export const SHOT = BEAT * 10;
 // The clip runs, stops for a close-up, then runs on.
 export const STOP = BEAT * 2;
 export const HOLD = BEAT * 3;
 // The hand presses on a beat.
 export const PRESS = STOP + BEAT;
 export const RESUME = STOP + HOLD;
-// Footage never plays faster than recorded in a close-up shot.
+// Keep form entry readable at its recorded pace.
 const SPEED = 1;
-// Form entry is sped up a little to save time without cutting it. The review
-// and the confirmation after it play closer to the recorded pace.
-export const FORM_SPEED = 1.5;
-export const REVIEW_SPEED = 1.25;
-// How long a finished step stays still, in seconds.
-const READ = 2;
 
 // Which moment of a recorded step a highlight shows.
 export type Moment =
@@ -82,17 +76,18 @@ const MIDDLE_NAME = 3;
 // Plays footage to the end of a step, then holds the result long enough to
 // read. `stretches` are the pieces of the recording to play, in order.
 const playAndHold = (
-  stretches: { from: number; to: number; speed: number }[],
+  stretches: { from: number; to: number; speed?: number }[],
+  hold = 3,
 ): Part[] => {
   let at = 0;
-  const parts: Part[] = stretches.map(({ from, to, speed }) => {
-    const frames = Math.floor(((to - from) / speed) * FPS);
+  const parts: Part[] = stretches.map(({ from, to, speed = 1 }) => {
+    const frames = Math.floor(((to - from) * FPS) / speed);
     const part = { at, frames, from, speed };
     at += frames;
     return part;
   });
   const end = parts[parts.length - 1];
-  const duration = Math.ceil((at + FPS * READ) / BEAT) * BEAT;
+  const duration = Math.ceil((at + FPS * hold) / BEAT) * BEAT;
   return [
     ...parts,
     {
@@ -128,52 +123,51 @@ export const plan = (
       parts: playAndHold(
         cut
           ? [
-              { from: scene.trim, to: cut.end, speed: FORM_SPEED },
-              { from: cut.resume, to: last, speed: REVIEW_SPEED },
+              {
+                from: clamp(
+                  (scene.events.find((event) => event.type === "key")?.time ??
+                    scene.trim) - 0.8,
+                ),
+                to: cut.end,
+                speed: 1.25,
+              },
+              { from: cut.resume, to: last, speed: 1.35 },
             ]
-          : [{ from: scene.trim, to: last, speed: FORM_SPEED }],
+          : [{ from: scene.trim, to: last }],
+        2,
       ),
     };
   }
+  if (moment === "typing") {
+    const first = scene.events.find((event) => event.type === "key");
+    const end = fieldEnd(scene.events, 1);
+    if (first && end !== undefined) {
+      const from = clamp(first.time - 0.8);
+      const to = clamp(end + 0.8);
+      // Show one finished field instead of cutting midway through a long form.
+      return {
+        parts: playAndHold(
+          [{ from, to }],
+          Math.max(1.2, SHOT / FPS - (to - from)),
+        ),
+      };
+    }
+  }
   if (moment === "complete") {
     // Hold the settled result without speeding up or skipping the real action.
-    return {
-      parts: playAndHold([{ from: scene.trim, to: last, speed: SPEED }]),
-    };
+    return { parts: playAndHold([{ from: scene.trim, to: last }]) };
   }
   const focus = focusOf(scene, moment);
   if (!focus) {
     const typed = scene.events.find((event) => event.type === "key");
-    const lastKey = scene.events.filter((event) => event.type === "key").at(-1);
-    const typingStart =
-      moment === "typing" && lastKey
-        ? scene.trim
-        : clamp(typed ? typed.time - 0.5 : last - 3);
-    const submission =
-      moment === "typing" && lastKey ? plan(scene, "result") : undefined;
-    // Keep form setup and entry connected to the following submission shot.
-    const frames =
-      moment === "typing" && lastKey
-        ? Math.max(
-            SHOT,
-            Math.ceil(
-              ((clamp(
-                Math.max(lastKey.time + 1.5, submission?.parts[0].from ?? 0),
-              ) -
-                typingStart) *
-                FPS) /
-                FORM_SPEED /
-                BEAT,
-            ) * BEAT,
-          )
-        : SHOT;
-    // A long form plays faster. A short one stays at its recorded pace.
-    const speed = Math.min(
-      frames > SHOT ? FORM_SPEED : SPEED,
-      Math.max(0.1, ((last - scene.trim) * FPS) / frames),
+    const speed = speedFor(last - scene.trim, SHOT);
+    const from = clamp(
+      Math.min(
+        typed ? typed.time - 0.5 : last - 3,
+        last - (SHOT / FPS) * speed,
+      ),
     );
-    const from = clamp(Math.min(typingStart, last - (frames / FPS) * speed));
-    return { parts: [{ at: 0, frames, from, speed }] };
+    return { parts: [{ at: 0, frames: SHOT, from, speed }] };
   }
   // Leave room for capture timing drift so the hold precedes navigation.
   const still = clamp(focus.time + (focus.type === "click" ? -1 : 0.2));

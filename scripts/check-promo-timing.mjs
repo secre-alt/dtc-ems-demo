@@ -22,6 +22,7 @@ for (const scene of [
     end: 74,
     events: [
       { type: "key", time: 16.5 },
+      { type: "click", time: 20 },
       { type: "key", time: 48.1 },
       { type: "click", time: 65 },
       { type: "wide", time: 69 },
@@ -56,30 +57,18 @@ for (const scene of [
       assert.equal(parts[0].speed, 1, "Complete scene changes action speed");
       assert.equal(parts.length, 2, "Complete scene must play then hold");
       assert.equal(parts[1].speed, 0);
-      assert(parts[1].frames >= 60, "Confirmation needs two seconds to read");
+      assert(parts[1].frames >= 90, "Confirmation needs three seconds to read");
       assert.equal(parts[1].from, parts[0].from + parts[0].frames / 30);
       assert(scene.end - 0.5 - parts[1].from < 1 / 30 + 1e-6);
     }
     const lastKey = scene.events.filter((event) => event.type === "key").at(-1);
     if (moment === "typing" && lastKey) {
       const last = parts.at(-1);
+      assert(end <= 240, "Typing highlight is too long for a promo");
       assert(
-        last.from + ((last.frames - 18) / 30) * last.speed >= lastKey.time,
-        `${scene.id}: typing cuts before the last key can settle`,
+        last.from + ((last.frames - 18) / 30) * last.speed >=
+          scene.events.find((e) => e.type === "key").time,
       );
-      assert.equal(
-        parts[0].from,
-        scene.trim,
-        `${scene.id}: form setup skipped`,
-      );
-      const submission = plan(scene, "result");
-      if (submission.focus?.type === "click") {
-        assert(
-          last.from + (last.frames / 30) * last.speed >=
-            submission.parts[0].from,
-          `${scene.id}: gap between form entry and submission`,
-        );
-      }
     }
   }
 }
@@ -89,6 +78,24 @@ const typed = (click, keys) => [
   { type: "click", time: click },
   ...keys.map((time) => ({ type: "key", time })),
 ];
+{
+  const { parts } = plan(
+    {
+      id: "two-fields",
+      trim: 2,
+      end: 20,
+      events: [...typed(3, [3.4, 4.5]), ...typed(10, [10.4, 13])],
+    },
+    "typing",
+  );
+  const played = parts[0];
+  const finish = played.from + (played.frames / 30) * played.speed;
+  assert(
+    played.from <= 3.4 && finish >= 5,
+    "First field must finish and settle",
+  );
+  assert(finish < 10, "Do not start a second field and cut it off");
+}
 const application = {
   id: "application-cut",
   trim: 2,
@@ -113,13 +120,17 @@ const application = {
   const { parts } = plan(application, "application");
   const [form, rest, hold] = parts;
   assert.equal(parts.length, 3);
-  assert.equal(form.from, application.trim);
+  assert(form.from <= 11.3);
   assert(Math.abs(form.from + (form.frames / 30) * form.speed - 16.8) < 0.06);
   assert(Math.abs(rest.from - 48.8) < 1e-6);
   assert.equal(rest.at, form.frames);
   assert.equal(hold.at, form.frames + rest.frames);
-  assert(rest.from + (rest.frames / 30) * rest.speed > 59, "Confirmation is cut off");
+  assert(
+    rest.from + (rest.frames / 30) * rest.speed > 59,
+    "Confirmation is cut off",
+  );
   assert(hold.speed === 0 && hold.frames >= 60);
+  assert(hold.at + hold.frames <= 25 * 30, "Application is too long");
   assert.equal((hold.at + hold.frames) % 18, 0);
 }
 console.log(

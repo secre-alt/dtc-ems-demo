@@ -10,7 +10,7 @@ import {
   staticFile,
 } from "remotion";
 import { clamp } from "./components/flow/shared";
-import { ENDING } from "./components/promo/Ending";
+import { BRAND, ENDING, LINE } from "./components/promo/Ending";
 import { OPENING } from "./components/promo/Opening";
 import { RESULT } from "./components/promo/Result";
 import { HERO, PILLARS, TITLE } from "./components/promo/Sections";
@@ -46,8 +46,8 @@ export type PromoV2Props = PromoDemoProps & { voice: VoiceClips };
 // Where each line of the voiceover can start, and how long it may take.
 const voiceSlots = (chapters: PromoDemoProps["chapters"]): Slot[] => {
   const slots: Slot[] = [
-    { keys: ["hook"], from: 8, frames: BEAT * 8 - 8 },
-    { keys: ["meet"], from: BEAT * 8 + 12, frames: OPENING - BEAT * 8 - 12 },
+    { keys: ["hook"], from: 8, frames: BEAT * 6 - 8 },
+    { keys: ["meet"], from: BEAT * 6 + 12, frames: OPENING - BEAT * 6 - 12 },
   ];
   let at = OPENING + PILLARS;
   chapters.forEach((chapter) => {
@@ -76,11 +76,11 @@ const voiceSlots = (chapters: PromoDemoProps["chapters"]): Slot[] => {
   });
   // The ending's closing words, then the name.
   slots.push(
-    { keys: ["words"], from: at + BEAT * 6, frames: BEAT * 6 },
+    { keys: ["words"], from: at + LINE, frames: BRAND - LINE },
     {
       keys: ["brand"],
-      from: at + BEAT * 12 + 8,
-      frames: ENDING - BEAT * 12 - 8,
+      from: at + BRAND + 8,
+      frames: ENDING - BRAND - 8,
     },
   );
   return slots;

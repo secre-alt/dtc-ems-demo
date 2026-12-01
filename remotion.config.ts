@@ -10,4 +10,5 @@ import { Config } from "@remotion/cli/config";
 Config.setRspack(true);
 Config.setVideoImageFormat("jpeg");
 Config.setOverwriteOutput(true);
-Config.setDefaultPremountInSeconds(2);
+// Keep upcoming recordings out of memory until the current export scene ends.
+Config.setDefaultPremountInSeconds(process.argv.includes("render") ? 0 : 2);

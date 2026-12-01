@@ -9,7 +9,7 @@ import {
 } from "remotion";
 import { theme } from "../../config/theme";
 import { clamp, ease, font } from "../flow/shared";
-import { ENDING, Recap } from "../promo/Ending";
+import { BRAND, ENDING, LINE, Recap } from "../promo/Ending";
 import { BEAT } from "../promo/beat";
 import {
   GREEN,
@@ -29,8 +29,6 @@ import {
 
 // Where the list gives way to the closing words, and those to the name. These
 // are the same beats as PromoDemo's ending.
-const LINE = BEAT * 6;
-const BRAND = BEAT * 12;
 const WIDTH = 1180;
 const ROW = 166;
 const GAP = 40;

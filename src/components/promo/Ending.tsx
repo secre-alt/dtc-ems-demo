@@ -16,9 +16,9 @@ import { GREEN } from "./Result";
 import { BEAT } from "./beat";
 
 // Where the list gives way to the closing words, and those to the name.
-const LINE = BEAT * 6;
-const BRAND = BEAT * 12;
-export const ENDING = BEAT * 20;
+export const LINE = BEAT * 6;
+export const BRAND = BEAT * 14;
+export const ENDING = BEAT * 24;
 
 const land = Easing.bezier(0.22, 0.8, 0.24, 1);
 const overshoot = Easing.bezier(0.34, 1.6, 0.44, 1);
