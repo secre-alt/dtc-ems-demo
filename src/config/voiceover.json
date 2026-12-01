@@ -1,6 +1,6 @@
 {
   "voiceId": "JBFqnCBsd6RMkjVDRZzb",
-  "model": "eleven_multilingual_v2",
+  "model": "eleven_v4",
   "lines": {
     "hook": "Still lining up for school paperwork?",
     "meet": "Meet the D T C E M S.",
