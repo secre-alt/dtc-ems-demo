@@ -75,6 +75,16 @@ The words, `voiceId` and `model` are in `src/config/voiceover.json`. Run the scr
 
 ElevenLabs' free plan does not allow commercial use, and shared free-plan audio needs credit to ElevenLabs. Check their current terms before you publish.
 
+#### Using MP3s you download yourself (no API key)
+
+Use this for a voice the free API refuses but the ElevenLabs website lets you generate.
+
+1. Run `py scripts\import-voiceover.py`. It creates `voice-input\` (ignored by Git) and lists each file name with its words.
+2. On the website, generate one line at a time, download it, and save it in `voice-input\` under that name.
+3. Run the command again. It copies the clips into place and names any still missing.
+
+Running `generate-voiceover.py` afterwards replaces this setup.
+
 Render it with `npm run render -- PromoDemoV2`.
 
 ## Document request flow (LiveDemoPilot, real recording)
