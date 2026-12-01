@@ -1,0 +1,33 @@
+{
+  "voiceId": "dfeOmy6Uay63tNhyO99j",
+  "model": "eleven_v4",
+  "lines": {
+    "hook": "Still lining up for school paperwork?",
+    "meet": "Meet D-T-C E-M-S.",
+
+    "Enroll.intro": "Let's start with online enrollment.",
+    "Enroll.admission": "Just fill in your details, take a quick look, then send in your application.",
+    "Enroll.application-review": "Then the Registrar reviews and approves it.",
+    "Enroll.enrollment": "Next, go ahead and submit your enrollment.",
+    "Enroll.certificate": "And there's your Certificate of Registration.",
+    "Enroll.result": "And just like that, you're enrolled.",
+
+    "Request.intro": "Now, let's request a document.",
+    "Request.request.typing": "You can ask right from your account.",
+    "Request.request.result": "Then just send in your request.",
+    "Request.assessment": "Next, your requirements get checked.",
+    "Request.payment": "After that, your payment's recorded.",
+    "Request.released": "And you can follow each status along the way.",
+    "Request.result": "You can track it all the way to release.",
+
+    "Book.intro": "Need the Registrar? Book a visit.",
+    "Book.booking.3": "Just pick a date and time.",
+    "Book.booking.result": "Then send your appointment request.",
+    "Book.confirmation": "The Registrar then confirms it.",
+    "Book.completed": "And your visit stays on record.",
+    "Book.result": "And your consultation's done.",
+
+    "words": "Enroll. Request. Book. All in one system.",
+    "brand": "That's D-T-C E-M-S, for Danao Technological College."
+  }
+}
