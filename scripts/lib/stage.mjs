@@ -83,6 +83,14 @@ export const createActor = (page) => {
     mouse = { x, y };
   };
 
+  // Where a control is, so the video can highlight it exactly.
+  const rounded = ({ x, y, width, height }) => ({
+    x: Math.round(x),
+    y: Math.round(y),
+    width: Math.round(width),
+    height: Math.round(height),
+  });
+
   // Moves to a control and returns it, scrolling only when needed.
   const approach = async (selector) => {
     const target = page.locator(selector).first();
@@ -107,21 +115,23 @@ export const createActor = (page) => {
       box = next;
       if (still) break;
     }
-    const x = box.x + Math.min(box.width * 0.5, 180);
-    const y = box.y + box.height / 2;
+    // Buttons are clicked toward their lower right, so the pointer in the video
+    // leaves most of the label readable. Wide controls are clicked near the left.
+    const x = box.x + (box.width <= 360 ? box.width * 0.76 : 180);
+    const y = box.y + box.height * (box.height <= 60 ? 0.68 : 0.5);
     await moveTo(x, y);
     await wait(180);
     // Fails if something else would receive the click.
     await target.click({
       trial: true,
-      position: { x: x - box.x, y: box.height / 2 },
+      position: { x: x - box.x, y: y - box.y },
     });
-    return { target, x, y };
+    return { target, x, y, box: rounded(box) };
   };
 
   const click = async (selector, after = 700) => {
-    const { x, y } = await approach(selector);
-    events.push({ type: "click", time: now(), x, y });
+    const { x, y, box } = await approach(selector);
+    events.push({ type: "click", time: now(), x, y, box });
     await page.mouse.down();
     await wait(80);
     await page.mouse.up();
@@ -141,7 +151,7 @@ export const createActor = (page) => {
 
   const keys = async (text, delay = 42) => {
     for (const char of text) {
-      events.push({ type: "key", time: now() });
+      events.push({ type: "key", time: now(), space: char === " " });
       await page.keyboard.type(char);
       await wait(delay);
     }
@@ -156,14 +166,14 @@ export const createActor = (page) => {
   // Native menus and date pickers are not captured in headless video, so the
   // cursor clicks the field and the value appears in place.
   const choose = async (selector, option) => {
-    const { target, x, y } = await approach(selector);
-    events.push({ type: "click", time: now(), x, y });
+    const { target, x, y, box } = await approach(selector);
+    events.push({ type: "click", time: now(), x, y, box });
     await target.selectOption(option);
     await wait(550);
   };
   const setValue = async (selector, value) => {
-    const { target, x, y } = await approach(selector);
-    events.push({ type: "click", time: now(), x, y });
+    const { target, x, y, box } = await approach(selector);
+    events.push({ type: "click", time: now(), x, y, box });
     await target.fill(value);
     await target.blur();
     await wait(550);
@@ -172,6 +182,20 @@ export const createActor = (page) => {
   const wide = async (hold = 1500) => {
     events.push({ type: "wide", time: now() });
     await wait(hold);
+  };
+
+  // The camera moves in on a result, without a click.
+  const look = async (selector, hold = 2200) => {
+    const box = await page.locator(selector).first().boundingBox();
+    // The camera starts moving 0.9 seconds before this time.
+    events.push({
+      type: "look",
+      time: now() + 0.9,
+      x: box.x + box.width / 2,
+      y: box.y + box.height / 2,
+      box: rounded(box),
+    });
+    await wait(900 + hold);
   };
 
   return {
@@ -186,5 +210,6 @@ export const createActor = (page) => {
     choose,
     setValue,
     wide,
+    look,
   };
 };

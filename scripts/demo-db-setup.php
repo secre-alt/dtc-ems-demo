@@ -5,7 +5,8 @@
 //   php scripts/demo-db-setup.php C:\path\to\centralized_enrollment_for_DTC
 //
 // It creates <app>/.env.demo (if missing), creates a "<name>_demo" database,
-// migrates it, adds fictional staff accounts and class sections, and writes
+// migrates it, adds fictional staff and alumni accounts, class sections and
+// appointment times, and writes
 // demo.local.json for the recorder. It refuses to touch any other database.
 
 function stop(string $message): never
@@ -130,7 +131,7 @@ DB::transaction(function () use (&$accounts, $password) {
         Spatie\Permission\Models\Role::firstOrCreate(['name' => $role]);
     }
 
-    foreach (['registrar' => 'Demo Registrar', 'cashier' => 'Demo Cashier'] as $role => $name) {
+    foreach (['registrar' => 'Demo Registrar', 'cashier' => 'Demo Cashier', 'alumni' => 'Demo Alumni'] as $role => $name) {
         $email = "demo.{$role}@example.test";
         $secret = $password();
         $user = App\Models\User::where('email', $email)->first() ?? new App\Models\User();
@@ -201,15 +202,75 @@ DB::transaction(function () use (&$accounts, $password) {
     }
 });
 
+// Times for the appointment video. The Registrar can check in a visitor only
+// on the appointment date, so one open time must be later today. An app without
+// consultation appointments is skipped.
+$appointment = null;
+if (Schema::hasTable('appointment_services')) {
+    $openTime = function (Carbon\Carbon $start): App\Models\AppointmentSlot {
+        return App\Models\AppointmentSlot::firstOrCreate(
+            ['date' => $start->toDateString(), 'start_time' => $start->format('H:i:s')],
+            ['end_time' => $start->copy()->addMinutes(30)->format('H:i:s'), 'max_bookings' => 5, 'source' => 'manual', 'status' => 'open'],
+        );
+    };
+    $isClosed = fn ($slot): bool => class_exists(App\Services\AppointmentScheduleService::class)
+        && app(App\Services\AppointmentScheduleService::class)->isClosed($slot->date, $slot->start_time, $slot->end_time);
+    $alumniId = App\Models\User::where('email', $accounts['alumni']['email'])->value('id');
+
+    // The next half hour that is at least 15 minutes away.
+    $start = now()->addMinutes(15)->startOfMinute();
+    $start->addMinutes((30 - $start->minute % 30) % 30);
+    while ($start->isToday() && ($start->hour * 60 + $start->minute) <= 23 * 60) {
+        $slot = $openTime($start);
+        // An earlier recording keeps this time, even after the visit is completed.
+        $taken = $slot->appointments()->where('user_id', $alumniId)
+            ->whereIn('status', ['pending', 'confirmed', 'checked_in', 'completed'])->exists();
+        // The booking page hides times during an office closure, such as a holiday.
+        if (! $taken && $slot->isAvailable() && ! $isClosed($slot)) {
+            $appointment = ['date' => $start->toDateString(), 'slotId' => $slot->id];
+            echo 'Appointment video time: today at '.$start->format('g:i A').".\n";
+            break;
+        }
+        $start->addMinutes(30);
+    }
+    if (! $appointment) {
+        echo "No appointment time is open today. The day may be over or marked as an office closure. To record the appointment video, run this setup again on an open day.\n";
+    }
+
+    // A few more days, so the date list looks like a real one.
+    $day = now()->startOfDay();
+    for ($added = 0; $added < 3;) {
+        $day->addDay();
+        if ($day->isWeekend()) {
+            continue;
+        }
+        foreach ([9, 10, 14] as $hour) {
+            $openTime($day->copy()->setTime($hour, 0));
+        }
+        $added++;
+    }
+}
+
+// Keeps your own local address (another port, for example) when run again.
+$configPath = dirname(__DIR__).'/demo.local.json';
+$previous = is_file($configPath) ? json_decode((string) file_get_contents($configPath), true) : null;
+$baseUrl = $previous['baseUrl'] ?? '';
+if (! in_array(parse_url((string) $baseUrl, PHP_URL_HOST), ['127.0.0.1', 'localhost', '[::1]'], true)) {
+    $baseUrl = 'http://127.0.0.1:8000';
+}
+
 $config = [
     'syntheticDataOnly' => true,
-    'baseUrl' => 'http://127.0.0.1:8000',
+    'baseUrl' => $baseUrl,
     'mailLog' => str_replace('\\', '/', storage_path('logs/laravel.log')),
     'program' => 'BS Information Systems',
     'applicantPassword' => $password(),
     'registrar' => $accounts['registrar'],
     'cashier' => $accounts['cashier'],
+    'alumni' => $accounts['alumni'],
+    'appointment' => $appointment,
 ];
-file_put_contents(dirname(__DIR__).'/demo.local.json', json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
+file_put_contents($configPath, json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
 
 echo "Demo database \"{$database}\" is ready. Wrote demo.local.json (private, ignored by Git).\n";
+echo "The recorder will use {$baseUrl}.\n";

@@ -29,11 +29,13 @@ export const Screen = ({
   label,
   focus,
   spotlight,
+  spotlightReveal = false,
 }: {
   capture: string;
   label: string;
   focus: Focus;
   spotlight?: Box;
+  spotlightReveal?: boolean;
 }) => {
   const frame = useCurrentFrame();
   const asset = captures[capture]?.reviewed ? captures[capture] : undefined;
@@ -62,20 +64,58 @@ export const Screen = ({
     ...clamp,
     easing: glide,
   });
+  const revealRadius = interpolate(frame, [0, 100], [120, 1800], clamp);
+  const revealX = interpolate(frame, [0, 96], [108, 350], clamp);
+  const revealY = interpolate(frame, [0, 96], [68, 216], clamp);
+  const feather = revealRadius * 0.85;
+  const revealMask = `radial-gradient(circle ${revealRadius + feather}px at ${revealX}px ${revealY}px, #fff ${Math.max(
+    0,
+    ((revealRadius - feather * 0.25) / (revealRadius + feather)) * 100,
+  )}%, transparent 100%)`;
   return (
-    <AbsoluteFill style={{ overflow: "hidden", backgroundColor: "#fff" }}>
+    <AbsoluteFill
+      style={{
+        overflow: "hidden",
+        backgroundColor: spotlightReveal ? theme.ink : "#fff",
+      }}
+    >
       <div
         style={{
           position: "absolute",
           inset: 0,
           transformOrigin: `${focus.x * 100}% ${focus.y * 100}%`,
           scale: String(1 + (focus.zoom - 1) * push),
+          ...(spotlightReveal
+            ? { WebkitMaskImage: revealMask, maskImage: revealMask }
+            : {}),
         }}
       >
         <CanvasImage
           src={staticFile(asset.file)}
           style={{ width: "100%", height: "100%", objectFit: "cover" }}
         />
+        {spotlightReveal && (
+          <div
+            style={{
+              position: "absolute",
+              left: revealX - revealRadius * 0.7,
+              top: revealY - revealRadius * 0.7,
+              width: revealRadius * 1.4,
+              height: revealRadius * 1.4,
+              borderRadius: "50%",
+              background:
+                "radial-gradient(closest-side, rgba(255,255,255,0.5), rgba(255,255,255,0.16) 45%, transparent 75%)",
+              filter: "blur(26px)",
+              opacity: interpolate(
+                frame,
+                [0, 10, 60, 90],
+                [0, 0.55, 0.32, 0],
+                clamp,
+              ),
+              pointerEvents: "none",
+            }}
+          />
+        )}
         {spotlight && (
           <Sequence
             from={90}

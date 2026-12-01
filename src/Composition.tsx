@@ -1,20 +1,11 @@
 import { Composition } from "remotion";
-import { DTCEMSDemo } from "./DTCEMSDemo";
-import { video } from "./config/timeline";
-import { LiveDemo, liveDemoMetadata } from "./LiveDemo";
-import { FlowDemo, flowDemoMetadata } from "./FlowDemo";
+import { FlowDemo, flowMetadata } from "./FlowDemo";
+import { PromoDemo, promoMetadata } from "./PromoDemo";
+import { PromoDemoV2 } from "./PromoDemoV2";
 
 export const MyComposition = () => {
   return (
     <>
-      <Composition
-        id="DTCEMSDemo"
-        component={DTCEMSDemo}
-        durationInFrames={video.seconds * video.fps}
-        fps={30}
-        width={1920}
-        height={1080}
-      />
       <Composition
         id="FullFlowDemo"
         component={FlowDemo}
@@ -22,18 +13,63 @@ export const MyComposition = () => {
         fps={30}
         width={1920}
         height={1080}
-        defaultProps={{ flow: null }}
-        calculateMetadata={flowDemoMetadata}
+        defaultProps={{
+          flow: null,
+          command: "npm run record:flow",
+          subtitle: "From application to Certificate of Registration",
+          signoff: "From application to enrolled student.",
+        }}
+        calculateMetadata={flowMetadata("assets/recordings/flow")}
       />
       <Composition
         id="LiveDemoPilot"
-        component={LiveDemo}
+        component={FlowDemo}
         durationInFrames={90}
         fps={30}
         width={1920}
         height={1080}
-        defaultProps={{ recording: null }}
-        calculateMetadata={liveDemoMetadata}
+        defaultProps={{
+          flow: null,
+          command: "npm run record",
+          subtitle: "Document requests, from submission to release",
+          signoff: "Every request, tracked to release.",
+        }}
+        calculateMetadata={flowMetadata("assets/recordings/document-flow")}
+      />
+      <Composition
+        id="AppointmentDemo"
+        component={FlowDemo}
+        durationInFrames={90}
+        fps={30}
+        width={1920}
+        height={1080}
+        defaultProps={{
+          flow: null,
+          command: "npm run record:appointments",
+          subtitle: "Registrar consultations, from booking to completion",
+          signoff: "Every consultation, booked and tracked.",
+        }}
+        calculateMetadata={flowMetadata("assets/recordings/appointment-flow")}
+      />
+      <Composition
+        id="PromoDemo"
+        component={PromoDemo}
+        durationInFrames={90}
+        fps={30}
+        width={1920}
+        height={1080}
+        defaultProps={{ chapters: [] }}
+        calculateMetadata={promoMetadata}
+      />
+      <Composition
+        id="PromoDemoV2"
+        component={PromoDemoV2}
+        durationInFrames={90}
+        fps={30}
+        width={1920}
+        height={1080}
+        defaultProps={{ chapters: [] }}
+        calculateMetadata={promoMetadata}
       />
     </>
   );

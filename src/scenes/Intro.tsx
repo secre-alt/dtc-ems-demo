@@ -39,6 +39,7 @@ export const Intro = () => {
               capture="landing"
               label="Welcome"
               focus={{ x: 0.5, y: 0.3, zoom: 1.08 }}
+              spotlightReveal
             />
           </ProductWindow>
         </div>

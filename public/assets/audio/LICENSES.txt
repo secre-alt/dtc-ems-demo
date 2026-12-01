@@ -4,3 +4,15 @@ No third-party recordings, music, or samples are included.
 Reproduce with: node scripts/generate-sfx.mjs
 Cue timing and synthesis provenance: cues.json
 Mix level: audio.effects.volume in src/config/assets.ts
+
+promo-music.wav, promo-whoosh.wav, promo-riser.wav, promo-impact.wav,
+promo-pop.wav, promo-ding.wav, promo-shimmer.wav
+Original procedural synthesis for PromoDemo. No third-party recordings,
+music or samples, and nothing taken from any reference video.
+Reproduce with: python scripts/generate-promo-audio.py
+
+promo2-music.wav, promo2-air.wav, promo2-pop.wav, promo2-thump.wav,
+promo2-rise.wav, promo2-chime.wav
+Original procedural synthesis for PromoDemoV2. No third-party recordings,
+music or samples, and nothing taken from any reference video.
+Reproduce with: python scripts/generate-promo-v2-audio.py
