@@ -294,20 +294,30 @@ export const Shot2 = ({
         </>
       )}
       {/* A flash also marks a cut inside the footage. */}
-      {jump !== undefined && frame >= jump && frame < jump + 9 && (
+      {jump !== undefined && frame >= jump - 6 && frame < jump + 9 && (
         <AbsoluteFill
           style={{
             backgroundColor: "#FFFFFF",
-            opacity: interpolate(frame, [jump, jump + 9], [0.9, 0], clamp),
+            opacity: interpolate(
+              frame,
+              [jump - 6, jump, jump + 9],
+              [0, 0.75, 0],
+              clamp,
+            ),
           }}
         />
       )}
       {/* A short flash covers the jump to what happens next. */}
-      {focus && frame >= RESUME && (
+      {focus && frame >= RESUME - 6 && (
         <AbsoluteFill
           style={{
             backgroundColor: "#FFFFFF",
-            opacity: interpolate(frame, [RESUME, RESUME + 9], [0.8, 0], clamp),
+            opacity: interpolate(
+              frame,
+              [RESUME - 6, RESUME, RESUME + 9],
+              [0, 0.65, 0],
+              clamp,
+            ),
           }}
         />
       )}

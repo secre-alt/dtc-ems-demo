@@ -75,22 +75,25 @@ const MIDDLE_NAME = 3;
 
 // Plays footage to the end of a step, then holds the result long enough to
 // read. `stretches` are the pieces of the recording to play, in order.
-const playAndHold = (stretches: { from: number; to: number }[]): Part[] => {
+const playAndHold = (
+  stretches: { from: number; to: number; speed?: number }[],
+  hold = 3,
+): Part[] => {
   let at = 0;
-  const parts: Part[] = stretches.map(({ from, to }) => {
-    const frames = Math.floor((to - from) * FPS);
-    const part = { at, frames, from, speed: 1 };
+  const parts: Part[] = stretches.map(({ from, to, speed = 1 }) => {
+    const frames = Math.floor(((to - from) * FPS) / speed);
+    const part = { at, frames, from, speed };
     at += frames;
     return part;
   });
   const end = parts[parts.length - 1];
-  const duration = Math.ceil((at + FPS * 3) / BEAT) * BEAT;
+  const duration = Math.ceil((at + FPS * hold) / BEAT) * BEAT;
   return [
     ...parts,
     {
       at,
       frames: duration - at,
-      from: end.from + end.frames / FPS,
+      from: end.from + (end.frames / FPS) * end.speed,
       speed: 0,
     },
   ];
@@ -120,12 +123,35 @@ export const plan = (
       parts: playAndHold(
         cut
           ? [
-              { from: scene.trim, to: cut.end },
-              { from: cut.resume, to: last },
+              {
+                from: clamp(
+                  (scene.events.find((event) => event.type === "key")?.time ??
+                    scene.trim) - 0.8,
+                ),
+                to: cut.end,
+                speed: 1.25,
+              },
+              { from: cut.resume, to: last, speed: 1.35 },
             ]
           : [{ from: scene.trim, to: last }],
+        2,
       ),
     };
+  }
+  if (moment === "typing") {
+    const first = scene.events.find((event) => event.type === "key");
+    const end = fieldEnd(scene.events, 1);
+    if (first && end !== undefined) {
+      const from = clamp(first.time - 0.8);
+      const to = clamp(end + 0.8);
+      // Show one finished field instead of cutting midway through a long form.
+      return {
+        parts: playAndHold(
+          [{ from, to }],
+          Math.max(1.2, SHOT / FPS - (to - from)),
+        ),
+      };
+    }
   }
   if (moment === "complete") {
     // Hold the settled result without speeding up or skipping the real action.
@@ -134,31 +160,14 @@ export const plan = (
   const focus = focusOf(scene, moment);
   if (!focus) {
     const typed = scene.events.find((event) => event.type === "key");
-    const lastKey = scene.events.filter((event) => event.type === "key").at(-1);
-    const typingStart =
-      moment === "typing" && lastKey
-        ? scene.trim
-        : clamp(typed ? typed.time - 0.5 : last - 3);
-    const submission =
-      moment === "typing" && lastKey ? plan(scene, "result") : undefined;
-    // Keep form setup and entry connected to the following submission shot.
-    const frames =
-      moment === "typing" && lastKey
-        ? Math.max(
-            SHOT,
-            Math.ceil(
-              ((clamp(
-                Math.max(lastKey.time + 1.5, submission?.parts[0].from ?? 0),
-              ) -
-                typingStart) *
-                FPS) /
-                BEAT,
-            ) * BEAT,
-          )
-        : SHOT;
-    const speed = speedFor(last - scene.trim, frames);
-    const from = clamp(Math.min(typingStart, last - (frames / FPS) * speed));
-    return { parts: [{ at: 0, frames, from, speed }] };
+    const speed = speedFor(last - scene.trim, SHOT);
+    const from = clamp(
+      Math.min(
+        typed ? typed.time - 0.5 : last - 3,
+        last - (SHOT / FPS) * speed,
+      ),
+    );
+    return { parts: [{ at: 0, frames: SHOT, from, speed }] };
   }
   // Leave room for capture timing drift so the hold precedes navigation.
   const still = clamp(focus.time + (focus.type === "click" ? -1 : 0.2));
