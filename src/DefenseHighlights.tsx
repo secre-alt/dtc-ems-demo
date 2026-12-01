@@ -20,7 +20,6 @@ import {
   Icon,
   IconName,
   LOGO,
-  Pill,
   SOFT_INK,
   Sfx,
   Sky,
@@ -62,7 +61,7 @@ const SCENES: Scene[] = [
   { key: "literature", chapter: CH2, title: "What the literature says" },
   { key: "gap", chapter: CH2, title: "The local gap" },
   { key: "method", chapter: CH3, title: "Iterative and incremental" },
-  { key: "requirements", chapter: CH3, title: "How requirements were gathered" },
+  { key: "requirements", chapter: CH3, title: "How we gathered requirements" },
   { key: "process", chapter: CH3, title: "From AS-IS to TO-BE" },
   { key: "security", chapter: CH3, title: "Roles and data protection" },
   { key: "architecture", chapter: CH3, title: "Architecture and data" },
@@ -108,58 +107,93 @@ export const defenseMetadata: CalculateMetadataFunction<
   };
 };
 
-// ---- Building blocks ----
+// ---- Look ----
+// Three sizes of text, one card style and one gap, so every scene lines up.
+const H = 84;
+const ITEM = 48;
+const LABEL = 34;
+const GAP = 28;
+const MARGIN = 120;
 
 const CARD: React.CSSProperties = {
   backgroundColor: "#FFFFFF",
-  borderRadius: 28,
-  boxShadow: "0 18px 46px rgba(37,84,170,.2)",
+  borderRadius: 26,
+  boxShadow: "0 10px 32px rgba(37,84,170,.14)",
 };
 
-// Comes up into place at `from`, with a soft pop.
+// Fades up into place at `from`. Items of one group share a frame.
 const Rise = ({
   from,
+  sound = false,
   children,
   style,
 }: {
   from: number;
+  sound?: boolean;
   children: React.ReactNode;
   style?: React.CSSProperties;
 }) => {
-  const t = tween(useCurrentFrame(), from, from + 18);
+  const t = tween(useCurrentFrame(), from, from + 22);
   return (
-    <div
-      style={{
-        opacity: t,
-        translate: `0px ${(1 - t) * 36}px`,
-        ...style,
-      }}
-    >
-      <Sfx at={from} sound="promo2-pop" volume={0.35} />
+    <div style={{ opacity: t, translate: `0px ${(1 - t) * 24}px`, ...style }}>
+      {sound && <Sfx at={from} sound="promo2-pop" volume={0.25} />}
       {children}
     </div>
   );
 };
 
-const Tag = ({ text, width }: { text: string; width?: number }) => (
+// When group `g` of `groups` appears, spread across the first part of the
+// scene, in step with the voice.
+const reveal = (duration: number, groups: number, g: number) =>
+  40 + (g * (duration * 0.58 - 40)) / groups;
+
+// Items two at a time: one frame and one soft sound for each pair.
+const pair = (duration: number, count: number, i: number) => ({
+  from: reveal(duration, Math.ceil(count / 2), Math.floor(i / 2)),
+  sound: i % 2 === 0,
+});
+
+const Dot = () => (
   <div
     style={{
       flex: "none",
-      width,
-      textAlign: "center",
-      padding: "10px 22px",
-      borderRadius: 18,
+      width: 20,
+      height: 20,
+      borderRadius: "50%",
       backgroundColor: ACCENT,
-      color: "#FFFFFF",
-      fontSize: 30,
-      fontWeight: 700,
     }}
-  >
-    {text}
-  </div>
+  />
 );
 
-const Badge = ({ icon, size = 84 }: { icon: IconName; size?: number }) => (
+// One line on a card.
+const Row = ({
+  text,
+  from,
+  sound,
+}: {
+  text: string;
+  from: number;
+  sound?: boolean;
+}) => (
+  <Rise from={from} sound={sound}>
+    <div
+      style={{
+        ...CARD,
+        display: "flex",
+        alignItems: "center",
+        gap: 30,
+        padding: "22px 44px",
+        fontSize: ITEM,
+        fontWeight: 500,
+      }}
+    >
+      <Dot />
+      {text}
+    </div>
+  </Rise>
+);
+
+const Badge = ({ icon, size = 96 }: { icon: IconName; size?: number }) => (
   <div
     style={{
       flex: "none",
@@ -176,12 +210,24 @@ const Badge = ({ icon, size = 84 }: { icon: IconName; size?: number }) => (
   </div>
 );
 
-// When the nth of `count` things on a scene appears, in step with the voice.
-const stagger = (duration: number, count: number, n: number) => {
-  const start = 34;
-  const gap = Math.min(42, (duration * 0.6 - start) / count);
-  return start + n * gap;
-};
+const Stack = ({
+  children,
+  width,
+}: {
+  children: React.ReactNode;
+  width?: number;
+}) => (
+  <div
+    style={{
+      width,
+      display: "flex",
+      flexDirection: "column",
+      gap: GAP,
+    }}
+  >
+    {children}
+  </div>
+);
 
 const Frame = ({
   scene,
@@ -193,48 +239,67 @@ const Frame = ({
   duration: number;
   index: number;
   children: React.ReactNode;
-}) => (
-  <AbsoluteFill style={{ fontFamily: font, color: INK }}>
-    <Sky kind={index % 2 ? "mist" : "soft"} still />
-    <div style={{ position: "absolute", left: 90, top: 64 }}>
-      <Pill active={1} style={{ padding: "12px 34px" }}>
-        <span
+}) => {
+  const frame = useCurrentFrame();
+  // The page fades in and out; the sky stays, so scenes follow each other.
+  const shown = Math.min(
+    tween(frame, 0, 12),
+    1 - tween(frame, duration - 12, duration),
+  );
+  return (
+    <AbsoluteFill style={{ fontFamily: font, color: INK }}>
+      <Sky kind="soft" still />
+      <AbsoluteFill style={{ opacity: shown }}>
+        <div
           style={{
-            position: "relative",
-            color: "#FFFFFF",
-            fontSize: 30,
+            position: "absolute",
+            left: MARGIN,
+            top: 72,
+            fontSize: LABEL,
             fontWeight: 700,
+            color: ACCENT,
           }}
         >
           {scene.chapter}
-        </span>
-      </Pill>
-    </div>
-    <div
-      style={{
-        position: "absolute",
-        left: 90,
-        top: 150,
-        fontSize: 82,
-        fontWeight: 700,
-        letterSpacing: -1,
-      }}
-    >
-      <Words text={scene.title} start={6} gap={5} accent={1} />
-    </div>
-    <div style={{ position: "absolute", left: 90, right: 90, top: 330 }}>
-      {children}
-    </div>
-    <Veil length={duration} leave={false} />
-    <Sfx at={0} sound="promo2-air" volume={0.5} />
-  </AbsoluteFill>
-);
+        </div>
+        <div
+          style={{
+            position: "absolute",
+            left: MARGIN,
+            top: 132,
+            fontSize: H,
+            fontWeight: 700,
+            letterSpacing: -1,
+          }}
+        >
+          <Words text={scene.title} start={6} gap={5} accent={1} />
+        </div>
+        <div
+          style={{
+            position: "absolute",
+            left: MARGIN,
+            right: MARGIN,
+            top: 290,
+            bottom: 90,
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "center",
+          }}
+        >
+          {children}
+        </div>
+      </AbsoluteFill>
+      {index === 1 && <Veil length={duration} leave={false} />}
+      <Sfx at={0} sound="promo2-air" volume={0.35} />
+    </AbsoluteFill>
+  );
+};
 
 // ---- Scenes ----
 
 const Title = ({ duration }: { duration: number }) => {
   const frame = useCurrentFrame();
-  const logo = tween(frame, 4, 24);
+  const logo = tween(frame, 4, 26);
   return (
     <AbsoluteFill
       style={{ fontFamily: font, alignItems: "center", color: INK }}
@@ -242,14 +307,14 @@ const Title = ({ duration }: { duration: number }) => {
       <Sky kind="wash" />
       <div
         style={{
-          marginTop: 70,
+          position: "relative",
+          marginTop: 110,
           opacity: logo,
-          scale: String(0.9 + 0.1 * logo),
           width: 190,
           height: 190,
           borderRadius: 44,
           backgroundColor: "#FFFFFF",
-          boxShadow: "0 22px 55px rgba(20,50,130,.32)",
+          boxShadow: "0 22px 55px rgba(20,50,130,.3)",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -260,365 +325,241 @@ const Title = ({ duration }: { duration: number }) => {
           style={{ width: 150, height: 150, objectFit: "contain" }}
         />
       </div>
-      <div style={{ marginTop: 34, fontSize: 168, fontWeight: 700, lineHeight: 1 }}>
+      <div style={{ marginTop: 40, fontSize: 168, fontWeight: 700, lineHeight: 1 }}>
         <Words text="DTC EMS" start={14} gap={7} accent={1} />
       </div>
       <div
         style={{
-          marginTop: 26,
-          width: 1700,
+          position: "relative",
+          marginTop: 28,
+          width: 1500,
           textAlign: "center",
-          fontSize: 40,
+          fontSize: 44,
           fontWeight: 500,
           lineHeight: 1.3,
-          color: INK,
+          opacity: tween(frame, 44, 64),
         }}
       >
-        <Words
-          text="A Web-Based Integrated Enrollment, Certificate Request, Appointment Scheduling, and Payment Verification System for Danao Technological College"
-          start={40}
-          gap={2}
-        />
-      </div>
-      <div style={{ marginTop: 40, opacity: tween(frame, 110, 130) }}>
-        <Pill active={1} style={{ padding: "16px 46px" }}>
-          <span
-            style={{
-              position: "relative",
-              color: "#FFFFFF",
-              fontSize: 40,
-              fontWeight: 700,
-            }}
-          >
-            Chapters 1–3 · Highlights
-          </span>
-        </Pill>
+        Integrated enrollment, certificate requests, appointments and payment
+        verification for Danao Technological College
       </div>
       <div
         style={{
           position: "absolute",
-          bottom: 56,
-          width: 1700,
+          bottom: 80,
+          width: 1760,
           textAlign: "center",
-          fontSize: 28,
+          fontSize: LABEL,
           lineHeight: 1.5,
+          fontWeight: 700,
           color: "#FFFFFF",
-          opacity: tween(frame, 130, 156),
+          opacity: tween(frame, 90, 112),
         }}
       >
-        <div style={{ fontWeight: 700 }}>
+        <div style={{ fontSize: 40 }}>Capstone · Chapters 1–3 highlights</div>
+        <div style={{ fontWeight: 500 }}>
           Curay · Doydora · Magan · Calatrava · Cosa · Torregosa · Genargue ·
           Dela Cruz
         </div>
-        <div style={{ fontWeight: 500 }}>
-          College of Computer Studies · BS Information Systems · Danao
-          Technological College
-        </div>
       </div>
       <Veil length={duration} leave={false} />
-      <Sfx at={0} sound="promo2-air" volume={0.5} />
-      <Sfx at={14} sound="promo2-rise" volume={0.5} />
+      <Sfx at={0} sound="promo2-air" volume={0.4} />
+      <Sfx at={14} sound="promo2-rise" volume={0.4} />
     </AbsoluteFill>
   );
 };
 
-const Problems = ({ duration }: { duration: number }) => {
-  const frame = useCurrentFrame();
-  const rows = [
-    ["P-01", "Repeated visits and unclear schedules"],
-    ["P-02", "Delayed payment confirmation"],
-    ["P-03", "Fragmented transaction records"],
-    ["P-04", "Requests that are hard to track"],
-    ["P-05", "Enrollment coordination and handoffs"],
-  ];
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      {rows.map(([id, text], i) => (
-        <Rise key={id} from={stagger(duration, rows.length, i)}>
-          <div
-            style={{
-              ...CARD,
-              display: "flex",
-              alignItems: "center",
-              gap: 30,
-              height: 100,
-              padding: "0 34px",
-              fontSize: 42,
-              fontWeight: 500,
-            }}
-          >
-            <Tag text={id} width={130} />
-            {text}
-          </div>
-        </Rise>
-      ))}
-      <div
-        style={{
-          fontSize: 28,
-          color: SOFT_INK,
-          opacity: tween(frame, duration * 0.6, duration * 0.6 + 20),
-        }}
-      >
-        Based on observation and informal consultation; no measured baseline
-        was supplied.
-      </div>
-    </div>
-  );
-};
+const List = ({
+  items,
+  duration,
+  width = 1300,
+}: {
+  items: string[];
+  duration: number;
+  width?: number;
+}) => (
+  <Stack width={width}>
+    {items.map((text, i) => (
+      <Row key={text} text={text} {...pair(duration, items.length, i)} />
+    ))}
+  </Stack>
+);
 
-const Objectives = ({ duration }: { duration: number }) => {
-  const rows = [
-    ["OBJ-01", "Certificate requests and consultation booking"],
-    ["OBJ-02", "Payment confirmation and verification"],
-    ["OBJ-03", "A centralized transaction record"],
-    ["OBJ-04", "Role-based tracking and monitoring"],
-    ["OBJ-05", "Controlled enrollment handling"],
-  ];
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      {rows.map(([id, text], i) => (
-        <Rise key={id} from={stagger(duration, rows.length, i)}>
-          <div
-            style={{
-              ...CARD,
-              display: "flex",
-              alignItems: "center",
-              gap: 30,
-              height: 100,
-              padding: "0 34px",
-              fontSize: 42,
-              fontWeight: 500,
-            }}
-          >
-            <Tag text={id} width={170} />
-            {text}
-          </div>
-        </Rise>
-      ))}
-    </div>
-  );
-};
+const Problems = ({ duration }: { duration: number }) => (
+  <List
+    duration={duration}
+    items={[
+      "Repeated visits",
+      "Late payment updates",
+      "Scattered records",
+      "Hard-to-track requests",
+      "Unclear enrollment handoffs",
+    ]}
+  />
+);
+
+const Objectives = ({ duration }: { duration: number }) => (
+  <List
+    duration={duration}
+    items={[
+      "Requests and bookings",
+      "Payment verification",
+      "Central records",
+      "Role-based tracking",
+      "Controlled enrollment",
+    ]}
+  />
+);
 
 const Scope = ({ duration }: { duration: number }) => {
   const cards: [IconName, string][] = [
     ["Enroll", "Enrollment"],
-    ["Request", "Certificate requests"],
-    ["Book", "Appointment scheduling"],
-    ["Pay", "Payment verification"],
+    ["Request", "Documents"],
+    ["Book", "Appointments"],
+    ["Pay", "Payments"],
   ];
   return (
-    <div>
-      <div style={{ display: "flex", gap: 24 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 44 }}>
+      <div style={{ display: "flex", gap: GAP }}>
         {cards.map(([icon, label], i) => (
-          <Rise key={label} from={stagger(duration, 5, i)} style={{ flex: 1 }}>
+          <Rise
+            key={label}
+            {...pair(duration, 4, i)}
+            style={{ flex: 1 }}
+          >
             <div
               style={{
                 ...CARD,
-                height: 270,
+                height: 280,
                 display: "flex",
                 flexDirection: "column",
                 alignItems: "center",
                 justifyContent: "center",
-                gap: 26,
-                fontSize: 38,
+                gap: 22,
+                fontSize: 40,
                 fontWeight: 700,
-                textAlign: "center",
-                padding: "0 20px",
               }}
             >
-              <Badge icon={icon} size={104} />
+              <Badge icon={icon} />
               {label}
             </div>
           </Rise>
         ))}
       </div>
-      <Rise from={stagger(duration, 5, 4)} style={{ marginTop: 34 }}>
-        <div
-          style={{
-            borderRadius: 28,
-            background: "linear-gradient(110deg, #0F4CDB, #2F62D8)",
-            color: "#FFFFFF",
-            padding: "34px 50px",
-            fontSize: 42,
-            fontWeight: 500,
-            lineHeight: 1.32,
-            boxShadow: "0 22px 55px rgba(37,84,170,.35)",
-          }}
-        >
-          Payment happens outside the system, through GCash or at the Cashier.
-          DTC EMS records and verifies the proof. It does not transfer funds.
+      <Rise from={reveal(duration, 3, 2)} sound>
+        <div style={{ fontSize: 54, fontWeight: 700, lineHeight: 1.25 }}>
+          Payments happen{" "}
+          <span style={{ color: ACCENT }}>outside the system.</span>
+          <div style={{ fontSize: ITEM, fontWeight: 500, color: SOFT_INK }}>
+            DTC EMS records and verifies the proof.
+          </div>
         </div>
       </Rise>
     </div>
   );
 };
 
-const Literature = ({ duration }: { duration: number }) => {
-  const frame = useCurrentFrame();
-  const cards = [
-    ["Online enrollment", "Matos (2022) · Soriano (2023)"],
-    ["Appointment systems", "Ampuan & Delena (2022) · Sacristia et al. (2025)"],
-    ["Document requisition", "Casicas et al. (2025)"],
-    ["Payment administration", "Mustapa et al. (2023)"],
-    ["Role-based access", "Ferraiolo & Kuhn (1992) · Sabo et al. (2025)"],
-    ["Privacy, security, usability", "Data Privacy Act · OWASP · ISO 9241-11"],
-  ];
-  return (
-    <div>
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(3, 1fr)",
-          gap: 22,
-        }}
-      >
-        {cards.map(([title, sources], i) => (
-          <Rise key={title} from={stagger(duration, cards.length, i)}>
-            <div
-              style={{
-                ...CARD,
-                height: 214,
-                padding: "30px 34px",
-                display: "flex",
-                flexDirection: "column",
-                gap: 14,
-              }}
-            >
-              <div style={{ fontSize: 38, fontWeight: 700, color: ACCENT }}>
-                {title}
-              </div>
-              <div style={{ fontSize: 29, fontWeight: 500, lineHeight: 1.3 }}>
-                {sources}
-              </div>
-            </div>
-          </Rise>
-        ))}
-      </div>
-      <div
-        style={{
-          marginTop: 30,
-          fontSize: 34,
-          fontWeight: 500,
-          color: SOFT_INK,
-          opacity: tween(frame, duration * 0.62, duration * 0.62 + 20),
-        }}
-      >
-        Design precedents, not evidence of outcomes at DTC.
-      </div>
-    </div>
-  );
-};
+const Literature = ({ duration }: { duration: number }) => (
+  <List
+    duration={duration}
+    items={[
+      "Online enrollment",
+      "Appointments",
+      "Document requests",
+      "Payments",
+      "Access control",
+    ]}
+  />
+);
 
 const Gap = ({ duration }: { duration: number }) => (
-  <div>
+  <Stack width={1680}>
     <Rise from={30}>
-      <div
-        style={{
-          ...CARD,
-          padding: "56px 64px",
-          fontSize: 66,
-          fontWeight: 700,
-          lineHeight: 1.22,
-        }}
-      >
-        Enrollment, document requests, consultations and payment verification
-        need to work <span style={{ color: ACCENT }}>together at DTC.</span>
+      <div style={{ fontSize: 72, fontWeight: 700, lineHeight: 1.2 }}>
+        Four services, working{" "}
+        <span style={{ color: ACCENT }}>together at DTC.</span>
       </div>
     </Rise>
-    <Rise from={Math.round(duration * 0.5)} style={{ marginTop: 36 }}>
-      <Pill active={1} style={{ padding: "22px 52px", display: "inline-flex" }}>
-        <span
-          style={{
-            position: "relative",
-            color: "#FFFFFF",
-            fontSize: 38,
-            fontWeight: 700,
-          }}
-        >
-          Institution-specific justification, not global novelty
-        </span>
-      </Pill>
+    <Rise from={reveal(duration, 2, 1)} sound>
+      <div style={{ fontSize: ITEM, fontWeight: 500, color: SOFT_INK }}>
+        A local justification, not a claim of global novelty.
+      </div>
     </Rise>
-  </div>
+  </Stack>
 );
 
 const Method = ({ duration }: { duration: number }) => {
   const frame = useCurrentFrame();
-  const steps = [
-    ["Jun 16, 2026", "Proposal defense", "Chapters 1–2"],
-    ["Aug 12, 2026", "Development begins", "Build 1"],
-    ["Oct 20, 2026", "Student evaluation", "261 students"],
-    ["Nov 30, 2026", "Full regression check", "Recorded checkpoint"],
-    ["Dec 3, 2026", "Final defense", "Target date"],
+  const steps: [string, string, string?][] = [
+    ["Jun 16", "Proposal defense"],
+    ["Aug 12", "Development starts"],
+    ["Oct 20", "Student evaluation", "261 students"],
+    ["Nov 30", "Regression check"],
+    ["Dec 3", "Final defense", "Target date"],
   ];
   const progress = interpolate(
     frame,
-    [stagger(duration, 5, 0), stagger(duration, 5, 4)],
+    [reveal(duration, 5, 0), reveal(duration, 5, 4) + 20],
     [0, 1],
     clamp,
   );
   return (
-    <div style={{ position: "relative", paddingTop: 100 }}>
+    <div style={{ position: "relative", paddingTop: 70 }}>
       <div
         style={{
           position: "absolute",
-          left: 120,
-          right: 120,
-          top: 30,
-          height: 10,
-          borderRadius: 5,
-          backgroundColor: "rgba(255,255,255,.85)",
+          left: 0,
+          right: 0,
+          top: 18,
+          height: 8,
+          borderRadius: 4,
+          backgroundColor: "rgba(255,255,255,.9)",
         }}
       >
         <div
           style={{
             width: `${progress * 100}%`,
             height: "100%",
-            borderRadius: 5,
+            borderRadius: 4,
             backgroundColor: ACCENT,
           }}
         />
       </div>
-      <div style={{ display: "flex", gap: 20 }}>
+      <div style={{ display: "flex", gap: GAP }}>
         {steps.map(([date, label, note], i) => (
-          <Rise key={date} from={stagger(duration, 5, i)} style={{ flex: 1 }}>
-            <div
-              style={{
-                position: "absolute",
-                top: -86,
-                width: 40,
-                height: 40,
-                borderRadius: "50%",
-                backgroundColor: i === 2 ? GREEN : ACCENT,
-                border: "7px solid #FFFFFF",
-                marginLeft: 34,
-              }}
-            />
+          <Rise
+            key={date}
+            from={reveal(duration, 5, i)}
+            sound
+            style={{ flex: 1 }}
+          >
             <div
               style={{
                 ...CARD,
-                height: 330,
+                height: 300,
                 padding: "34px 30px",
                 display: "flex",
                 flexDirection: "column",
-                gap: 14,
+                gap: 12,
               }}
             >
-              <div style={{ fontSize: 32, fontWeight: 700, color: ACCENT }}>
+              <div style={{ fontSize: LABEL, fontWeight: 700, color: ACCENT }}>
                 {date}
               </div>
-              <div style={{ fontSize: 40, fontWeight: 700, lineHeight: 1.15 }}>
+              <div style={{ fontSize: 42, fontWeight: 700, lineHeight: 1.15 }}>
                 {label}
               </div>
-              <div
-                style={{
-                  fontSize: 30,
-                  fontWeight: 500,
-                  color: i === 2 ? GREEN : SOFT_INK,
-                }}
-              >
-                {note}
-              </div>
+              {note && (
+                <div
+                  style={{
+                    fontSize: LABEL,
+                    fontWeight: 500,
+                    color: i === 2 ? GREEN : SOFT_INK,
+                  }}
+                >
+                  {note}
+                </div>
+              )}
             </div>
           </Rise>
         ))}
@@ -628,249 +569,164 @@ const Method = ({ duration }: { duration: number }) => {
 };
 
 const Requirements = ({ duration }: { duration: number }) => {
-  const frame = useCurrentFrame();
   const cards: [IconName, string, string][] = [
-    ["Request", "Observation", "Enrollment, payment and document procedures at DTC"],
-    ["People", "Consultation", "Informal talks with the Registrar's Office"],
-    ["Check", "Demonstration", "Feedback from each build shaped the next"],
+    ["Request", "Observe", "Office procedures"],
+    ["People", "Consult", "Registrar's Office"],
+    ["Check", "Demonstrate", "Feedback each build"],
   ];
   return (
-    <div>
-      <div style={{ display: "flex", gap: 26 }}>
-        {cards.map(([icon, title, text], i) => (
-          <Rise
-            key={title}
-            from={stagger(duration, 4, i)}
-            style={{ flex: 1 }}
+    <div style={{ display: "flex", gap: GAP }}>
+      {cards.map(([icon, title, note], i) => (
+        <Rise
+          key={title}
+          from={reveal(duration, 3, i)}
+          sound
+          style={{ flex: 1 }}
+        >
+          <div
+            style={{
+              ...CARD,
+              height: 420,
+              padding: "44px 40px",
+              display: "flex",
+              flexDirection: "column",
+              gap: 26,
+            }}
           >
-            <div
-              style={{
-                ...CARD,
-                height: 460,
-                padding: "44px 40px",
-                display: "flex",
-                flexDirection: "column",
-                gap: 26,
-              }}
-            >
-              <Badge icon={icon} size={110} />
-              <div style={{ fontSize: 46, fontWeight: 700 }}>{title}</div>
-              <div style={{ fontSize: 36, fontWeight: 500, lineHeight: 1.32 }}>
-                {text}
-              </div>
+            <Badge icon={icon} size={110} />
+            <div style={{ fontSize: 56, fontWeight: 700 }}>{title}</div>
+            <div style={{ fontSize: 40, fontWeight: 500, color: SOFT_INK }}>
+              {note}
             </div>
-          </Rise>
-        ))}
-      </div>
+          </div>
+        </Rise>
+      ))}
+    </div>
+  );
+};
+
+const Column = ({
+  label,
+  items,
+  from,
+  tone,
+}: {
+  label: string;
+  items: string[];
+  from: number;
+  tone: "grey" | "blue";
+}) => {
+  const blue = tone === "blue";
+  return (
+    <Rise from={from} sound style={{ flex: 1 }}>
       <div
         style={{
-          marginTop: 30,
-          fontSize: 32,
-          fontWeight: 500,
-          color: SOFT_INK,
-          opacity: tween(frame, duration * 0.6, duration * 0.6 + 20),
+          ...CARD,
+          padding: "40px 44px",
+          display: "flex",
+          flexDirection: "column",
+          gap: GAP,
+          ...(blue
+            ? {
+                background: "linear-gradient(110deg, #0F4CDB, #2F62D8)",
+                color: "#FFFFFF",
+              }
+            : {}),
         }}
       >
-        Informal consultations, not formal structured interviews.
+        <div
+          style={{
+            fontSize: LABEL,
+            fontWeight: 700,
+            color: blue ? "#FFFFFF" : SOFT_INK,
+            opacity: blue ? 0.85 : 1,
+          }}
+        >
+          {label}
+        </div>
+        {items.map((text) => (
+          <div
+            key={text}
+            style={{
+              fontSize: ITEM,
+              fontWeight: blue ? 700 : 500,
+              color: blue ? "#FFFFFF" : SOFT_INK,
+            }}
+          >
+            {text}
+          </div>
+        ))}
       </div>
-    </div>
+    </Rise>
   );
 };
 
-const Process = ({ duration }: { duration: number }) => {
-  const before = [
-    "Paper document requests",
-    "Logbook scheduling",
-    "Manual receipts and verification",
-    "Paper-based enrollment",
-  ];
-  const after: [string, string][] = [
-    ["Enrollment", "Academic-period rules and approval"],
-    ["Certificate service", "No appointment required"],
-    ["Consultation", "Booked independently, free"],
-  ];
-  return (
-    <div style={{ display: "flex", alignItems: "center", gap: 26 }}>
-      <Rise from={30} style={{ flex: 1 }}>
-        <div
-          style={{
-            ...CARD,
-            height: 600,
-            padding: "36px 40px",
-            backgroundColor: "rgba(255,255,255,.88)",
-          }}
-        >
-          <div style={{ fontSize: 34, fontWeight: 700, color: SOFT_INK }}>
-            AS-IS · manual and semi-digital
-          </div>
-          <div
-            style={{ marginTop: 28, display: "flex", flexDirection: "column", gap: 22 }}
-          >
-            {before.map((text, i) => (
-              <Rise key={text} from={stagger(duration, 7, i + 1)}>
-                <div style={{ fontSize: 40, fontWeight: 500, color: SOFT_INK }}>
-                  • {text}
-                </div>
-              </Rise>
-            ))}
-          </div>
-        </div>
-      </Rise>
-      <Rise from={stagger(duration, 7, 4)}>
-        <Icon name="Go" size={90} color={ACCENT} />
-      </Rise>
-      <Rise from={stagger(duration, 7, 5)} style={{ flex: 1.1 }}>
-        <div
-          style={{
-            height: 600,
-            borderRadius: 28,
-            padding: "36px 40px",
-            background: "linear-gradient(110deg, #0F4CDB, #2F62D8)",
-            color: "#FFFFFF",
-            boxShadow: "0 22px 55px rgba(37,84,170,.35)",
-          }}
-        >
-          <div style={{ fontSize: 34, fontWeight: 700 }}>
-            TO-BE · three separate workflows
-          </div>
-          <div
-            style={{ marginTop: 28, display: "flex", flexDirection: "column", gap: 26 }}
-          >
-            {after.map(([title, note], i) => (
-              <Rise key={title} from={stagger(duration, 7, i + 5)}>
-                <div style={{ fontSize: 46, fontWeight: 700 }}>{title}</div>
-                <div style={{ fontSize: 33, fontWeight: 500, opacity: 0.9 }}>
-                  {note}
-                </div>
-              </Rise>
-            ))}
-          </div>
-        </div>
-      </Rise>
-    </div>
-  );
-};
+const Process = ({ duration }: { duration: number }) => (
+  <div style={{ display: "flex", alignItems: "stretch", gap: GAP }}>
+    <Column
+      label="BEFORE"
+      tone="grey"
+      from={reveal(duration, 2, 0)}
+      items={["Paper requests", "Logbook scheduling", "Manual receipts"]}
+    />
+    <Rise from={reveal(duration, 2, 1)}>
+      <Icon name="Go" size={80} color={ACCENT} />
+    </Rise>
+    <Column
+      label="DTC EMS"
+      tone="blue"
+      from={reveal(duration, 2, 1)}
+      items={["Enrollment", "Certificate requests", "Consultations"]}
+    />
+  </div>
+);
 
-const Security = ({ duration }: { duration: number }) => {
-  const roles = [
-    "Student / alumnus requester",
-    "Certificate staff",
-    "Schedule manager",
-    "Payment verifier",
-    "Enrollment personnel",
-    "Administrative role",
-  ];
-  const controls = [
-    "Authentication and role-based authorization",
-    "Ownership and data-scope checks",
-    "Server-side input validation",
-    "File type and size checks on proof uploads",
-    "Traceable status changes",
-  ];
-  return (
-    <div style={{ display: "flex", gap: 26 }}>
-      <Rise from={30} style={{ flex: 0.9 }}>
-        <div style={{ ...CARD, height: 640, padding: "34px 36px" }}>
-          <div style={{ fontSize: 34, fontWeight: 700, color: ACCENT }}>
-            Roles, by responsibility
-          </div>
-          <div
-            style={{ marginTop: 24, display: "flex", flexDirection: "column", gap: 16 }}
-          >
-            {roles.map((text, i) => (
-              <Rise key={text} from={stagger(duration, 11, i + 1)}>
-                <div
-                  style={{
-                    padding: "12px 24px",
-                    borderRadius: 18,
-                    backgroundColor: "#E4EEFF",
-                    fontSize: 33,
-                    fontWeight: 500,
-                  }}
-                >
-                  {text}
-                </div>
-              </Rise>
-            ))}
-          </div>
-        </div>
-      </Rise>
-      <Rise from={stagger(duration, 11, 6)} style={{ flex: 1.1 }}>
-        <div style={{ ...CARD, height: 640, padding: "34px 36px" }}>
-          <div style={{ fontSize: 34, fontWeight: 700, color: GREEN }}>
-            Planned controls
-          </div>
-          <div
-            style={{ marginTop: 24, display: "flex", flexDirection: "column", gap: 22 }}
-          >
-            {controls.map((text, i) => (
-              <Rise
-                key={text}
-                from={stagger(duration, 11, i + 6)}
-                style={{ display: "flex", gap: 20, alignItems: "center" }}
-              >
-                <div style={{ flex: "none" }}>
-                  <Icon name="Check" size={52} color={GREEN} />
-                </div>
-                <div style={{ fontSize: 36, fontWeight: 500, lineHeight: 1.2 }}>
-                  {text}
-                </div>
-              </Rise>
-            ))}
-          </div>
-        </div>
-      </Rise>
-    </div>
-  );
-};
+const Security = ({ duration }: { duration: number }) => (
+  <div style={{ display: "flex", gap: GAP }}>
+    <Column
+      label="ROLES"
+      tone="grey"
+      from={reveal(duration, 2, 0)}
+      items={[
+        "Requesters",
+        "Certificate staff",
+        "Payment verifiers",
+        "Administrators",
+      ]}
+    />
+    <Column
+      label="CONTROLS"
+      tone="blue"
+      from={reveal(duration, 2, 1)}
+      items={[
+        "Role-based access",
+        "Ownership checks",
+        "Input validation",
+        "Traceable changes",
+      ]}
+    />
+  </div>
+);
 
 const Architecture = ({ duration }: { duration: number }) => {
   const boxes = [
-    ["Users", "Students and alumni · staff roles"],
-    ["Laravel 13 · PHP 8.4", "Authorization · validation · workflows"],
-    ["MariaDB 10.4", "Records · protected proof storage"],
-  ];
-  const stats = [
-    ["51", "tables"],
-    ["581", "columns"],
+    ["Users", "Students · staff"],
+    ["Laravel 13 · PHP 8.4", "Rules · security"],
+    ["MariaDB", "Records · proofs"],
   ];
   return (
-    <div>
-      <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 56 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: GAP }}>
         {boxes.flatMap(([title, note], i) => [
           i > 0 ? (
-            <Rise key={`arrow-${i}`} from={stagger(duration, 5, i)}>
-              <Icon name="Go" size={70} color={ACCENT} />
+            <Rise key={`a${i}`} from={reveal(duration, 3, i)}>
+              <Icon name="Go" size={64} color={ACCENT} />
             </Rise>
           ) : null,
-          <Rise key={title} from={stagger(duration, 5, i)} style={{ flex: 1 }}>
-            <div
-              style={{
-                ...CARD,
-                height: 280,
-                padding: "30px 30px",
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "center",
-                gap: 16,
-                textAlign: "center",
-              }}
-            >
-              <div style={{ fontSize: 42, fontWeight: 700, color: ACCENT }}>
-                {title}
-              </div>
-              <div style={{ fontSize: 31, fontWeight: 500, lineHeight: 1.3 }}>
-                {note}
-              </div>
-            </div>
-          </Rise>,
-        ])}
-      </div>
-      <div style={{ marginTop: 40, display: "flex", gap: 26 }}>
-        {stats.map(([value, label], i) => (
           <Rise
-            key={label}
-            from={stagger(duration, 5, i + 3)}
+            key={title}
+            from={reveal(duration, 3, i)}
+            sound
             style={{ flex: 1 }}
           >
             <div
@@ -878,99 +734,103 @@ const Architecture = ({ duration }: { duration: number }) => {
                 ...CARD,
                 height: 230,
                 display: "flex",
-                alignItems: "baseline",
+                flexDirection: "column",
+                alignItems: "center",
                 justifyContent: "center",
-                gap: 22,
-                paddingTop: 30,
+                gap: 12,
+                textAlign: "center",
               }}
             >
-              <span style={{ fontSize: 130, fontWeight: 700, color: ACCENT }}>
-                {value}
-              </span>
-              <span style={{ fontSize: 46, fontWeight: 500 }}>{label}</span>
+              <div style={{ fontSize: 44, fontWeight: 700, color: ACCENT }}>
+                {title}
+              </div>
+              <div style={{ fontSize: LABEL, fontWeight: 500 }}>{note}</div>
             </div>
-          </Rise>
+          </Rise>,
+        ])}
+      </div>
+      <Rise
+        from={reveal(duration, 3, 2) + 20}
+        sound
+        style={{ display: "flex", gap: 120 }}
+      >
+        {[
+          ["51", "tables"],
+          ["581", "columns"],
+        ].map(([value, label]) => (
+          <div
+            key={label}
+            style={{ display: "flex", alignItems: "baseline", gap: 20 }}
+          >
+            <span style={{ fontSize: 128, fontWeight: 700, color: ACCENT }}>
+              {value}
+            </span>
+            <span style={{ fontSize: ITEM, fontWeight: 500 }}>{label}</span>
+          </div>
         ))}
-      </div>
-      <div style={{ marginTop: 20, fontSize: 28, color: SOFT_INK }}>
-        In the migrated test schema.
-      </div>
+      </Rise>
     </div>
   );
 };
 
 const Closing = ({ duration }: { duration: number }) => {
-  const frame = useCurrentFrame();
   const tests = [
-    "Functional",
-    "Authorization",
+    "Functions",
+    "Access",
     "Integration",
     "Compatibility",
     "Security",
-    "Student evaluation",
   ];
   const chain = ["Problem", "Objective", "Requirement", "Test"];
   return (
-    <div>
-      <div style={{ display: "flex", gap: 12 }}>
-        {tests.map((text, i) => (
-          <Rise key={text} from={stagger(duration, 8, i)}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 44 }}>
+      <Rise from={reveal(duration, 3, 0)} sound>
+        <div style={{ display: "flex", gap: 18 }}>
+          {tests.map((text) => (
             <div
+              key={text}
               style={{
                 ...CARD,
-                borderRadius: 24,
-                padding: "16px 24px",
-                fontSize: 32,
-                whiteSpace: "nowrap",
+                borderRadius: 22,
+                padding: "18px 30px",
+                fontSize: 38,
                 fontWeight: 700,
               }}
             >
               {text}
             </div>
-          </Rise>
-        ))}
-      </div>
-      <div
-        style={{
-          marginTop: 34,
-          display: "flex",
-          alignItems: "center",
-          gap: 18,
-        }}
+          ))}
+        </div>
+      </Rise>
+      <Rise
+        from={reveal(duration, 3, 1)}
+        sound
+        style={{ display: "flex", alignItems: "center", gap: 20 }}
       >
         {chain.flatMap((text, i) => [
-          i > 0 ? (
-            <Rise key={`a${i}`} from={stagger(duration, 8, i + 3)}>
-              <Icon name="Go" size={56} color={ACCENT} />
-            </Rise>
-          ) : null,
-          <Rise key={text} from={stagger(duration, 8, i + 3)} style={{ flex: 1 }}>
-            <div
-              style={{
-                borderRadius: 24,
-                padding: "26px 0",
-                textAlign: "center",
-                fontSize: 40,
-                fontWeight: 700,
-                color: "#FFFFFF",
-                background: "linear-gradient(110deg, #0F4CDB, #2F62D8)",
-              }}
-            >
-              {text}
-            </div>
-          </Rise>,
+          i > 0 ? <Icon key={`a${i}`} name="Go" size={52} color={ACCENT} /> : null,
+          <div
+            key={text}
+            style={{
+              flex: 1,
+              borderRadius: 24,
+              padding: "26px 0",
+              textAlign: "center",
+              fontSize: 42,
+              fontWeight: 700,
+              color: "#FFFFFF",
+              background: "linear-gradient(110deg, #0F4CDB, #2F62D8)",
+            }}
+          >
+            {text}
+          </div>,
         ])}
-      </div>
-      <div
-        style={{
-          marginTop: 38,
-          fontSize: 92,
-          fontWeight: 700,
-          opacity: tween(frame, duration * 0.62, duration * 0.62 + 24),
-        }}
-      >
-        One system. <span style={{ color: ACCENT }}>Four services.</span>
-      </div>
+      </Rise>
+      <Rise from={reveal(duration, 3, 2)} sound>
+        <div style={{ fontSize: 96, fontWeight: 700 }}>
+          One system. <span style={{ color: ACCENT }}>Four services.</span>
+        </div>
+      </Rise>
     </div>
   );
 };

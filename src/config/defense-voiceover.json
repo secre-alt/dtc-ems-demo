@@ -2,17 +2,17 @@
   "voiceId": "nE6BOFG71vTN2eqpB5q2",
   "model": "eleven_v4",
   "lines": {
-    "title": "This is D-T-C E-M-S, a web-based system for enrollment, certificate requests, appointment scheduling, and payment verification at Danao Technological College. Here are the highlights of Chapters one to three.",
-    "problem": "In Chapter one, the team looked at how D-T-C handles enrollment and documents today. Manual steps and separate records mean repeated visits, delayed payment updates, and requests that are hard to track. We grouped these into five problems.",
-    "objectives": "The general objective is one connected web system. Its five specific objectives cover certificate requests and consultation booking, payment verification, centralized records, role-based tracking, and a controlled enrollment workflow.",
-    "scope": "The scope covers enrollment, document requests, appointments, and payment recording. Payment happens outside the system, through GCash or at the Cashier. D-T-C E-M-S only records and verifies the proof. It doesn't move any money.",
-    "literature": "Chapter two reviews studies on online enrollment, appointment booking, document requests, payment administration, and role-based access, along with the Data Privacy Act and OWASP upload guidance. They guide our design. They don't prove results at D-T-C.",
-    "gap": "The gap is local. D-T-C needs enrollment, document requests, consultations, and payment verification to work together. The justification is specific to the college, not a claim of global novelty.",
-    "method": "Chapter three begins with the method: iterative and incremental. The proposal was defended on June sixteenth, and development began on August twelfth. Two hundred sixty-one students evaluated the system on October twentieth, and a full regression check followed on November thirtieth.",
-    "requirements": "Requirements came from observing enrollment, payment, and document processes, and from informal consultations with the Registrar's Office. Each build was demonstrated, and the feedback shaped the next iteration.",
-    "process": "The AS-IS process relied on paper requests, a scheduling logbook, and manual receipts. In the proposed process, enrollment, certificate requests, and consultations are separate workflows. A document request needs no appointment, and consultations are free.",
-    "security": "Access is role-based and defined by responsibility, with ownership checks so requesters see only their own records. Inputs and payment proof uploads are validated, and status changes can be traced.",
-    "architecture": "The system runs on Laravel thirteen and PHP eight point four, with a MariaDB database. The migrated test schema has fifty-one tables and five hundred eighty-one columns, and payment proofs sit in protected file storage.",
-    "closing": "Testing covers functions, authorization, integration, compatibility, and security, alongside the student evaluation. A traceability matrix links every problem to an objective, a requirement, and a test. D-T-C E-M-S: one system, four services."
+    "title": "Hi everyone! This is D-T-C E-M-S, our capstone for Danao Technological College. Here's a quick look at Chapters one to three.",
+    "problem": "Let's start with the problem. Enrollment and documents at D-T-C still run on manual steps, so students make repeated visits, payment updates come late, and requests are hard to track.",
+    "objectives": "So our goal is one connected system, with five objectives: requests and bookings, payment verification, central records, role-based tracking, and controlled enrollment.",
+    "scope": "It covers enrollment, document requests, appointments, and payment verification. One thing to note: payments happen outside the system. We only record and verify the proof. We don't move money.",
+    "literature": "In Chapter two, we looked at studies on enrollment, appointments, document requests, payments, and access control. They guided our design, but they don't prove results at D-T-C.",
+    "gap": "The gap is local. These four services need to work together at D-T-C, and that's our whole justification. We're not claiming it's new to the world.",
+    "method": "Chapter three starts with how we built it: iteratively. We defended the proposal on June sixteenth, started development on August twelfth, and had two hundred sixty-one students evaluate it on October twentieth. A full regression check followed on November thirtieth.",
+    "requirements": "Our requirements came from three things: watching how the offices work, informal talks with the Registrar's Office, and feedback after every demo.",
+    "process": "Before, everything ran on paper, a logbook, and manual receipts. Now there are three separate workflows: enrollment, certificate requests, and consultations. Requests don't need an appointment, and consultations are free.",
+    "security": "Access depends on your role, and people only see their own records. Every input and proof upload is validated, and status changes can be traced.",
+    "architecture": "Under the hood, it's Laravel thirteen on PHP eight point four, with MariaDB. The test schema has fifty-one tables and five hundred eighty-one columns.",
+    "closing": "We test functions, access, integration, compatibility, and security, plus the student evaluation. Every problem links to an objective, a requirement, and a test. That's D-T-C E-M-S: one system, four services. Thank you!"
   }
 }
