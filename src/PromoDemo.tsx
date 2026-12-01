@@ -55,7 +55,7 @@ const CHAPTERS: {
     highlights: [
       {
         scene: "admission",
-        moment: "complete",
+        moment: "application",
         caption: "Apply online and submit your application",
       },
       {

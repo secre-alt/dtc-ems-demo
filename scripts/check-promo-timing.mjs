@@ -83,6 +83,45 @@ for (const scene of [
     }
   }
 }
+// The application cuts from the middle name to the review, then plays on
+// through Submit and holds the confirmation.
+const typed = (click, keys) => [
+  { type: "click", time: click },
+  ...keys.map((time) => ({ type: "key", time })),
+];
+const application = {
+  id: "application-cut",
+  trim: 2,
+  end: 61,
+  events: [
+    { type: "click", time: 5 },
+    { type: "wide", time: 9 },
+    ...typed(11, [11.3, 11.6]),
+    ...typed(13, [13.4, 13.8]),
+    ...typed(15, [15.7, 16]),
+    { type: "click", time: 17.6 },
+    { type: "wide", time: 22 },
+    ...typed(24, [24.2, 26]),
+    { type: "click", time: 48 },
+    { type: "wide", time: 49 },
+    { type: "click", time: 53 },
+    { type: "click", time: 56 },
+    { type: "wide", time: 57 },
+  ],
+};
+{
+  const { parts } = plan(application, "application");
+  const [form, rest, hold] = parts;
+  assert.equal(parts.length, 3);
+  assert.equal(form.from, application.trim);
+  assert(Math.abs(form.from + form.frames / 30 - 16.8) < 0.05);
+  assert(Math.abs(rest.from - 48.8) < 1e-6);
+  assert.equal(rest.at, form.frames);
+  assert.equal(hold.at, form.frames + rest.frames);
+  assert(rest.from + rest.frames / 30 > 59, "Confirmation is cut off");
+  assert(hold.speed === 0 && hold.frames >= 90);
+  assert.equal((hold.at + hold.frames) % 18, 0);
+}
 console.log(
   "Promo clips finish typing, stay within recordings, and cut on beats.",
 );

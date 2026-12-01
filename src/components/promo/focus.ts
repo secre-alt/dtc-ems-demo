@@ -16,6 +16,9 @@ const SPEED = 1;
 
 // Which moment of a recorded step a highlight shows.
 export type Moment =
+  // The application: the form up to the middle name, a cut, then the review,
+  // Submit and the confirmation.
+  | "application"
   // The whole action and its confirmation, without an internal cut.
   | "complete"
   // Typing in a form.
@@ -24,6 +27,18 @@ export type Moment =
   | "result"
   // A numbered click, counting from 0.
   | number;
+
+// The frame where a shot jumps ahead in its recording, if it does.
+export const jumpOf = (parts: Part[]) =>
+  parts.find((part, i) => {
+    const before = parts[i - 1];
+    return (
+      before &&
+      before.speed > 0 &&
+      part.speed > 0 &&
+      part.from - (before.from + (before.frames / FPS) * before.speed) > 1
+    );
+  })?.at;
 
 // The click or result to stop on.
 const focusOf = (scene: Scene, moment: Moment): Event | undefined => {
@@ -39,6 +54,48 @@ const focusOf = (scene: Scene, moment: Moment): Event | undefined => {
   );
 };
 
+// The last letter of the nth field typed into, counting from 1. A field is a
+// click followed by typing.
+const fieldEnd = (events: Event[], nth: number) => {
+  let fields = 0;
+  let typing = false;
+  let end: number | undefined;
+  for (const event of events) {
+    if (event.type === "click") typing = false;
+    if (event.type !== "key") continue;
+    if (!typing) fields++;
+    typing = true;
+    if (fields === nth) end = event.time;
+  }
+  return end;
+};
+
+// The application form types the first, last, then middle name.
+const MIDDLE_NAME = 3;
+
+// Plays footage to the end of a step, then holds the result long enough to
+// read. `stretches` are the pieces of the recording to play, in order.
+const playAndHold = (stretches: { from: number; to: number }[]): Part[] => {
+  let at = 0;
+  const parts: Part[] = stretches.map(({ from, to }) => {
+    const frames = Math.floor((to - from) * FPS);
+    const part = { at, frames, from, speed: 1 };
+    at += frames;
+    return part;
+  });
+  const end = parts[parts.length - 1];
+  const duration = Math.ceil((at + FPS * 3) / BEAT) * BEAT;
+  return [
+    ...parts,
+    {
+      at,
+      frames: duration - at,
+      from: end.from + end.frames / FPS,
+      speed: 0,
+    },
+  ];
+};
+
 // A speed that fills the frames without running past the time available.
 const speedFor = (seconds: number, frames: number) =>
   Math.min(SPEED, Math.max(0.1, (seconds * FPS) / frames));
@@ -49,21 +106,30 @@ export const plan = (
 ): { parts: Part[]; focus?: Event } => {
   const last = scene.end - 0.5;
   const clamp = (time: number) => Math.max(scene.trim, Math.min(time, last));
-  if (moment === "complete") {
-    const frames = Math.floor((last - scene.trim) * FPS);
-    // Hold the settled result without speeding up or skipping the real action.
-    const duration = Math.ceil((frames + FPS * 3) / BEAT) * BEAT;
+  if (moment === "application") {
+    const named = fieldEnd(scene.events, MIDDLE_NAME);
+    // The page changes are the form's steps, then the result. The one before
+    // the result opens the review.
+    const review = scene.events.filter((event) => event.type === "wide").at(-2);
+    // A recording without these plays whole.
+    const cut =
+      named !== undefined && review && review.time > named + 1
+        ? { end: clamp(named + 0.8), resume: clamp(review.time - 0.2) }
+        : null;
     return {
-      parts: [
-        { at: 0, frames, from: scene.trim, speed: 1 },
-        {
-          at: frames,
-          frames: duration - frames,
-          from: scene.trim + frames / FPS,
-          speed: 0,
-        },
-      ],
+      parts: playAndHold(
+        cut
+          ? [
+              { from: scene.trim, to: cut.end },
+              { from: cut.resume, to: last },
+            ]
+          : [{ from: scene.trim, to: last }],
+      ),
     };
+  }
+  if (moment === "complete") {
+    // Hold the settled result without speeding up or skipping the real action.
+    return { parts: playAndHold([{ from: scene.trim, to: last }]) };
   }
   const focus = focusOf(scene, moment);
   if (!focus) {

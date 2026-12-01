@@ -13,7 +13,7 @@ import { Event, Flow, Scene, camera } from "../flow/recording";
 import { FPS, clamp, ease, font } from "../flow/shared";
 import { Footage, timeAt } from "../promo/Footage";
 import { Hand } from "../promo/Hand";
-import { Moment, PRESS, RESUME, STOP, plan } from "../promo/focus";
+import { Moment, PRESS, RESUME, STOP, jumpOf, plan } from "../promo/focus";
 import { Lifted, Outline } from "./Highlight";
 import {
   ACCENT,
@@ -125,6 +125,7 @@ export const Shot2 = ({
   // A shot lasts as long as its footage.
   const duration = parts.reduce((sum, part) => sum + part.frames, 0);
   const time = timeAt(parts, frame);
+  const jump = jumpOf(parts);
   const maxZoom = focus ? BASE_ZOOM : TYPING_ZOOM;
   const base = camera(time, scene.events, flow, maxZoom);
   const clicked = focus?.type === "click";
@@ -292,6 +293,15 @@ export const Shot2 = ({
           </div>
         </>
       )}
+      {/* A flash also marks a cut inside the footage. */}
+      {jump !== undefined && frame >= jump && frame < jump + 9 && (
+        <AbsoluteFill
+          style={{
+            backgroundColor: "#FFFFFF",
+            opacity: interpolate(frame, [jump, jump + 9], [0.9, 0], clamp),
+          }}
+        />
+      )}
       {/* A short flash covers the jump to what happens next. */}
       {focus && frame >= RESUME && (
         <AbsoluteFill
@@ -337,6 +347,7 @@ export const Shot2 = ({
       </div>
       {first && <Veil length={duration} leave={false} />}
       <Sfx at={0} sound="promo2-air" volume={0.65} />
+      {jump !== undefined && <Sfx at={jump} sound="promo2-air" volume={0.55} />}
       {focus && <Sfx at={STOP - 8} sound="promo2-air" volume={0.55} />}
       {focus && !clicked && <Sfx at={STOP + 5} sound="promo2-pop" />}
       {clicked && (

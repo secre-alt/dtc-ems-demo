@@ -19,7 +19,7 @@ import { Hand } from "./Hand";
 import { Lifted, Outline } from "./Highlight";
 import { Kinetic } from "./Kinetic";
 import { HEADER, SCREEN_HEIGHT, SCREEN_WIDTH, Stage3D } from "./Stage3D";
-import { Moment, PRESS, RESUME, STOP, plan } from "./focus";
+import { Moment, PRESS, RESUME, STOP, jumpOf, plan } from "./focus";
 
 const ZOOM = 1.3;
 // A shot of typing has no close-up, so it stays nearer the fields.
@@ -84,6 +84,7 @@ export const Shot = ({
   const { parts, focus } = plan(scene, moment);
   const duration = parts.reduce((sum, part) => sum + part.frames, 0);
   const time = timeAt(parts, frame);
+  const jump = jumpOf(parts);
   const maxZoom = focus ? ZOOM : TYPING_ZOOM;
   const base = camera(time, scene.events, flow, maxZoom);
   const clicked = focus?.type === "click";
@@ -243,6 +244,15 @@ export const Shot = ({
             </div>
           </>
         )}
+        {/* A flash also marks a cut inside the footage. */}
+        {jump !== undefined && frame >= jump && frame < jump + 9 && (
+          <AbsoluteFill
+            style={{
+              backgroundColor: "#DCE8FF",
+              opacity: interpolate(frame, [jump, jump + 9], [0.9, 0], clamp),
+            }}
+          />
+        )}
         {/* A short flash covers the jump to what happens next. */}
         {focus && frame >= RESUME && (
           <AbsoluteFill
@@ -299,6 +309,9 @@ export const Shot = ({
         {scene.role}
       </div>
       <Cue at={0} sound="promo-whoosh" volume={0.5} />
+      {jump !== undefined && (
+        <Cue at={jump} sound="promo-whoosh" volume={0.45} />
+      )}
       {focus && <Cue at={STOP - 6} sound="promo-whoosh" volume={0.45} />}
       {focus && !clicked && <Cue at={STOP + 5} sound="promo-pop" />}
       {clicked && (
