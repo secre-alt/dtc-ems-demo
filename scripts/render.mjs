@@ -28,7 +28,11 @@ export const frameRanges = (duration, size) => {
 
 const run = (command, args) =>
   new Promise((resolveRun, reject) => {
-    const child = spawn(command, args, { stdio: "inherit", windowsHide: true });
+    const child = spawn(command, args, {
+      stdio: "inherit",
+      windowsHide: true,
+      env: { ...process.env, DTC_LOW_MEMORY_RENDER: "1" },
+    });
     child.once("error", reject);
     child.once("exit", (code, signal) =>
       code === 0
