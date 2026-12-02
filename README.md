@@ -100,6 +100,10 @@ npm run render -- DefenseHighlights
 
 The words and the voice are in `src/config/defense-voiceover.json`; the scenes are in `src/DefenseHighlights.tsx`. The clips go to `public/assets/defense-voiceover/` (ignored by Git). Every fact comes from the manuscript; check them against the final version before the defense.
 
+### DefenseHighlightsV2
+
+The same highlights and voiceover in a dark, glowing style: glass cards that light up as they arrive, text that sharpens out of a blur, a sweep of light with each headline, and a slow camera push. It uses the same voice clips (`py scripts\generate-voiceover.py defense`). Render it with `npm run render -- DefenseHighlightsV2`.
+
 ## Document request flow (LiveDemoPilot, real recording)
 
 Records an alumni request → Registrar assessment and preparation → Cashier walk-in payment → ready and release → the alumni's released status.

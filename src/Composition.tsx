@@ -1,6 +1,7 @@
 import { Composition } from "remotion";
 import { FlowDemo, flowMetadata } from "./FlowDemo";
 import { DefenseHighlights, defenseMetadata } from "./DefenseHighlights";
+import { DefenseHighlightsV2, defenseV2Metadata } from "./DefenseHighlightsV2";
 import { PromoDemo, promoMetadata } from "./PromoDemo";
 import { PromoDemoV2, promoV2Metadata } from "./PromoDemoV2";
 
@@ -81,6 +82,16 @@ export const MyComposition = () => {
         height={1080}
         defaultProps={{ voice: {}, frames: [] }}
         calculateMetadata={defenseMetadata}
+      />
+      <Composition
+        id="DefenseHighlightsV2"
+        component={DefenseHighlightsV2}
+        durationInFrames={3960}
+        fps={30}
+        width={1920}
+        height={1080}
+        defaultProps={{ voice: {}, frames: [] }}
+        calculateMetadata={defenseV2Metadata}
       />
     </>
   );

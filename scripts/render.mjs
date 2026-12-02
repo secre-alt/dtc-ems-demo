@@ -47,6 +47,7 @@ async function main() {
     "PromoDemo",
     "PromoDemoV2",
     "DefenseHighlights",
+    "DefenseHighlightsV2",
     "FullFlowDemo",
     "LiveDemoPilot",
     "AppointmentDemo",

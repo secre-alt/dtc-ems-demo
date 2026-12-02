@@ -37,7 +37,7 @@ import {
 } from "./components/promo2/Voice";
 import narration from "./config/defense-voiceover.json";
 
-const VOICE_FOLDER = "assets/defense-voiceover";
+export const VOICE_FOLDER = "assets/defense-voiceover";
 const MUSIC = 0.4;
 // A line starts just after its scene does, and the scene holds a moment after.
 const LEAD = 10;
@@ -46,14 +46,14 @@ export const MIN_SCENE = 11 * FPS;
 // Without a voiceover, a line is about this many letters a second.
 const LETTERS_PER_SECOND = 15;
 
-type Key = keyof typeof narration.lines;
-type Scene = { key: Key; chapter: string; title: string };
+export type Key = keyof typeof narration.lines;
+export type Scene = { key: Key; chapter: string; title: string };
 
 const CH1 = "Chapter 1 · The project and its context";
 const CH2 = "Chapter 2 · Related literature and systems";
 const CH3 = "Chapter 3 · Methodology and system design";
 
-const SCENES: Scene[] = [
+export const SCENES: Scene[] = [
   { key: "title", chapter: "", title: "" },
   { key: "problem", chapter: CH1, title: "Five problems at DTC" },
   { key: "objectives", chapter: CH1, title: "One system, five objectives" },
@@ -76,7 +76,7 @@ const lengthOf = (key: Key, voice: VoiceClips) => {
   return Math.max(MIN_SCENE, LEAD + Math.ceil(seconds * FPS) + TAIL);
 };
 
-const slotsOf = (frames: number[]): Slot[] => {
+export const slotsOf = (frames: number[]): Slot[] => {
   let at = 0;
   return SCENES.map(({ key }, i) => {
     const slot = { keys: [key], from: at + LEAD, frames: frames[i] - LEAD - 6 };
