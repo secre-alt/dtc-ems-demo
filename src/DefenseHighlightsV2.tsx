@@ -94,6 +94,44 @@ const Backdrop = ({ time }: { time: number }) => {
           );
         })}
       </svg>
+      <svg
+        width="1920"
+        height="1080"
+        viewBox="0 0 1920 1080"
+        style={{ position: "absolute", inset: 0 }}
+      >
+        {Array.from({ length: 21 }, (_, i) => {
+          const x = 960 + (i - 10) * 260;
+          return (
+            <line
+              key={`v${i}`}
+              x1={960 + (i - 10) * 40}
+              y1={700}
+              x2={x}
+              y2={1080}
+              stroke={CYAN}
+              strokeOpacity={0.09}
+              strokeWidth={2}
+            />
+          );
+        })}
+        {Array.from({ length: 7 }, (_, i) => {
+          const k = (i + ((t * 0.12) % 1)) / 7;
+          const y = 700 + 380 * k * k;
+          return (
+            <line
+              key={`h${i}`}
+              x1={0}
+              y1={y}
+              x2={1920}
+              y2={y}
+              stroke={CYAN}
+              strokeOpacity={0.1 * (1 - k * 0.4)}
+              strokeWidth={2}
+            />
+          );
+        })}
+      </svg>
       <AbsoluteFill
         style={{
           background:
@@ -174,6 +212,113 @@ const BlurWords = ({
   );
 };
 
+// Letters that appear one after another, the newest still sharpening, with a
+// glowing caret. Every letter keeps its place, so nothing shifts as it types.
+const Type = ({
+  text,
+  from,
+  speed = 1.2,
+  caret = true,
+  style,
+}: {
+  text: string;
+  from: number;
+  speed?: number;
+  caret?: boolean;
+  style?: React.CSSProperties;
+}) => {
+  const f = useCurrentFrame();
+  const n = Math.max(0, (f - from) * speed);
+  const typing = n > 0 && n < text.length + 6;
+  return (
+    <span style={{ whiteSpace: "pre-wrap", ...style }}>
+      {text.split("").map((c, i) => {
+        const a = Math.min(1, Math.max(0, n - i) / 2.5);
+        return (
+          <span key={i} style={{ opacity: a, filter: `blur(${(1 - a) * 5}px)` }}>
+            {c}
+          </span>
+        );
+      })}
+      {caret && typing && (
+        <span
+          style={{
+            display: "inline-block",
+            width: "0.08em",
+            height: "0.9em",
+            marginLeft: 6,
+            verticalAlign: "-0.1em",
+            backgroundColor: CYAN,
+            boxShadow: "0 0 14px rgba(92,225,255,.95)",
+            opacity: 0.5 + 0.5 * Math.sin(f / 2.5),
+          }}
+        />
+      )}
+    </span>
+  );
+};
+
+// A band of light that sweeps across, revealing what is behind it.
+const Sweep = ({
+  from,
+  children,
+}: {
+  from: number;
+  children: React.ReactNode;
+}) => {
+  const f = useCurrentFrame();
+  const t = interpolate(f, [from, from + 40], [0, 1], {
+    ...clamp,
+    easing: Easing.bezier(0.5, 0, 0.2, 1),
+  });
+  return (
+    <div style={{ position: "relative", display: "inline-block" }}>
+      <div style={{ clipPath: `inset(-40px ${(1 - t) * 100}% -40px -40px)` }}>
+        {children}
+      </div>
+      <div
+        style={{
+          position: "absolute",
+          top: -30,
+          bottom: -30,
+          left: `${t * 100}%`,
+          width: 200,
+          marginLeft: -100,
+          opacity: t <= 0 || t >= 1 ? 0 : 1,
+          filter: "blur(18px)",
+          mixBlendMode: "screen",
+          background:
+            "linear-gradient(90deg, transparent, rgba(150,245,255,.9), transparent)",
+        }}
+      />
+    </div>
+  );
+};
+
+// A glow that grows out of the middle as a scene starts.
+const Pulse = () => {
+  const f = useCurrentFrame();
+  const t = prog(f, 0, 34);
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: "50%",
+        top: "52%",
+        width: 1500,
+        height: 1500,
+        marginLeft: -750,
+        marginTop: -750,
+        borderRadius: "50%",
+        transform: `scale(${t})`,
+        opacity: (1 - t) * 0.55,
+        background:
+          "radial-gradient(circle, rgba(120,235,255,.7), rgba(40,140,255,.25) 40%, transparent 68%)",
+      }}
+    />
+  );
+};
+
 // A dark glass card with a glowing edge that flares as it arrives.
 const Glass = ({
   from,
@@ -196,6 +341,7 @@ const Glass = ({
   const k = dim ? 0.45 : 1;
   return (
     <div
+      data-glass=""
       style={{
         opacity: t * (dim ? 0.8 : 1),
         filter: `blur(${(1 - t) * 12}px)`,
@@ -267,7 +413,7 @@ const Row = ({
     }}
   >
     <Ping from={from + 10} />
-    {text}
+    <Type text={text} from={from + 12} speed={1.3} caret={false} />
   </Glass>
 );
 
@@ -302,44 +448,174 @@ const Badge = ({ icon, size = 96, from }: { icon: IconName; size?: number; from:
   );
 };
 
-// A glowing sphere that turns slowly.
-const Orb = ({ size, time }: { size: number; time: number }) => (
-  <div
-    style={{
-      position: "relative",
-      width: size,
-      height: size,
-      borderRadius: "50%",
-      overflow: "hidden",
-      boxShadow: `0 0 ${size * 0.5}px rgba(60,200,255,.5), inset 0 0 ${
-        size * 0.12
-      }px rgba(255,255,255,.4)`,
-      background: `conic-gradient(from ${time * 1.4}deg, #1b5cff, #2fe0ff, #0b2a7a, #3be8d0, #1b5cff)`,
-    }}
-  >
-    <div
-      style={{
-        position: "absolute",
-        inset: 0,
-        opacity: 0.6,
-        mixBlendMode: "overlay",
-        background: `conic-gradient(from ${-time * 2.2}deg, #fff, #0b2a7a, #9ff, #0b2a7a, #fff)`,
-      }}
-    />
-    <div
-      style={{
-        position: "absolute",
-        inset: 0,
-        background:
-          "radial-gradient(circle at 34% 26%, rgba(255,255,255,.6), transparent 42%)",
-      }}
-    />
-  </div>
-);
-
 const Count = ({ to, from }: { to: number; from: number }) => {
   const f = useCurrentFrame();
   return <>{Math.round(to * prog(f, from, from + 50))}</>;
+};
+
+// ---- Cursor ----
+
+// A glowing pointer that glides to a card, then clicks as the card arrives.
+// Places are in the page's own pixels, measured from the finished layout.
+type Stop = { at: number; x: number; y: number };
+
+const Cursor = ({ stops }: { stops: Stop[] }) => {
+  const f = useCurrentFrame();
+  const first = stops[0];
+  const keys: Stop[] = [
+    {
+      at: first.at - 36,
+      x: Math.min(1780, first.x + 420),
+      y: Math.min(1030, first.y + 320),
+    },
+  ];
+  stops.forEach((stop, i) => {
+    keys.push({ ...stop, at: stop.at - 4 });
+    keys.push({ ...stop, at: stop.at + 14 });
+    if (i === stops.length - 1) {
+      keys.push({
+        at: stop.at + 60,
+        x: Math.min(1800, stop.x + 360),
+        y: Math.min(1040, stop.y + 240),
+      });
+    }
+  });
+  let x = keys[0].x;
+  let y = keys[0].y;
+  for (let j = 0; j < keys.length - 1; j++) {
+    const a = keys[j];
+    const b = keys[j + 1];
+    if (f >= a.at && f <= b.at && b.at > a.at) {
+      const t = Easing.bezier(0.45, 0, 0.2, 1)((f - a.at) / (b.at - a.at));
+      x = a.x + (b.x - a.x) * t;
+      y = a.y + (b.y - a.y) * t;
+    } else if (f > b.at) {
+      x = b.x;
+      y = b.y;
+    }
+  }
+  const last = keys[keys.length - 1].at;
+  const shown =
+    interpolate(f, [keys[0].at, keys[0].at + 10], [0, 1], clamp) *
+    interpolate(f, [last - 14, last], [1, 0], clamp);
+  const press = Math.min(
+    ...stops.map((stop) =>
+      interpolate(f, [stop.at - 3, stop.at + 1, stop.at + 9], [1, 0.84, 1], clamp),
+    ),
+  );
+  return (
+    <>
+      {stops.map((stop) => {
+        const t = interpolate(f, [stop.at, stop.at + 22], [0, 1], clamp);
+        return (
+          <div key={stop.at}>
+            <Sfx at={stop.at} sound="click" volume={0.3} />
+            <div
+              style={{
+                position: "absolute",
+                left: stop.x - 60,
+                top: stop.y - 60,
+                width: 120,
+                height: 120,
+                borderRadius: "50%",
+                border: `3px solid ${CYAN}`,
+                boxShadow: "0 0 30px rgba(92,225,255,.8)",
+                opacity: f < stop.at ? 0 : (1 - t) * 0.9,
+                transform: `scale(${0.2 + 0.8 * t})`,
+              }}
+            />
+          </div>
+        );
+      })}
+      <svg
+        width="40"
+        height="52"
+        viewBox="0 0 40 52"
+        style={{
+          position: "absolute",
+          left: x - 3,
+          top: y - 3,
+          opacity: shown,
+          transform: `scale(${press})`,
+          transformOrigin: "3px 3px",
+          filter:
+            "drop-shadow(0 0 10px rgba(92,225,255,.95)) drop-shadow(0 0 26px rgba(60,190,255,.7))",
+        }}
+      >
+        <path
+          d="M3 3 L3 40 L12 31 L19 46 L26 43 L19 29 L32 29 Z"
+          fill={CYAN}
+          stroke="#DFFBFF"
+          strokeWidth={2}
+          strokeLinejoin="round"
+        />
+      </svg>
+    </>
+  );
+};
+
+// Where the pointer goes in each scene, one stop for each time a group of
+// cards arrives.
+const rows = (d: number, count: number): Stop[] =>
+  Array.from({ length: Math.ceil(count / 2) }, (_, g) => ({
+    at: reveal(d, Math.ceil(count / 2), g),
+    x: 1130,
+    y: 289 + g * 2 * 146 + 74,
+  }));
+
+const onCard = (
+  d: number,
+  groups: number,
+  boxes: number[][],
+  pick: number[] = boxes.map((_, i) => i),
+): Stop[] =>
+  pick.map((n, g) => {
+    const [left, top, w, h] = boxes[n];
+    return {
+      at: reveal(d, groups, g),
+      x: Math.round(left + w * 0.6),
+      y: Math.round(top + h * 0.68),
+    };
+  });
+
+const CURSOR: Partial<Record<Key, (d: number) => Stop[]>> = {
+  problem: (d) => rows(d, 5),
+  objectives: (d) => rows(d, 5),
+  literature: (d) => rows(d, 5),
+  scope: (d) => [
+    ...onCard(d, 2, [[120, 353, 399, 292], [974, 353, 399, 292]]),
+    { at: reveal(d, 3, 2), x: 1420, y: 830 },
+  ],
+  method: (d) =>
+    onCard(d, 5, [
+      [120, 502, 305, 366],
+      [453, 502, 350, 366],
+      [830, 502, 305, 366],
+      [1163, 502, 305, 366],
+      [1495, 502, 305, 366],
+    ]),
+  requirements: (d) =>
+    onCard(d, 3, [
+      [120, 371, 541, 538],
+      [689, 371, 541, 538],
+      [1259, 371, 541, 538],
+    ]),
+  process: (d) =>
+    onCard(d, 2, [
+      [120, 424, 767, 433],
+      [1033, 424, 767, 433],
+    ]),
+  security: (d) =>
+    onCard(d, 2, [
+      [120, 374, 826, 533],
+      [974, 374, 826, 533],
+    ]),
+  architecture: (d) =>
+    onCard(d, 3, [
+      [120, 384, 483, 242],
+      [719, 384, 483, 242],
+      [1317, 384, 483, 242],
+    ]),
 };
 
 // ---- Page frame ----
@@ -356,19 +632,24 @@ const Page = ({
   children: React.ReactNode;
 }) => {
   const f = useCurrentFrame();
-  const out = prog(f, duration - 16, duration);
-  const push = interpolate(f, [0, duration], [1, 1.045]);
+  const out = prog(f, duration - 20, duration);
+  const push = interpolate(f, [0, duration], [1, 1.04]);
   const enter = prog(f, 0, 14);
+  const settle = 1 - prog(f, 0, 46);
   return (
     <AbsoluteFill style={{ fontFamily: font, color: TEXT }}>
       <Backdrop time={at + f} />
-      <AbsoluteFill
-        style={{
-          opacity: (1 - out) * enter,
-          filter: `blur(${out * 10}px)`,
-          transform: `scale(${push * (1 + out * 0.02)})`,
-        }}
-      >
+      <Pulse />
+      <AbsoluteFill style={{ perspective: 1700 }}>
+        <AbsoluteFill
+          style={{
+            opacity: (1 - out) * enter,
+            filter: `blur(${out * 12}px)`,
+            transform: `rotateX(${settle * 9 + out * -6}deg) rotateY(${
+              settle * -5 + Math.sin(f / 70) * 0.8
+            }deg) scale(${push * (1 - out * 0.22)})`,
+          }}
+        >
         <div
           style={{
             position: "absolute",
@@ -379,10 +660,9 @@ const Page = ({
             color: CYAN,
             letterSpacing: 2,
             textTransform: "uppercase",
-            opacity: prog(f, 4, 22),
           }}
         >
-          {scene.chapter}
+          <Type text={scene.chapter} from={4} speed={1.8} />
         </div>
         <div
           style={{
@@ -410,6 +690,8 @@ const Page = ({
         >
           {children}
         </div>
+        {CURSOR[scene.key] && <Cursor stops={CURSOR[scene.key]!(duration)} />}
+        </AbsoluteFill>
       </AbsoluteFill>
       <Beam from={2} y={110} />
       <Sfx at={0} sound="promo2-air" volume={0.35} />
@@ -419,87 +701,111 @@ const Page = ({
 
 // ---- Scenes ----
 
+const FULL_TITLE =
+  "A Web-Based Integrated Enrollment, Certificate Request, Appointment Scheduling, and Payment Verification System for Danao Technological College";
+
 const Title = ({ at, duration }: { at: number; duration: number }) => {
   const f = useCurrentFrame();
-  const out = prog(f, duration - 16, duration);
+  const out = prog(f, duration - 20, duration);
+  const logo = prog(f, 4, 34);
   return (
-    <AbsoluteFill
-      style={{
-        fontFamily: font,
-        color: TEXT,
-        alignItems: "center",
-      }}
-    >
+    <AbsoluteFill style={{ fontFamily: font, color: TEXT }}>
       <Backdrop time={at + f} />
-      <AbsoluteFill
-        style={{
-          alignItems: "center",
-          opacity: 1 - out,
-          filter: `blur(${out * 10}px)`,
-          transform: `scale(${interpolate(f, [0, duration], [1, 1.05])})`,
-        }}
-      >
-        <div
+      <Pulse />
+      <AbsoluteFill style={{ perspective: 1700 }}>
+        <AbsoluteFill
           style={{
-            marginTop: 70,
-            opacity: prog(f, 4, 30),
-            transform: `scale(${0.8 + 0.2 * prog(f, 4, 30)})`,
+            alignItems: "center",
+            opacity: 1 - out,
+            filter: `blur(${out * 12}px)`,
+            transform: `scale(${interpolate(f, [0, duration], [1, 1.04]) * (1 - out * 0.22)})`,
           }}
         >
-          <Orb size={250} time={at + f} />
-        </div>
-        <div style={{ marginTop: 36, fontSize: 168, fontWeight: 700, lineHeight: 1 }}>
-          <BlurWords text="DTC EMS" from={16} gap={8} />
-        </div>
-        <div
-          style={{
-            marginTop: 26,
-            width: 1500,
-            textAlign: "center",
-            fontSize: 42,
-            fontWeight: 500,
-            lineHeight: 1.3,
-            color: SOFT,
-            opacity: prog(f, 52, 76),
-            filter: `blur(${(1 - prog(f, 52, 76)) * 8}px)`,
-          }}
-        >
-          Integrated enrollment, certificate requests, appointments and payment
-          verification for Danao Technological College
-        </div>
-        <Glass
-          from={96}
-          style={{
-            position: "absolute",
-            bottom: 74,
-            padding: "22px 56px",
-            textAlign: "center",
-            fontSize: LABEL,
-            lineHeight: 1.5,
-            fontWeight: 500,
-            borderRadius: 36,
-          }}
-        >
-          <div style={{ color: CYAN, fontWeight: 700, fontSize: 38 }}>
-            Capstone · Chapters 1–3 highlights
+          <div
+            style={{
+              marginTop: 54,
+              position: "relative",
+              width: 270,
+              height: 270,
+              opacity: logo,
+              transform: `scale(${0.7 + 0.3 * logo})`,
+              filter: `blur(${(1 - logo) * 12}px)`,
+            }}
+          >
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                borderRadius: "50%",
+                background: `conic-gradient(from ${(at + f) * 1.6}deg, #1b5cff, #2fe0ff, #0b2a7a, #3be8d0, #1b5cff)`,
+                boxShadow: "0 0 110px rgba(60,200,255,.55)",
+              }}
+            />
+            <div
+              style={{
+                position: "absolute",
+                inset: 16,
+                borderRadius: "50%",
+                backgroundColor: "#FFFFFF",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Img
+                src={staticFile(LOGO)}
+                style={{ width: 200, height: 200, objectFit: "contain" }}
+              />
+            </div>
           </div>
-          Curay · Doydora · Magan · Calatrava · Cosa · Torregosa · Genargue ·
-          Dela Cruz
-        </Glass>
+          <div
+            style={{
+              marginTop: 34,
+              fontSize: 150,
+              fontWeight: 700,
+              lineHeight: 1,
+            }}
+          >
+            <BlurWords text="DTC EMS" from={18} gap={8} />
+          </div>
+          <div
+            style={{
+              marginTop: 30,
+              width: 1560,
+              textAlign: "center",
+              fontSize: 36,
+              fontWeight: 600,
+              lineHeight: 1.4,
+              letterSpacing: 1.5,
+              textTransform: "uppercase",
+              textWrap: "balance",
+              color: SOFT,
+            }}
+          >
+            <Type text={FULL_TITLE} from={56} speed={1.5} />
+          </div>
+          <Glass
+            from={170}
+            style={{
+              position: "absolute",
+              bottom: 64,
+              padding: "20px 56px",
+              textAlign: "center",
+              fontSize: LABEL,
+              lineHeight: 1.5,
+              fontWeight: 500,
+              borderRadius: 36,
+            }}
+          >
+            <div style={{ color: CYAN, fontWeight: 700, fontSize: 36 }}>
+              Capstone · Chapters 1–3 highlights
+            </div>
+            Curay · Doydora · Magan · Calatrava · Cosa · Torregosa · Genargue ·
+            Dela Cruz
+          </Glass>
+        </AbsoluteFill>
       </AbsoluteFill>
-      <Img
-        src={staticFile(LOGO)}
-        style={{
-          position: "absolute",
-          right: 90,
-          top: 70,
-          width: 120,
-          height: 120,
-          objectFit: "contain",
-          opacity: prog(f, 20, 44),
-        }}
-      />
-      <Beam from={12} y={400} height={220} />
+      <Beam from={12} y={380} height={220} />
       <Sfx at={0} sound="promo2-air" volume={0.4} />
       <Sfx at={16} sound="promo2-rise" volume={0.4} />
     </AbsoluteFill>
@@ -634,6 +940,7 @@ const Scope = ({ duration }: { duration: number }) => {
       <div style={{ position: "relative" }}>
         <Sfx at={band} sound="promo2-rise" volume={0.3} />
         <div
+          data-glass=""
           style={{
             position: "relative",
             padding: "34px 52px",
@@ -662,14 +969,17 @@ const Gap = ({ duration }: { duration: number }) => {
   return (
     <div style={{ width: 1680 }}>
       <div style={{ fontSize: 80, fontWeight: 700, lineHeight: 1.2 }}>
-        <BlurWords text="Four services, working together at DTC." from={26} gap={6} accent={3} />
+        <Sfx at={26} sound="promo2-rise" volume={0.3} />
+        <Sweep from={26}>
+          Four services, working <span style={{ color: CYAN, textShadow: "0 0 36px rgba(92,225,255,.55)" }}>together at DTC.</span>
+        </Sweep>
       </div>
       <div
         style={{
           marginTop: 30,
           height: 4,
           borderRadius: 2,
-          width: 1100 * prog(f, 70, 110),
+          width: 1100 * prog(f, 80, 120),
           background: `linear-gradient(90deg, ${CYAN}, transparent)`,
           boxShadow: "0 0 24px rgba(92,225,255,.7)",
         }}
@@ -1099,12 +1409,12 @@ const Closing = ({ duration }: { duration: number }) => {
       </div>
       <div style={{ fontSize: 100, fontWeight: 700 }}>
         <Sfx at={reveal(duration, 3, 2)} sound="promo2-chime" volume={0.35} />
-        <BlurWords
-          text="One system. Four services."
-          from={reveal(duration, 3, 2)}
-          gap={7}
-          accent={2}
-        />
+        <Sweep from={reveal(duration, 3, 2)}>
+          One system.{" "}
+          <span style={{ color: CYAN, textShadow: "0 0 36px rgba(92,225,255,.55)" }}>
+            Four services.
+          </span>
+        </Sweep>
       </div>
     </div>
   );
