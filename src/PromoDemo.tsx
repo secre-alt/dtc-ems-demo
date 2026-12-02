@@ -12,7 +12,7 @@ import {
 import { Flow, loadFlow } from "./components/flow/recording";
 import { clamp } from "./components/flow/shared";
 import { Backdrop } from "./components/promo/Backdrop";
-import { ENDING, Ending } from "./components/promo/Ending";
+import { BRAND, ENDING, Ending, LINE } from "./components/promo/Ending";
 import { OPENING, Opening } from "./components/promo/Opening";
 import { RESULT, Result } from "./components/promo/Result";
 import {
@@ -24,6 +24,15 @@ import {
   TITLE,
 } from "./components/promo/Sections";
 import { Shot } from "./components/promo/Shot";
+import { BEAT } from "./components/promo/beat";
+import {
+  Slot,
+  VoiceClips,
+  Voiceover,
+  duck,
+  loadVoice,
+  speak,
+} from "./components/promo2/Voice";
 import { Moment, plan } from "./components/promo/focus";
 import { theme } from "./config/theme";
 
@@ -189,6 +198,64 @@ export const promoMetadata: CalculateMetadataFunction<
   };
 };
 
+// Where each line of the voiceover can start, and how long it may take.
+export const voiceSlots = (chapters: PromoDemoProps["chapters"]): Slot[] => {
+  const slots: Slot[] = [
+    { keys: ["hook"], from: 8, frames: BEAT * 6 - 8 },
+    { keys: ["meet"], from: BEAT * 6 + 12, frames: OPENING - BEAT * 6 - 12 },
+  ];
+  let at = OPENING + PILLARS;
+  chapters.forEach((chapter) => {
+    slots.push({
+      keys: [`${chapter.word}.intro`],
+      from: at + 6,
+      frames: TITLE + HERO - 6,
+    });
+    at += TITLE + HERO;
+    highlightsOf(chapter).forEach((highlight) => {
+      const name = `${chapter.word}.${highlight.scene.id}`;
+      slots.push({
+        // A step shown twice has a line for each moment.
+        keys: [`${name}.${highlight.moment}`, name],
+        from: at + 10,
+        frames: highlight.frames - 12,
+      });
+      at += highlight.frames;
+    });
+    slots.push({
+      keys: [`${chapter.word}.result`],
+      from: at + 10,
+      frames: RESULT - 10,
+    });
+    at += RESULT;
+  });
+  // The ending's closing words, then the name.
+  slots.push(
+    { keys: ["words"], from: at + LINE, frames: BRAND - LINE },
+    {
+      keys: ["brand"],
+      from: at + BRAND + 8,
+      frames: ENDING - BRAND - 8,
+    },
+  );
+  return slots;
+};
+
+export type PromoV1Props = PromoDemoProps & { voice: VoiceClips };
+
+// PromoDemo with the same voiceover as PromoDemoV2 (src/config/voiceover.json).
+export const promoV1Metadata: CalculateMetadataFunction<PromoV1Props> = async (
+  options,
+) => {
+  const base = await promoMetadata(options);
+  const chapters = base.props!.chapters!;
+  const voice = await loadVoice();
+  if (!Object.keys(voice).length) {
+    console.warn("PromoDemo has no voiceover. See README.md to make one.");
+  }
+  return { ...base, props: { chapters, voice } };
+};
+
 const ResultScreen = ({ text }: { text: string }) => (
   <AbsoluteFill>
     <Backdrop />
@@ -201,7 +268,7 @@ export const list = (names: string[]) =>
     ? (names[0] ?? "")
     : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 
-export const PromoDemo = ({ chapters }: PromoDemoProps) => {
+export const PromoDemo = ({ chapters, voice = {} }: PromoV1Props) => {
   if (!chapters.length) {
     return (
       <AbsoluteFill
@@ -223,6 +290,7 @@ export const PromoDemo = ({ chapters }: PromoDemoProps) => {
     OPENING + PILLARS + ENDING,
   );
   const lowered = list(names.map((name) => name.toLowerCase()));
+  const spoken = speak(voiceSlots(chapters), voice);
   return (
     <AbsoluteFill>
       <Audio
@@ -234,9 +302,12 @@ export const PromoDemo = ({ chapters }: PromoDemoProps) => {
             [0, 20, total - 45, total - 1],
             [0, 1, 1, 0],
             clamp,
-          ) * MUSIC
+          ) *
+          MUSIC *
+          duck(frame, spoken)
         }
       />
+      <Voiceover lines={spoken} />
       <Series>
         <Series.Sequence durationInFrames={OPENING}>
           <Opening

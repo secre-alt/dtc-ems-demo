@@ -10,10 +10,9 @@ import {
   staticFile,
 } from "remotion";
 import { clamp } from "./components/flow/shared";
-import { BRAND, ENDING, LINE } from "./components/promo/Ending";
+import { ENDING } from "./components/promo/Ending";
 import { OPENING } from "./components/promo/Opening";
-import { RESULT } from "./components/promo/Result";
-import { HERO, PILLARS, TITLE } from "./components/promo/Sections";
+import { PILLARS } from "./components/promo/Sections";
 import { Ending2 } from "./components/promo2/Ending";
 import { ButtonPick, ChapterPick, Pillars2 } from "./components/promo2/Menu";
 import { Opening2 } from "./components/promo2/Opening";
@@ -21,14 +20,12 @@ import { Shot2 } from "./components/promo2/Shot";
 import { Stack } from "./components/promo2/Stack";
 import { iconFor } from "./components/promo2/ui";
 import {
-  Slot,
   VoiceClips,
   Voiceover,
   duck,
   loadVoice,
   speak,
 } from "./components/promo2/Voice";
-import { BEAT } from "./components/promo/beat";
 import {
   HOOK,
   PromoDemoProps,
@@ -36,55 +33,13 @@ import {
   highlightsOf,
   list,
   promoMetadata,
+  voiceSlots,
 } from "./PromoDemo";
 import { theme } from "./config/theme";
 
 const MUSIC = 0.55;
 
 export type PromoV2Props = PromoDemoProps & { voice: VoiceClips };
-
-// Where each line of the voiceover can start, and how long it may take.
-const voiceSlots = (chapters: PromoDemoProps["chapters"]): Slot[] => {
-  const slots: Slot[] = [
-    { keys: ["hook"], from: 8, frames: BEAT * 6 - 8 },
-    { keys: ["meet"], from: BEAT * 6 + 12, frames: OPENING - BEAT * 6 - 12 },
-  ];
-  let at = OPENING + PILLARS;
-  chapters.forEach((chapter) => {
-    slots.push({
-      keys: [`${chapter.word}.intro`],
-      from: at + 6,
-      frames: TITLE + HERO - 6,
-    });
-    at += TITLE + HERO;
-    highlightsOf(chapter).forEach((highlight) => {
-      const name = `${chapter.word}.${highlight.scene.id}`;
-      slots.push({
-        // A step shown twice has a line for each moment.
-        keys: [`${name}.${highlight.moment}`, name],
-        from: at + 10,
-        frames: highlight.frames - 12,
-      });
-      at += highlight.frames;
-    });
-    slots.push({
-      keys: [`${chapter.word}.result`],
-      from: at + 10,
-      frames: RESULT - 10,
-    });
-    at += RESULT;
-  });
-  // The ending's closing words, then the name.
-  slots.push(
-    { keys: ["words"], from: at + LINE, frames: BRAND - LINE },
-    {
-      keys: ["brand"],
-      from: at + BRAND + 8,
-      frames: ENDING - BRAND - 8,
-    },
-  );
-  return slots;
-};
 
 export const promoV2Metadata: CalculateMetadataFunction<PromoV2Props> = async (
   options,
