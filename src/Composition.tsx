@@ -1,4 +1,5 @@
-import { Composition } from "remotion";
+﻿import { Composition } from "remotion";
+import { SectionAssignmentDemo } from "./SectionAssignmentDemo";
 import { FlowDemo, flowMetadata } from "./FlowDemo";
 import { DefenseHighlights, defenseMetadata } from "./DefenseHighlights";
 import { DefenseHighlightsV2, defenseV2Metadata } from "./DefenseHighlightsV2";
@@ -8,6 +9,7 @@ import { PromoDemoV2, promoV2Metadata } from "./PromoDemoV2";
 export const MyComposition = () => {
   return (
     <>
+      <Composition id="SectionAssignmentDemo" component={SectionAssignmentDemo} durationInFrames={2160} fps={30} width={1920} height={1080} />
       <Composition
         id="FullFlowDemo"
         component={FlowDemo}
@@ -96,3 +98,5 @@ export const MyComposition = () => {
     </>
   );
 };
+
+

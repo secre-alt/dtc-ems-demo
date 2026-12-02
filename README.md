@@ -184,3 +184,7 @@ If a step fails, the terminal names it and saves `public/assets/recordings/flow/
 ## When a recording step fails
 
 All three recorders print what the app answered to the last form, the current page and title, and the newest error the demo app logged during that step. Passwords you typed are not printed. Check the error line and the screenshot for private details before you share them. Run the demo database setup again before you record again.
+
+## Section assignment while the timetable is a draft
+
+`SectionAssignmentDemo` is a 72-second illustrated walkthrough of enrollment, preparing and publishing a normal timetable, manually assigning an already-waiting student, payment, approval, and the COR. Open it in Remotion Studio with `npm run dev`. Its text and scene timing are in `src/SectionAssignmentDemo.tsx`. It is an illustrated guide, not a recording of the application.
