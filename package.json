@@ -45,7 +45,8 @@
     "sfx": "node scripts/generate-sfx.mjs",
     "record": "node scripts/generate-ui-sfx.mjs && node scripts/record.mjs",
     "record:flow": "node scripts/generate-ui-sfx.mjs && node scripts/record-flow.mjs",
-    "record:appointments": "node scripts/generate-ui-sfx.mjs && node scripts/record-appointments.mjs"
+    "record:appointments": "node scripts/generate-ui-sfx.mjs && node scripts/record-appointments.mjs",
+    "record:sections": "node scripts/generate-ui-sfx.mjs && node scripts/record-flow.mjs --section-demo"
   },
   "allowScripts": {
     "esbuild": false

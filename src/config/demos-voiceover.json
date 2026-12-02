@@ -1,0 +1,32 @@
+{
+  "voiceId": "nE6BOFG71vTN2eqpB5q2",
+  "model": "eleven_v4",
+  "lines": {
+    "flow.admission": "Let's start with the application. The student fills in their details and submits it online.",
+    "flow.application-review": "Now the Registrar checks the application and approves it.",
+    "flow.activation": "Once approved, the applicant activates their account and signs in.",
+    "flow.enrollment": "Next, the student selects their subjects and submits the enrollment.",
+    "flow.sections": "The Registrar reviews the student's load and assigns an available section for each subject.",
+    "flow.payment": "With sections assigned, the Cashier records and verifies the payment.",
+    "flow.approval": "The Registrar checks the paid enrollment and approves it.",
+    "flow.certificate": "And that's it. The student can now view their Certificate of Registration.",
+    "document-flow.request": "Let's request a document. The alumni fills out the request and submits it.",
+    "document-flow.assessment": "The Registrar checks the requirements and starts preparing the document.",
+    "document-flow.payment": "Next, the Cashier records the payment for the request.",
+    "document-flow.release": "When the document is ready, the Registrar updates its status and records its release.",
+    "document-flow.released": "Back in the portal, the alumni can see that the document has been released.",
+    "appointment-flow.booking": "Need a consultation? The alumni chooses a date and time and sends an appointment request.",
+    "appointment-flow.confirmation": "The Registrar reviews the request and confirms the appointment.",
+    "appointment-flow.confirmed": "The alumni can now see the confirmed appointment.",
+    "appointment-flow.visit": "On the day of the visit, the Registrar checks the visitor in, records a staff note, and completes the appointment.",
+    "appointment-flow.completed": "Back in the portal, the visit now shows as completed.",
+    "section.0": "Let's see how section assignment works when a timetable is still a draft.",
+    "section.1": "The student submits enrollment. Without a matching published group, they wait for sections.",
+    "section.2": "In Programs, create a normal draft and set up the rooms and instructors.",
+    "section.3": "Build the schedule, save it, and resolve any missing details or conflicts.",
+    "section.4": "Review the saved timetable and publish it. Demonstration drafts cannot be published.",
+    "section.5": "The Registrar opens the waiting enrollment, chooses each section, and selects Assign sections.",
+    "section.6": "The student pays, and the Cashier verifies the payment.",
+    "section.7": "Finally, the Registrar approves the enrollment, and the student can access the certificate."
+  }
+}

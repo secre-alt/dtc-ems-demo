@@ -34,7 +34,7 @@ def main():
         sys.exit("The ElevenLabs library is missing. Run: pip install elevenlabs")
 
     if not CONFIG.exists():
-        sys.exit(f"No {CONFIG.relative_to(ROOT)}. Use no name, or: defense")
+        sys.exit(f"No {CONFIG.relative_to(ROOT)}. Use no name, defense, or demos")
     config = json.loads(CONFIG.read_text(encoding="utf-8-sig"))
     voice, model = config["voiceId"], config["model"]
     OUT.mkdir(parents=True, exist_ok=True)

@@ -63,7 +63,9 @@ const flowWrites = [
 const recorder = await createRecorder({
   config,
   base,
-  out: "public/assets/recordings/flow",
+  out: process.argv.includes("--section-demo")
+    ? "public/assets/recordings/section-flow"
+    : "public/assets/recordings/flow",
   writes: flowWrites,
 });
 const { href, expectPath, record } = recorder;

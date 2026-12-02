@@ -1,5 +1,8 @@
-﻿import { Composition } from "remotion";
-import { SectionAssignmentDemo } from "./SectionAssignmentDemo";
+import { Composition } from "remotion";
+import {
+  SectionAssignmentDemo,
+  sectionVoiceMetadata,
+} from "./SectionAssignmentDemo";
 import { FlowDemo, flowMetadata } from "./FlowDemo";
 import { DefenseHighlights, defenseMetadata } from "./DefenseHighlights";
 import { DefenseHighlightsV2, defenseV2Metadata } from "./DefenseHighlightsV2";
@@ -9,7 +12,16 @@ import { PromoDemoV2, promoV2Metadata } from "./PromoDemoV2";
 export const MyComposition = () => {
   return (
     <>
-      <Composition id="SectionAssignmentDemo" component={SectionAssignmentDemo} durationInFrames={2160} fps={30} width={1920} height={1080} />
+      <Composition
+        id="SectionAssignmentDemo"
+        component={SectionAssignmentDemo}
+        defaultProps={{ voice: {}, flow: null }}
+        calculateMetadata={sectionVoiceMetadata}
+        durationInFrames={2160}
+        fps={30}
+        width={1920}
+        height={1080}
+      />
       <Composition
         id="FullFlowDemo"
         component={FlowDemo}
@@ -19,6 +31,7 @@ export const MyComposition = () => {
         height={1080}
         defaultProps={{
           flow: null,
+          voice: {},
           command: "npm run record:flow",
           subtitle: "From application to Certificate of Registration",
           signoff: "From application to enrolled student.",
@@ -34,6 +47,7 @@ export const MyComposition = () => {
         height={1080}
         defaultProps={{
           flow: null,
+          voice: {},
           command: "npm run record",
           subtitle: "Document requests, from submission to release",
           signoff: "Every request, tracked to release.",
@@ -49,6 +63,7 @@ export const MyComposition = () => {
         height={1080}
         defaultProps={{
           flow: null,
+          voice: {},
           command: "npm run record:appointments",
           subtitle: "Registrar consultations, from booking to completion",
           signoff: "Every consultation, booked and tracked.",
@@ -98,5 +113,3 @@ export const MyComposition = () => {
     </>
   );
 };
-
-

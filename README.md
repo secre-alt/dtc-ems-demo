@@ -187,4 +187,26 @@ All three recorders print what the app answered to the last form, the current pa
 
 ## Section assignment while the timetable is a draft
 
-`SectionAssignmentDemo` is a 72-second illustrated walkthrough of enrollment, preparing and publishing a normal timetable, manually assigning an already-waiting student, payment, approval, and the COR. Open it in Remotion Studio with `npm run dev`. Its text and scene timing are in `src/SectionAssignmentDemo.tsx`. It is an illustrated guide, not a recording of the application.
+`SectionAssignmentDemo` is a 72-second walkthrough of enrollment, preparing and publishing a normal timetable, manually assigning an already-waiting student, payment, approval, and the COR. Open it in Remotion Studio with `npm run dev`. Its text and scene timing are in `src/SectionAssignmentDemo.tsx`. It reuses the real enrollment, assignment, payment and certificate recordings from `FullFlowDemo`; the timetable steps remain illustrated because timetable footage has not been recorded. The existing assignment recording uses plain sections, not offerings from a published timetable.
+
+## Narration for the four demos
+
+The conversational script for `FullFlowDemo`, `LiveDemoPilot`, `AppointmentDemo` and `SectionAssignmentDemo` is in `src/config/demos-voiceover.json`, using the existing ElevenLabs voice and model. Generate the clips in a PowerShell window with the ElevenLabs Python package installed:
+
+```powershell
+$secure = Read-Host "ElevenLabs API key" -AsSecureString
+$env:ELEVENLABS_API_KEY = [System.Net.NetworkCredential]::new("", $secure).Password
+py scripts\generate-voiceover.py demos
+npm run dev
+```
+
+The clips and manifest are private and ignored by Git. Existing matching clips are reused; generating new ones uses ElevenLabs credits. Without the clips, the demos play without narration. Check the console for lines that exceed their scene, and listen through before sharing. Render the section walkthrough with `npm run render -- SectionAssignmentDemo`.
+
+To refresh the real screens for `SectionAssignmentDemo`, follow the demo database setup and app startup in **Full enrollment flow**, then run:
+
+```powershell
+npm run record:sections
+npm run dev
+```
+
+This records a separate fictional enrollment flow in `public/assets/recordings/section-flow/` and does not overwrite `FullFlowDemo` footage. It currently records the same plain-section workflow as `record:flow`; timetable creation and publication are not recorded and remain illustrated. Run the setup again before recording.

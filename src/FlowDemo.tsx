@@ -14,13 +14,12 @@ import {
 } from "remotion";
 import {
   InteractionSounds,
-  SoundEvent,
   TypingKeyboard,
 } from "./components/Interaction";
 import { ENDING, Ending } from "./components/flow/Ending";
 import { OPENING, Opening } from "./components/flow/Opening";
 import { DEMOTE, HEADER, StepTitle } from "./components/flow/StepTitle";
-import { FPS, clamp, ease, font } from "./components/flow/shared";
+import { clamp, ease, font } from "./components/flow/shared";
 import {
   Flow,
   Scene,
@@ -31,6 +30,12 @@ import {
   soundsFor,
 } from "./components/flow/recording";
 import { theme } from "./config/theme";
+import {
+  loadVoice,
+  speak,
+  VoiceClips,
+  Voiceover,
+} from "./components/promo2/Voice";
 
 const ZOOM = 1.4;
 // How long each step's title takes before its recording starts.
@@ -38,6 +43,7 @@ const CARD = 76;
 
 export type FlowDemoProps = {
   flow: Flow | null;
+  voice: VoiceClips;
   // The npm script that records this video.
   command: string;
   // The lines under the name at the start and at the end.
@@ -48,9 +54,12 @@ export type FlowDemoProps = {
 export const flowMetadata =
   (folder: string): CalculateMetadataFunction<FlowDemoProps> =>
   async ({ props }) => {
-    const flow = await loadFlow(folder);
+    const [flow, voice] = await Promise.all([
+      loadFlow(folder),
+      loadVoice("assets/demos-voiceover"),
+    ]);
     return {
-      props: { ...props, flow },
+      props: { ...props, flow, voice },
       durationInFrames: flow
         ? flow.scenes.reduce(
             (sum, scene) => sum + CARD + clipFrames(scene),
@@ -210,6 +219,7 @@ export const FlowDemo = ({
   command,
   subtitle,
   signoff,
+  voice,
 }: FlowDemoProps) => {
   if (!flow) {
     return (
@@ -233,22 +243,40 @@ export const FlowDemo = ({
     // A moment before the end, where each step shows its result.
     at: Math.max(scene.trim, scene.end - 1),
   }));
+  let at = OPENING;
+  const slots = flow.scenes.map((scene) => {
+    const from = at + CARD;
+    const frames = clipFrames(scene);
+    at += CARD + frames;
+    return {
+      keys: [`${flow.folder.split("/").at(-1)}.${scene.id}`],
+      from,
+      frames,
+    };
+  });
+  const lines = speak(slots, voice);
+  for (const line of lines)
+    if (line.tooLong)
+      console.warn(`Voiceover ${line.key} is too long for its scene.`);
   return (
-    <Series>
-      <Series.Sequence durationInFrames={OPENING}>
-        <Opening subtitle={subtitle} />
-      </Series.Sequence>
-      {flow.scenes.map((scene, i) => (
-        <Series.Sequence
-          key={scene.id}
-          durationInFrames={CARD + clipFrames(scene)}
-        >
-          <Step scene={scene} flow={flow} step={i + 1} />
+    <>
+      <Voiceover lines={lines} folder="assets/demos-voiceover" />
+      <Series>
+        <Series.Sequence durationInFrames={OPENING}>
+          <Opening subtitle={subtitle} />
         </Series.Sequence>
-      ))}
-      <Series.Sequence durationInFrames={ENDING}>
-        <Ending shots={shots} signoff={signoff} />
-      </Series.Sequence>
-    </Series>
+        {flow.scenes.map((scene, i) => (
+          <Series.Sequence
+            key={scene.id}
+            durationInFrames={CARD + clipFrames(scene)}
+          >
+            <Step scene={scene} flow={flow} step={i + 1} />
+          </Series.Sequence>
+        ))}
+        <Series.Sequence durationInFrames={ENDING}>
+          <Ending shots={shots} signoff={signoff} />
+        </Series.Sequence>
+      </Series>
+    </>
   );
 };
