@@ -23,6 +23,7 @@ import {
 import { clamp, font } from "./components/flow/shared";
 import { Icon, IconName, LOGO, Sfx } from "./components/promo2/ui";
 import { Voiceover, duck, speak } from "./components/promo2/Voice";
+import narration from "./config/defense-voiceover.json";
 
 export { defenseMetadata as defenseV2Metadata } from "./DefenseHighlights";
 
@@ -42,9 +43,36 @@ const ease = Easing.bezier(0.2, 0.8, 0.2, 1);
 const prog = (frame: number, from: number, to: number) =>
   interpolate(frame, [from, to], [0, 1], { ...clamp, easing: ease });
 
-// When group `g` of `groups` arrives, in step with the voice.
-const reveal = (duration: number, groups: number, g: number) =>
-  44 + (g * (duration * 0.58 - 44)) / groups;
+// Words in the narration that each group of cards arrives with. A scene with
+// a matching number of groups shows each one as its words are spoken.
+const CUES: Partial<Record<Key, string[]>> = {
+  problem: ["Enrollment and documents", "repeated visits", "hard to track"],
+  objectives: ["requests and bookings", "central records", "controlled enrollment"],
+  scope: ["enrollment", "document requests", "appointments", "payment verification", "payments happen outside"],
+  literature: ["enrollment, appointments", "payments", "They guided"],
+  gap: ["The gap is local", "We're not claiming"],
+  method: ["iteratively", "June sixteenth", "August twelfth", "October twentieth", "November thirtieth"],
+  requirements: ["watching how", "informal talks", "feedback after"],
+  process: ["Before", "Now there are"],
+  security: ["Access depends", "Every input"],
+  architecture: ["Laravel", "MariaDB", "fifty-one"],
+  closing: ["We test", "Every problem", "That's D-T-C"],
+};
+// The scene being drawn: its words and how many frames the voice speaks.
+const NOW: { key: Key; speech: number } = { key: "problem", speech: 0 };
+
+const reveal = (duration: number, groups: number, g: number) => {
+  const words = CUES[NOW.key];
+  const text: string = narration.lines[NOW.key] ?? "";
+  if (words && words.length === groups && text) {
+    const at = text.toLowerCase().indexOf(words[g].toLowerCase());
+    if (at >= 0) {
+      const speech = NOW.speech || duration - 40;
+      return Math.max(36, Math.round(10 + (at / text.length) * speech) - 8);
+    }
+  }
+  return 44 + (g * (duration * 0.58 - 44)) / groups;
+};
 const pair = (duration: number, count: number, i: number) => ({
   from: reveal(duration, Math.ceil(count / 2), Math.floor(i / 2)),
   sound: i % 2 === 0,
@@ -583,8 +611,8 @@ const CURSOR: Partial<Record<Key, (d: number) => Stop[]>> = {
   objectives: (d) => rows(d, 5),
   literature: (d) => rows(d, 5),
   scope: (d) => [
-    ...onCard(d, 2, [[120, 353, 399, 292], [974, 353, 399, 292]]),
-    { at: reveal(d, 3, 2), x: 1420, y: 830 },
+    ...onCard(d, 5, [[120, 353, 399, 292], [547, 353, 399, 292], [974, 353, 399, 292], [1401, 353, 399, 292]]),
+    { at: reveal(d, 5, 4), x: 1420, y: 830 },
   ],
   method: (d) =>
     onCard(d, 5, [
@@ -624,13 +652,17 @@ const Page = ({
   scene,
   duration,
   at,
+  speech,
   children,
 }: {
   scene: Scene;
   duration: number;
   at: number;
+  speech: number;
   children: React.ReactNode;
 }) => {
+  NOW.key = scene.key;
+  NOW.speech = speech;
   const f = useCurrentFrame();
   const out = prog(f, duration - 20, duration);
   const push = interpolate(f, [0, duration], [1, 1.04]);
@@ -908,13 +940,13 @@ const Scope = ({ duration }: { duration: number }) => {
     ["Book", "Appointments"],
     ["Pay", "Payments"],
   ];
-  const band = reveal(duration, 3, 2);
+  const band = reveal(duration, 5, 4);
   const t = prog(f, band, band + 30);
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 56 }}>
       <div style={{ display: "flex", gap: GAP }}>
         {cards.map(([icon, label], i) => {
-          const g = pair(duration, 4, i);
+          const g = { from: reveal(duration, 5, i), sound: i % 2 === 0 };
           return (
             <Glass
               key={label}
@@ -1465,7 +1497,12 @@ export const DefenseHighlightsV2 = ({ voice, frames }: DefenseProps) => {
               {i === 0 ? (
                 <Title at={starts[i]} duration={frames[i]} />
               ) : (
-                <Page scene={scene} duration={frames[i]} at={starts[i]}>
+                <Page
+                  scene={scene}
+                  duration={frames[i]}
+                  at={starts[i]}
+                  speech={Math.round((voice[scene.key]?.seconds ?? 0) * 30)}
+                >
                   <Body duration={frames[i]} />
                 </Page>
               )}
