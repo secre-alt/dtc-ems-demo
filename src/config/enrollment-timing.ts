@@ -20,6 +20,6 @@ export const enrollmentTiming = (
   const newSteps = Array.from({ length: newCount }, (_, i) => scene(`steps.new.${i}`, 135));
   const mapOld = scene("steps.mapold", 150);
   const oldSteps = Array.from({ length: oldCount }, (_, i) => scene(`steps.old.${i}`, 135));
-  const close = scene("steps.close", 270);
+  const close = scene("steps.close", 360);
   return { title, mapNew, newSteps, mapOld, oldSteps, close, total: end };
 };

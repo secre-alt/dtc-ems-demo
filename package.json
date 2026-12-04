@@ -38,7 +38,7 @@
     "prevalidate-assets": "node scripts/ensure-manifest.mjs",
     "validate-assets": "node scripts/validate-assets.mjs",
     "precheck": "node scripts/ensure-manifest.mjs",
-    "check": "npm run lint && node scripts/check-timeline.mjs && node scripts/check-enrollment-timeline.mjs && node scripts/validate-assets.mjs",
+    "check": "npm run lint && node scripts/check-timeline.mjs && node scripts/check-enrollment-timeline.mjs && node scripts/check-character-grounding.mjs && node scripts/check-enrollment-music.mjs && node scripts/validate-assets.mjs",
     "prerender": "node scripts/ensure-manifest.mjs",
     "render": "node scripts/render.mjs",
     "prerender:draft": "node scripts/ensure-manifest.mjs",

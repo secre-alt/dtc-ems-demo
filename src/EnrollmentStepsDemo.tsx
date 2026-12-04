@@ -14,9 +14,9 @@ import {
   staticFile,
   useCurrentFrame,
 } from "remotion";
+import { enrollmentMusicMix } from "./config/enrollment-music";
 import { enrollmentTiming } from "./config/enrollment-timing";
 import { clamp, font } from "./components/flow/shared";
-import { OPENING, Opening } from "./components/promo/Opening";
 import { IconName, LOGO, Sfx } from "./components/promo2/ui";
 import {
   VoiceClips,
@@ -31,7 +31,7 @@ const BLUE = "#0F4CDB";
 const GOLD = "#FFC72C";
 const INK = "#0B1020";
 const SOFT = "#46546F";
-const MUSIC = 0.4;
+const MUSIC = 0.32;
 const FOLDER = "assets/demos-voiceover";
 
 type Kind = "verify" | "pay" | "clinic" | "copy" | "submit" | "release" | "advise" | "grades" | "clearance";
@@ -58,17 +58,7 @@ const OLD: Step[] = [
   { title: "Releasing of official study loads", window: "Window 3", icon: "Check", kind: "release" },
 ];
 
-const TITLE = 210;
-const NEW_PER = 165;
-const OLD_PER = 165;
-const CLOSE = 210;
-const MAP = 120;
-const MAP_NEW_AT = TITLE;
-const NEW_AT = MAP_NEW_AT + MAP;
-const MAP_OLD_AT = NEW_AT + NEW.length * NEW_PER;
-const OLD_AT = MAP_OLD_AT + MAP;
-const CLOSE_AT = OLD_AT + OLD.length * OLD_PER;
-export const STEPS_TOTAL = CLOSE_AT + CLOSE;
+export const STEPS_TOTAL = enrollmentTiming({}).total;
 
 const ease = Easing.bezier(0.2, 0.8, 0.2, 1);
 const prog = (f: number, from: number, to: number) =>
@@ -82,42 +72,42 @@ const SHIRTS = [GOLD, "#FFFFFF", BLUE, "#FF8A5B"];
 const pop = (f: number, at: number) =>
   interpolate(f, [at, at + 14], [0, 1], { ...clamp, easing: Easing.bezier(0.34, 1.56, 0.44, 1) });
 
-// A chibi figure built in layers, base then shade then edge: a big head with
-// highlighted eyes and blush, jointed arms, shoes, rim light on one side.
-// Feet share y=0; clean, stable outlines keep the small campus cast readable.
-// `walk` swings legs and arms, `wave` lifts an arm, `headset` makes staff.
+// Campus illustrations share a four-head silhouette and a fixed floor at y=0.
+// The smaller face, tailored uniform and long legs read as young adults.
 const SKIN_SHADE = ["#E5AE82", "#CF986E", "#C58E61"];
 const CLOTH_SHADE: Record<string, string> = { [GOLD]: "#E0A300", "#FFFFFF": "#D2DCF4", [BLUE]: "#0A37A8", "#FF8A5B": "#E0623A" };
-const EDGE = "rgba(11,16,32,.55)";
+const EDGE = "rgba(11,16,32,.42)";
 
-const Arm = ({ x, a, b, cloth, shade, skin }: { x: number; a: number; b: number; cloth: string; shade: string; skin: string }) => (
-  <g transform={`translate(${x} -180) rotate(${a})`}>
-    <rect x={-12} y={-6} width={24} height={48} rx={12} fill={cloth} stroke={EDGE} strokeWidth={3} />
-    <rect x={3} y={0} width={7} height={35} rx={3.5} fill={shade} opacity={0.25} />
+const Arm = ({ x, a, b, cloth, shade, skin, short = false }: { x: number; a: number; b: number; cloth: string; shade: string; skin: string; short?: boolean }) => (
+  <g transform={`translate(${x} -225) rotate(${a})`}>
+    <rect x={-12} y={-6} width={24} height={48} rx={12} fill={short ? skin : cloth} stroke={EDGE} strokeWidth={3} />
+    {short ? <path d="M-14 0 Q0 -16 14 0 L14 23 H-14Z" fill={cloth} stroke={EDGE} strokeWidth={3} strokeLinejoin="round" /> : <rect x={3} y={0} width={7} height={35} rx={3.5} fill={shade} opacity={0.25} />}
     <g transform={`translate(0 34) rotate(${b})`}>
-      <rect x={-10} y={-4} width={20} height={43} rx={10} fill={cloth} stroke={EDGE} strokeWidth={3} />
+      <rect x={-10} y={-4} width={20} height={43} rx={10} fill={short ? skin : cloth} stroke={EDGE} strokeWidth={3} />
       <path d="M-8 34 Q-12 39 -10 48 Q-8 56 1 55 Q10 54 10 46 L10 40 Q17 38 14 33 Q11 29 6 35 Q-2 30 -8 34Z" fill={skin} stroke={EDGE} strokeWidth={3} strokeLinejoin="round" />
     </g>
   </g>
 );
 
 const Person = ({
-  x, y, s = 1, f, skin = 0, shirt = 0, walk = false, wave = false, flip = false, headset = false, happy = false,
+  x, y, s = 1, f, skin = 0, shirt = 0, walk = false, wave = false, flip = false, headset = false, staff = false, happy = false, hold = false, reach = 0, look = 0, nod = 0,
 }: {
   x: number; y: number; s?: number; f: number; skin?: number; shirt?: number;
-  walk?: boolean | number; wave?: boolean | number; flip?: boolean; headset?: boolean; happy?: boolean;
+  walk?: boolean | number; wave?: boolean | number; flip?: boolean; headset?: boolean; staff?: boolean; happy?: boolean; hold?: boolean; reach?: number; look?: number; nod?: number;
 }) => {
+  const isStaff = staff || headset;
   const id = useId().replace(/\W/g, "");
   const step = Math.sin(f / 5) * Number(walk);
-  const bob = -Math.abs(step) * 4 - Math.sin(f / 24 + skin) * 1.2 * (1 - Number(walk));
+  const bob = -Math.abs(step) * 4 - Math.sin(f / 28 + skin) * 0.75 * (1 - Number(walk));
+  const follow = Math.sin(f / 5 - 0.6) * Number(walk);
   const sk = SKINS[skin % 3];
   const skShade = SKIN_SHADE[skin % 3];
-  const cloth = SHIRTS[shirt % 4];
-  const shade = CLOTH_SHADE[cloth] ?? "#000";
+  const cloth = isStaff ? SHIRTS[shirt % 4] : "#D5E8C8";
+  const shade = isStaff ? CLOTH_SHADE[cloth] : "#ACC69E";
   const hair = HAIR[skin % 3];
   const blinkFrame = (f + skin * 23) % 113;
   const blink = interpolate(blinkFrame, [0, 104, 107, 109, 112], [1, 1, 0.08, 0.08, 1], clamp);
-  const style = skin % 3;
+  const style = isStaff ? (shirt === 1 ? 2 : 0) : skin % 3;
   const wv = Math.sin(f / 7 + skin) * 9 * Number(wave);
   return (
     <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
@@ -131,75 +121,86 @@ const Person = ({
           <stop offset="1" stopColor={shade} />
         </linearGradient>
       </defs>
-      <ellipse cy={2} rx={66} ry={9} fill="rgba(11,16,32,.18)" />
+      <ellipse cy={2} rx={62} ry={8} fill="rgba(11,16,32,.09)" />
+      <ellipse cy={2} rx={40} ry={4} fill="rgba(11,16,32,.09)" />
       <g transform={`translate(0 ${bob})`}>
       {/* back arm */}
-      <Arm x={-46} a={12 + step * 18} b={12} cloth={cloth} shade={shade} skin={sk} />
+      <Arm x={-40} a={12 + step * 18} b={12} cloth={cloth} shade={shade} skin={sk} short={!isStaff} />
       {/* legs and shoes */}
-      {[-1, 1].map((d) => (
-        <g key={d} transform={`translate(${d * 22} -82) rotate(${step * 16 * d})`}>
-          <rect x={-15} y={-6} width={30} height={76} rx={14} fill={d < 0 ? "#14204A" : "#1B2A63"} stroke={EDGE} strokeWidth={4} />
-          <ellipse cx={d * 5} cy={72} rx={26} ry={13} fill="#FFFFFF" stroke={EDGE} strokeWidth={4} />
-          <rect x={d * 5 - 22} y={74} width={44} height={6} rx={3} fill={GOLD} />
-        </g>
-      ))}
+      {[-1, 1].map((d) => {
+        const angle = step * 6 * d;
+        const lift = Math.max(0, Math.cos(f / 5) * d) * Number(walk) * 7;
+        // Compensate hip rotation and body bob so the supporting sole stays grounded.
+        const ground = 142 * (1 - Math.cos(angle * Math.PI / 180)) - bob - lift;
+        return <g key={d} transform={`translate(${d * 22} ${-142 + ground}) rotate(${angle})`}>
+          <path d="M-14 -5 H14 L12 126 H-12Z" fill={isStaff ? "#253655" : d < 0 ? "#526C43" : "#627E50"} stroke={EDGE} strokeWidth={2.5} />
+          {!isStaff && [-6, 0, 6].map((px) => <path key={px} d={`M${px} 3 V119`} stroke="#314F34" strokeWidth={1} opacity={0.3} />)}
+          <path d={`M-12 125 Q0 121 12 125 L${d > 0 ? 23 : 17} 133 Q26 139 19 142 H-18 Q-23 139 -20 132Z`} fill="#252A34" stroke={EDGE} strokeWidth={2.5} strokeLinejoin="round" />
+          <path d="M-17 139 H19 M-5 130 H7" stroke="#67707C" strokeWidth={2} strokeLinecap="round" />
+        </g>;
+      })}
       {/* torso: base, shade, edge */}
       <g>
-        <rect x={-13} y={-213} width={26} height={28} rx={10} fill={skShade} stroke={EDGE} strokeWidth={3} />
-        <rect x={-48} y={-202} width={96} height={128} rx={36} fill={`url(#cloth${id})`} stroke={EDGE} strokeWidth={3.5} />
-        <path d="M24 -142 L30 -92 M-30 -106 L-20 -100" stroke={shade} strokeWidth={3} opacity={0.35} strokeLinecap="round" />
-        <path d="M-39 -165 Q-39 -186 -23 -193" stroke="rgba(255,255,255,.55)" strokeWidth={4} fill="none" strokeLinecap="round" />
-        <path d="M-21 -200 L-10 -178 L0 -190 L10 -178 L21 -200" fill="#FFFFFF" stroke={EDGE} strokeWidth={2.5} strokeLinejoin="round" />
-        {!headset && <g>
-          <path d="M-13 -185 L-7 -143 H7 L13 -185" stroke={BLUE} strokeWidth={4} fill="none" strokeLinejoin="round" />
-          <rect x={-10} y={-145} width={20} height={27} rx={4} fill="#FFFFFF" stroke={BLUE} strokeWidth={2} />
-          <circle cy={-136} r={4} fill={GOLD} />
-          <path d="M-5 -127 H5" stroke={BLUE} strokeWidth={2} strokeLinecap="round" />
+        <path d="M-11 -265 V-238 Q0 -229 11 -238 V-265Z" fill={sk} stroke={EDGE} strokeWidth={2.5} />
+        <path d="M-17 -246 L-39 -237 Q-45 -232 -43 -215 L-35 -155 L-37 -143 Q0 -136 37 -143 L35 -155 L43 -215 Q45 -232 39 -237 L17 -246Z" fill={`url(#cloth${id})`} stroke={EDGE} strokeWidth={2.5} strokeLinejoin="round" />
+        <path d="M28 -213 L25 -157 M-29 -162 L-18 -158" stroke={shade} strokeWidth={2} opacity={0.5} strokeLinecap="round" />
+        <path d="M0 -232 V-145" stroke={isStaff ? shade : "#91AF86"} strokeWidth={1.5} />
+        {[-216, -199, -157].map((cy) => <circle key={cy} cx={4} cy={cy} r={1.5} fill={isStaff ? shade : "#75936C"} />)}
+        <path d="M-19 -245 L-10 -226 L0 -237 L10 -226 L19 -245 L11 -249 Q0 -241 -11 -249Z" fill={isStaff ? "#FFFFFF" : "#E4EFDC"} stroke={EDGE} strokeWidth={2} strokeLinejoin="round" />
+        <path d="M14 -214 H30 V-198 Q22 -194 14 -198Z" fill="none" stroke={shade} strokeWidth={1.5} />
+        {!isStaff && <g transform={`rotate(${follow * -3} 0 -232)`}>
+          <path d="M-12 -231 L0 -184 L12 -231" stroke="#244D38" strokeWidth={3.5} fill="none" strokeLinejoin="round" />
+          <rect x={-2} y={-187} width={4} height={6} rx={1} fill="#BDA773" />
+          <rect x={-9} y={-181} width={18} height={24} rx={2} fill="#F6F6ED" stroke="#536657" strokeWidth={1.5} />
+          <circle cy={-174} r={3} fill="#A4ABA4" />
+          <path d="M-4 -167 H4 M-4 -164 H2" stroke="#98A498" strokeWidth={1.5} strokeLinecap="round" />
         </g>}
-        {headset ? (
-          <g>
+        {isStaff ? (
+          <g transform="translate(0 -43)">
             <path d="M-20 -196 Q-24 -150 -14 -128" stroke={GOLD} strokeWidth={5} fill="none" strokeLinecap="round" />
             <rect x={-26} y={-136} width={24} height={32} rx={6} fill="#fff" stroke={BLUE} strokeWidth={3} />
             <circle cx={-14} cy={-124} r={5} fill={BLUE} />
           </g>
-        ) : (
-          <g>
-            <path d="M-35 -199 L34 -100" stroke="#263557" strokeWidth={8} fill="none" strokeLinecap="round" />
-            <rect x={19} y={-118} width={37} height={42} rx={10} fill="#263557" stroke={EDGE} strokeWidth={3} />
-            <path d="M25 -106 H50" stroke="#64779A" strokeWidth={3} strokeLinecap="round" />
-          </g>
-        )}
+        ) : null}
       </g>
       {/* front arm */}
-      <Arm x={46} a={-12 - step * 18 + (-108 + step * 18) * Number(wave)} b={-12 - 23 * Number(wave) + wv} cloth={cloth} shade={shade} skin={sk} />
+      <Arm x={40} a={hold ? -48 : -12 - step * 18 - reach * 48 + (-108 + step * 18) * Number(wave)} b={hold ? -50 : -12 - reach * 36 - 23 * Number(wave) + wv} cloth={cloth} shade={shade} skin={sk} short={!isStaff} />
       {/* head */}
-      <g transform={`rotate(${Math.sin(f / 30 + skin) * 1.3 + Number(wave) * -3} 0 -262)`}>
-      {style === 2 && <path d="M-72 -261 Q-77 -328 -12 -334 Q67 -340 73 -271 L77 -207 Q59 -190 40 -205 L-43 -205 Q-66 -192 -78 -210Z" fill={hair} stroke={EDGE} strokeWidth={4} />}
+      <g transform={`rotate(${Math.sin(f / 34 + skin) * 0.8 + Number(wave) * -3 + look * 3 + nod * 5} 0 -292) translate(0 -292) scale(0.64) translate(0 262)`}>
+      {style === 2 && !isStaff && <path d="M-72 -261 Q-77 -328 -12 -334 Q67 -340 73 -271 L77 -207 Q59 -190 40 -205 L-43 -205 Q-66 -192 -78 -210Z" fill={hair} stroke={EDGE} strokeWidth={4} />}
+      {isStaff && style === 2 && <circle cx={48} cy={-316} r={29} fill={hair} stroke={EDGE} strokeWidth={3.5} />}
       <circle cx={-62} cy={-258} r={13} fill={sk} stroke={EDGE} strokeWidth={4} />
       <circle cx={62} cy={-258} r={13} fill={sk} stroke={EDGE} strokeWidth={4} />
       <path d="M-63 -269 C-66 -309 -37 -325 0 -325 C39 -325 66 -305 63 -269 L60 -241 C57 -213 27 -199 0 -199 C-28 -199 -57 -214 -60 -241Z" fill={`url(#skin${id})`} stroke={EDGE} strokeWidth={3.5} />
       <path d="M-64 -258 Q-58 -263 -56 -252 M64 -258 Q58 -263 56 -252" stroke={skShade} strokeWidth={3} fill="none" strokeLinecap="round" />
       {/* hair: three styles */}
-      {style === 0 && <path d="M-64 -268 C-70 -340 64 -350 64 -266 C44 -296 6 -300 -26 -280 C-44 -274 -56 -272 -64 -268Z" fill={hair} stroke={EDGE} strokeWidth={4} />}
-      {style === 1 && <path d="M-64 -262 C-68 -336 68 -336 64 -262 C46 -300 -46 -300 -64 -262Z" fill={hair} stroke={EDGE} strokeWidth={4} />}
-      {style === 2 && <g>
+      {style === 0 && !isStaff && <path d="M-64 -268 Q-74 -292 -60 -308 L-68 -315 Q-43 -316 -30 -330 Q6 -350 40 -333 Q62 -323 65 -297 L64 -266 Q52 -287 31 -296 Q4 -276 -27 -281 L-40 -277 L-37 -290 Q-57 -281 -64 -268Z" fill={hair} stroke={EDGE} strokeWidth={4} strokeLinejoin="round" />}
+      {isStaff && style === 0 && <g>
+        <path d="M-65 -252 L-68 -288 Q-68 -325 -33 -333 Q1 -347 36 -331 Q68 -321 67 -284 L63 -252 L51 -267 L48 -290 Q21 -274 -14 -280 L-31 -288 Q-42 -271 -54 -270 L-56 -252Z" fill={hair} stroke={EDGE} strokeWidth={3.5} strokeLinejoin="round" />
+        <path d="M-44 -308 Q-15 -325 16 -315 M28 -310 L43 -301" fill="none" stroke="#645B56" strokeWidth={3} strokeLinecap="round" opacity={0.45} />
+      </g>}
+      {style === 1 && !isStaff && <path d="M-65 -254 L-67 -288 Q-64 -333 -12 -335 Q40 -339 62 -305 L65 -258 L53 -265 L47 -294 Q19 -275 -12 -282 L-29 -292 Q-39 -272 -53 -266 L-54 -253Z" fill={hair} stroke={EDGE} strokeWidth={3.5} />}
+      {style === 2 && !isStaff && <g>
         <path d="M-65 -266 C-73 -314 -39 -334 0 -330 C42 -335 71 -309 65 -266 L52 -275 L39 -292 Q20 -274 2 -279 L12 -297 Q-14 -278 -45 -278 L-55 -264Z" fill={hair} stroke={EDGE} strokeWidth={3.5} strokeLinejoin="round" />
         <path d="M46 -290 L59 -283" stroke={GOLD} strokeWidth={6} strokeLinecap="round" />
+      </g>}
+      {isStaff && style === 2 && <g>
+        <path d="M-65 -254 L-67 -287 Q-64 -332 -12 -335 Q40 -339 62 -305 L65 -258 L53 -265 L47 -294 Q19 -275 -12 -282 L-29 -292 Q-39 -272 -53 -266 L-54 -253Z" fill={hair} stroke={EDGE} strokeWidth={3.5} strokeLinejoin="round" />
+        <path d="M-43 -308 Q-15 -325 14 -315" fill="none" stroke="#645B56" strokeWidth={3} strokeLinecap="round" opacity={0.45} />
       </g>}
       <path d="M-46 -303 Q-29 -318 -12 -317" stroke="rgba(255,255,255,.25)" strokeWidth={3} fill="none" strokeLinecap="round" />
       {/* face */}
       {[-24, 24].map((cx) => (
-        <g key={cx}>
-          <ellipse cx={cx} cy={-256} rx={11.5} ry={(happy ? 11 : 14) * blink} fill="#0B1020" />
-          <circle cx={cx - 3.5} cy={-263} r={4.2} fill="#fff" opacity={blink > 0.5 ? 1 : 0} />
-          <circle cx={cx + 4} cy={-253} r={2} fill="#fff" opacity={blink > 0.5 ? 0.9 : 0} />
+        <g key={cx} transform={`translate(${look * 3} 0)`}>
+          <ellipse cx={cx} cy={-256} rx={6.5} ry={(happy ? 7 : 9) * blink} fill="#35271F" />
+          <circle cx={cx - 1.5} cy={-259} r={1.8} fill="#fff" opacity={blink > 0.5 ? 1 : 0} />
           <path d={`M${cx - 10} -281 Q${cx} -286 ${cx + 10} -281`} stroke={hair} strokeWidth={3} fill="none" strokeLinecap="round" />
         </g>
       ))}
-      <ellipse cx={-40} cy={-237} rx={9} ry={5} fill="#EF897E" opacity={0.28} />
-      <ellipse cx={40} cy={-237} rx={9} ry={5} fill="#EF897E" opacity={0.28} />
+      <ellipse cx={-40} cy={-237} rx={9} ry={5} fill="#EF897E" opacity={0.1} />
+      <ellipse cx={40} cy={-237} rx={9} ry={5} fill="#EF897E" opacity={0.1} />
       <path d="M-2 -243 Q3 -238 6 -242" stroke={skShade} strokeWidth={2.5} fill="none" strokeLinecap="round" />
-      {happy ? <path d="M-13 -231 Q0 -225 13 -231 Q8 -211 0 -213 Q-8 -211 -13 -231Z" fill="#683B3B" stroke={EDGE} strokeWidth={2.5} strokeLinejoin="round" /> : <path d="M-11 -230 Q0 -220 11 -230" stroke="#0B1020" strokeWidth={3} fill="none" strokeLinecap="round" />}
+      {happy ? <path d="M-11 -231 Q0 -227 11 -231 Q6 -217 0 -218 Q-6 -217 -11 -231Z" fill="#683B3B" stroke={EDGE} strokeWidth={2.5} strokeLinejoin="round" /> : <path d="M-11 -230 Q0 -220 11 -230" stroke="#0B1020" strokeWidth={3} fill="none" strokeLinecap="round" />}
       {headset && (
         <g>
           <path d="M-66 -262 A66 66 0 0 1 66 -262" stroke={BLUE} strokeWidth={8} fill="none" strokeLinecap="round" />
@@ -209,6 +210,12 @@ const Person = ({
         </g>
       )}
       </g>
+      {hold && <g transform={`rotate(${follow * 1.5} 40 -225)`}>
+        <g transform="translate(150 -185) rotate(-8) scale(0.9)">
+          <Doc x={0} y={0} />
+          <path d="M-46 -20 Q-41 -25 -36 -21 L-31 -16 Q-29 -11 -33 -8 Q-37 -5 -42 -9 L-47 -13Z" fill={sk} stroke={EDGE} strokeWidth={2.5} strokeLinejoin="round" />
+        </g>
+      </g>}
       </g>
     </g>
   );
@@ -219,15 +226,15 @@ export const EnrollmentCharacterSheet = () => {
   return (
     <AbsoluteFill style={{ background: WHITE, fontFamily: font }}>
       <svg width={1920} height={1080}>
-        <text x={100} y={92} fontSize={48} fontWeight={700} fill={INK}>DTC campus chibis</text>
-        <text x={100} y={136} fontSize={25} fill={SOFT}>Soft cheeks · dark hair · campus polos · school IDs · clean silhouettes</text>
+        <text x={100} y={92} fontSize={48} fontWeight={700} fill={INK}>DTC campus characters</text>
+        <text x={100} y={136} fontSize={25} fill={SOFT}>Mint uniforms · striped green trousers · black shoes · school IDs</text>
         {["Neutral", "Walking", "Waving", "Happy / mirrored"].map((label, i) => (
           <text key={label} x={450 + i * 400} y={206} textAnchor="middle" fontSize={28} fill={BLUE} fontWeight={700}>{label}</text>
         ))}
         {[0, 2].map((skin, row) => (
           <g key={skin}>
             <text x={100} y={380 + row * 430} fontSize={26} fill={INK} fontWeight={700}>{row === 0 ? "Side part" : "Soft bob"}</text>
-            <text x={100} y={416 + row * 430} fontSize={22} fill={SOFT}>{row === 0 ? "Gold polo" : "White polo"}</text>
+            <text x={100} y={416 + row * 430} fontSize={22} fill={SOFT}>Mint uniform</text>
             <path d={`M320 ${585 + row * 430} H1800`} stroke="#D6E0F4" strokeWidth={2} />
             <Person x={450} y={580 + row * 430} s={0.85} f={f} skin={skin} shirt={row} />
             <Person x={850} y={580 + row * 430} s={0.85} f={f + 8} skin={skin} shirt={row} walk />
@@ -274,19 +281,21 @@ const CampusAction = ({ step, f, old, final }: { step: Step; f: number; old: boo
   const t = prog(f, 28, 84);
   const skin = old ? 2 : 0;
   const shirt = old ? 1 : 0;
+  const gesture = prog(f, 20, 38) * (1 - prog(f, 78, 98));
+  const acknowledge = Math.sin(prog(f, 94, 116) * Math.PI);
   const student = (x: number, y: number, scale = 0.75, happy = false) =>
-    <Person x={x} y={y} s={scale} f={f} skin={skin} shirt={shirt} happy={happy} wave={happy ? prog(f, 88, 100) : false} />;
+    <Person x={x} y={y} s={scale} f={f} skin={skin} shirt={shirt} look={0.8} reach={gesture * 0.6} nod={acknowledge} happy={happy} wave={happy ? prog(f, 88, 100) * (1 - prog(f, 116, 132)) : false} />;
   switch (step.kind) {
     case "pay":
       return <>
-        <rect x={580} y={240} width={330} height={340} rx={28} fill={BLUE} />
-        <rect x={560} y={220} width={370} height={24} rx={12} fill={GOLD} />
-        <Person x={760} y={220} s={0.62} f={f} skin={1} shirt={2} headset />
+        <Person x={760} y={430} s={0.82} f={f} skin={1} shirt={2} headset look={-0.7} nod={Math.sin(prog(f, 34, 54) * Math.PI)} />
+        <rect x={580} y={330} width={330} height={250} rx={28} fill={BLUE} />
+        <rect x={560} y={310} width={370} height={24} rx={12} fill={GOLD} />
         {student(180, 590)}
         {[0, 1, 2].map((i) => {
           const q = prog(f, 28 + i * 9, 54 + i * 9);
           return <g key={i} opacity={1 - prog(f, 76, 88)} transform={`translate(${240 + q * (380 + i * 55)} ${390 - Math.sin(q * Math.PI) * 160 - q * 120}) scale(${pop(f, 20 + i * 8)})`}>
-            <circle r={34} fill={GOLD} stroke={INK} strokeWidth={3} /><text y={12} textAnchor="middle" fontSize={36} fontWeight={700} fill={INK}>PHP</text>
+            <circle r={34} fill={GOLD} stroke={INK} strokeWidth={3} /><text y={12} textAnchor="middle" fontSize={36} fontWeight={700} fill={INK}>{"\u20b1"}</text>
           </g>;
         })}
         <g transform={`translate(${660 - prog(f, 76, 104) * 370} ${320 + prog(f, 76, 104) * 85}) rotate(${-8 * prog(f, 76, 104)})`}>
@@ -298,10 +307,8 @@ const CampusAction = ({ step, f, old, final }: { step: Step; f: number; old: boo
         <rect x={260} y={70} width={650} height={340} rx={30} fill="#fff" stroke={BLUE} strokeWidth={4} />
         <path d="M790 105 H830 V145 H870 V185 H830 V225 H790 V185 H750 V145 H790Z" fill={BLUE} />
         <path d="M300 290 H390 L420 250 L460 335 L500 275 L530 290 H690" fill="none" stroke={BLUE} strokeWidth={10} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={550} strokeDashoffset={550 * (1 - t)} />
-        <rect x={130} y={465} width={230} height={30} rx={15} fill={GOLD} />
-        <rect x={155} y={495} width={20} height={110} fill={BLUE} /><rect x={315} y={495} width={20} height={110} fill={BLUE} />
-        {student(250, 490, 0.68)}
-        <Person x={760} y={610} s={0.8} f={f} skin={1} shirt={1} />
+        {student(250, 610, 0.8)}
+        <Person x={760} y={610} s={0.8} f={f} skin={1} shirt={1} staff look={-0.8} nod={acknowledge} flip reach={gesture * 0.7} />
         <g transform={`translate(${530 - t * 130} ${450 - Math.sin(t * Math.PI) * 35})`}><rect x={-45} y={-32} width={90} height={64} rx={18} fill={BLUE} /><circle r={18} fill="#fff" /><path d={`M0 0 L${Math.cos(-2 + t * 3) * 14} ${Math.sin(-2 + t * 3) * 14}`} stroke={BLUE} strokeWidth={4} /></g>
       </>;
     case "copy":
@@ -327,8 +334,8 @@ const CampusAction = ({ step, f, old, final }: { step: Step; f: number; old: boo
       </>;
     case "advise":
       return <>
-        <Person x={190} y={615} s={0.82} f={f} skin={skin} shirt={shirt} />
-        <Person x={820} y={615} s={0.82} f={f} skin={1} shirt={2} />
+        <Person x={190} y={615} s={0.82} f={f} skin={skin} shirt={shirt} look={0.8} nod={acknowledge} reach={gesture * 0.4} />
+        <Person x={820} y={615} s={0.82} f={f} skin={1} shirt={2} staff look={-0.8} nod={Math.sin(prog(f, 54, 80) * Math.PI)} flip reach={gesture * 0.5} />
         <rect x={320} y={450} width={390} height={28} rx={14} fill={GOLD} /><rect x={350} y={478} width={20} height={135} fill={BLUE} /><rect x={660} y={478} width={20} height={135} fill={BLUE} />
         <g transform={`translate(500 350) scale(${1.8 * pop(f, 38)})`}><Doc x={0} y={0} /></g>
         {[0, 1].map((i) => <g key={i} transform={`translate(${310 + i * 340} ${150 + i * 30}) scale(${pop(f, 24 + i * 28)})`}><rect x={-100} y={-50} width={200} height={90} rx={24} fill={i ? GOLD : BLUE} /><path d="M-40 38 L-60 74 L0 38Z" fill={i ? GOLD : BLUE} /><path d="M-55 -12 H55 M-55 10 H25" stroke={i ? INK : "#fff"} strokeWidth={8} strokeLinecap="round" /></g>)}
@@ -363,31 +370,53 @@ const CampusAction = ({ step, f, old, final }: { step: Step; f: number; old: boo
   }
 };
 
+const StepSounds = ({ kind, final, frames }: { kind: Kind; final: boolean; frames: number }) => <>
+  {kind === "pay" && <>
+    {[54, 63, 72].map((at) => <Sfx key={at} at={at} sound="promo2-pop" volume={0.13} />)}
+    <Sfx at={88} sound="promo2-air" volume={0.1} />
+  </>}
+  {kind === "copy" && [56, 68, 80].map((at) => <Sfx key={at} at={at} sound="promo2-air" volume={0.09} />)}
+  {kind === "submit" && Array.from({ length: 8 }, (_, i) => <Sequence key={i} from={38 + i * 6} durationInFrames={4} layout="none"><Audio src={staticFile(`assets/audio/key-${i % 4 + 1}.wav`)} volume={0.1} /></Sequence>)}
+  {(kind === "verify" || kind === "grades") && [43, 61, 79].map((at) => <Sfx key={at} at={at} sound="click" volume={0.11} />)}
+  {kind === "clearance" && <Sfx at={74} sound="promo2-thump" volume={0.16} />}
+  {kind === "advise" && [30, 58].map((at) => <Sfx key={at} at={at} sound="promo2-pop" volume={0.1} />)}
+  {kind === "clinic" && <Sfx at={58} sound="click" volume={0.1} />}
+  <Sfx at={kind === "pay" ? 104 : 94} sound={final ? "promo2-chime" : "promo2-pop"} volume={final ? 0.26 : 0.1} />
+  <Sfx at={frames - 18} sound="promo2-air" volume={0.08} />
+</>;
+
 const StepScene = ({ step, n, of, per, old }: { step: Step; n: number; of: number; per: number; old: boolean }) => {
   const f = useCurrentFrame();
   const final = n === of;
   const action = ACTION[step.kind];
-  const paperCut = ["copy", "submit", "release"].includes(step.kind);
-  const end = prog(f, per - 16, per - 1);
+  const exit = prog(f, per - 14, per - 1);
+  const camera = prog(f, 26, 50) * (1 - prog(f, 74, 104));
   return <AbsoluteFill style={{ fontFamily: font, background: old ? "#10275C" : WHITE, color: old ? "#fff" : INK }}>
     <svg width={1920} height={1080} style={{ position: "absolute" }}>
-      <circle cx={1490} cy={490} r={500} fill={old ? "#173A7A" : "#E2EBFD"} />
-      <path d="M790 810 H1810" stroke={old ? "#3E5E98" : "#BED0F2"} strokeWidth={3} />
-      <text x={100} y={360} fontSize={280} fontWeight={800} fill={old ? "#2A4679" : "#DCE6FA"}>{String(n).padStart(2, "0")}</text>
+      <circle cx={1490} cy={490} r={500} fill={old ? "#173A7A" : "#E8EFFC"} />
+      <path d="M820 850 H1800" stroke={old ? "#3E5E98" : "#CAD8F1"} strokeWidth={2} />
     </svg>
-    <div style={{ position: "absolute", left: 110, top: 88, fontSize: 26, fontWeight: 700, letterSpacing: 3, color: old ? GOLD : BLUE }}>{old ? "OLD STUDENT JOURNEY" : "NEW STUDENT JOURNEY"} / {n} OF {of}</div>
-    <div style={{ position: "absolute", left: 110, top: 350, width: 650, opacity: prog(f, 4, 18), translate: `0 ${(1 - prog(f, 4, 22)) * 30}px` }}>
-      <div style={{ fontSize: 70, fontWeight: 750, lineHeight: 1.06, letterSpacing: -2 }}>{final ? "Your official study load." : step.kind === "release" ? "Collect your grades." : action.lead}</div>
-      <div style={{ fontSize: 28, lineHeight: 1.35, marginTop: 28, color: old ? "#C5D4EF" : SOFT }}>{step.title}{step.sub ? ` / ${step.sub}` : ""}</div>
-      {step.window && <div style={{ display: "inline-block", marginTop: 26, padding: "12px 25px", background: GOLD, color: INK, borderRadius: 12, fontSize: 32, fontWeight: 750 }}>{step.window}</div>}
+    <div style={{ position: "absolute", left: 112, top: 88, fontSize: 24, fontWeight: 700, letterSpacing: 2.2, color: old ? GOLD : BLUE }}>{old ? "OLD STUDENT JOURNEY" : "NEW STUDENT JOURNEY"}</div>
+    <div style={{ position: "absolute", left: 112, top: 182, display: "flex", alignItems: "center", gap: 20, opacity: prog(f, 0, 12) * (1 - exit) }}>
+      <div style={{ width: 72, height: 72, borderRadius: 18, display: "grid", placeItems: "center", background: old ? "#23437D" : "#E1EAFC", color: old ? GOLD : BLUE, fontSize: 36, fontWeight: 700 }}>{String(n).padStart(2, "0")}</div>
+      <div style={{ fontSize: 22, fontWeight: 500, color: old ? "#C5D4EF" : SOFT }}>STEP {n} OF {of}</div>
     </div>
-    <svg viewBox="0 0 1000 650" style={{ position: "absolute", left: old ? 780 : 800, top: old ? 225 : 235, width: 1030, height: 670, overflow: "visible" }}>
-      <g transform={`translate(${(1 - prog(f, 0, 20)) * 60} 0)`} opacity={prog(f, 0, 12)}><CampusAction step={step} f={f} old={old} final={final} /></g>
+    <div style={{ position: "absolute", left: 112, top: 294, width: 630, opacity: prog(f, 5, 20) * (1 - exit), translate: `${-exit * 20}px ${(1 - prog(f, 5, 22)) * 22}px` }}>
+      <div style={{ fontSize: 66, fontWeight: 700, lineHeight: 1.12, letterSpacing: -1.4 }}>{final ? "Your official study load." : step.kind === "release" ? "Collect your grades." : action.lead}</div>
+      <div style={{ fontSize: 27, lineHeight: 1.5, marginTop: 24, color: old ? "#C5D4EF" : SOFT }}>{step.title}</div>
+      {step.sub && <div style={{ fontSize: 24, lineHeight: 1.5, marginTop: 4, color: old ? "#C5D4EF" : SOFT }}>{step.sub}</div>}
+      {step.window && <div style={{ display: "inline-block", marginTop: 24, padding: "10px 20px", background: GOLD, color: INK, borderRadius: 12, fontSize: 27, fontWeight: 700 }}>{step.window}</div>}
+      <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 32, paddingTop: 24, borderTop: `1px solid ${old ? "#365285" : "#D4DFF2"}`, fontSize: 24, fontWeight: 500, lineHeight: 1.4, color: old ? GOLD : BLUE, opacity: prog(f, 94, 108) }}>
+        <svg width={24} height={24} viewBox="0 0 24 24" style={{ flex: "none" }}><circle cx={12} cy={12} r={12} fill={GOLD} /><path d="M6 12 L10 16 L18 8" fill="none" stroke={INK} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" /></svg>
+        {final ? "Official study loads released" : action.result}
+      </div>
+    </div>
+    <svg viewBox="0 0 1000 650" style={{ position: "absolute", left: 800, top: 225, width: 1010, height: 656, overflow: "visible" }}>
+      <g transform={`translate(${(1 - prog(f, 0, 20)) * 40 - exit * 36} 0)`} opacity={prog(f, 0, 12) * (1 - exit)}>
+        <g transform={`translate(520 350) scale(${1 + camera * (old ? 0.08 : 0.06)}) translate(-520 -350)`}><CampusAction step={step} f={f} old={old} final={final} /></g>
+      </g>
     </svg>
-    <div style={{ position: "absolute", left: 110, bottom: 180, display: "flex", alignItems: "center", gap: 14, fontSize: 26, fontWeight: 700, color: old ? GOLD : BLUE, opacity: prog(f, 94, 108) }}><span style={{ width: 10, height: 10, borderRadius: "50%", background: GOLD }} />{final ? "Official study loads released" : action.result}</div>
-    {paperCut && end > 0 && <svg width={1920} height={1080} style={{ position: "absolute" }}><Doc x={1320 - end * 360} y={550} s={1 + end * 34} r={-8 * (1 - end)} /></svg>}
-    <Sfx at={paperCut ? per - 16 : 6} sound="promo2-air" volume={0.13} />
-    <Sfx at={84} sound="promo2-chime" volume={final ? 0.3 : 0.16} />
+    <StepSounds kind={step.kind} final={final} frames={per} />
   </AbsoluteFill>;
 };
 
@@ -423,7 +452,7 @@ const MapScene = ({ title, steps, old }: { title: string; steps: Step[]; old: bo
   const enter = prog(f, 0, 24);
   const d = pts.map((q, k) => `${k ? "L" : "M"}${q.x} ${q.y}`).join(" ");
   return (
-    <AbsoluteFill style={{ fontFamily: font, background: WHITE, transformOrigin: "50% 50%", transform: `scale(${1.06 - enter * 0.06})` }}>
+    <AbsoluteFill style={{ fontFamily: font, background: WHITE, transformOrigin: "50% 50%", transform: `scale(${1.025 - enter * 0.025})` }}>
       <svg width={1920} height={1080} style={{ position: "absolute" }}>
         {Array.from({ length: 14 }).map((_, k) => (
           <line key={k} x1={k * 150} x2={k * 150} y1={0} y2={1080} stroke="rgba(15,76,219,.07)" strokeWidth={2} />
@@ -438,9 +467,9 @@ const MapScene = ({ title, steps, old }: { title: string; steps: Step[]; old: bo
       {steps.map((step, k) => {
         const p = pop(f, 10 + (reach[k] / total) * 80);
         return (
-          <div key={k} style={{ position: "absolute", left: pts[k].x - 210, top: pts[k].y - 62, width: 420, height: 124, borderRadius: 26, background: "#fff", border: `3px solid ${BLUE}`, boxShadow: "0 14px 34px rgba(15,76,219,.2)", display: "flex", alignItems: "center", gap: 18, padding: "0 22px", transform: `scale(${p})`, opacity: Math.min(1, p) }}>
+          <div key={k} style={{ position: "absolute", left: pts[k].x - 210, top: pts[k].y - 62, width: 420, height: 124, borderRadius: 20, background: "#fff", border: "2px solid #B9CCF4", boxShadow: "0 6px 20px rgba(15,76,219,.08)", display: "flex", alignItems: "center", gap: 18, padding: "0 22px", transform: `scale(${p})`, opacity: Math.min(1, p) }}>
             <div style={{ flex: "none", width: 54, height: 54, borderRadius: "50%", background: GOLD, fontSize: 28, fontWeight: 700, color: INK, display: "flex", alignItems: "center", justifyContent: "center" }}>{k + 1}</div>
-            <div style={{ fontSize: 26, fontWeight: 700, lineHeight: 1.15, color: INK }}>
+            <div style={{ fontSize: 26, fontWeight: 700, lineHeight: 1.25, color: INK }}>
               {step.title}
               {step.window && <div style={{ fontSize: 22, color: BLUE }}>{step.window}</div>}
             </div>
@@ -463,8 +492,8 @@ const Track = ({ steps, timing, old }: { steps: Step[]; timing: ReturnType<typeo
   const active = found < 0 ? steps.length - 1 : found;
   const local = f - (timing[active].from - start);
   const pos = active > 0 ? active - 1 + prog(local, 0, 20) : 0;
-  const x0 = 230;
-  const x1 = 1700;
+  const x0 = 450;
+  const x1 = 1740;
   const at = (k: number) => x0 + (k * (x1 - x0)) / (steps.length - 1);
   return (
     <AbsoluteFill style={{ fontFamily: font }}>
@@ -473,18 +502,17 @@ const Track = ({ steps, timing, old }: { steps: Step[]; timing: ReturnType<typeo
           <StepScene step={step} n={i + 1} of={steps.length} per={timing[i].frames} old={old} />
         </Sequence>
       ))}
-      <div style={{ position: "absolute", left: 110, right: 110, bottom: 34, height: 96, background: "#fff", borderRadius: 48, boxShadow: "0 12px 36px rgba(11,16,32,.22)" }}>
+      <div style={{ position: "absolute", left: 112, right: 112, bottom: 48, height: 80, background: "#fff", border: "1px solid #DFE7F5", borderRadius: 20, boxShadow: "0 6px 18px rgba(11,16,32,.07)", display: "flex", alignItems: "center", paddingLeft: 28 }}>
+        <span style={{ fontSize: 22, fontWeight: 700, color: BLUE }}>STEP {active + 1} <span style={{ color: SOFT, fontWeight: 500 }}>/ {steps.length}</span></span>
       </div>
-      <svg width={1920} height={1080} style={{ position: "absolute" }}>
-        <line x1={x0} x2={x1} y1={998} y2={998} stroke="#C9D8FF" strokeWidth={8} strokeLinecap="round" />
-        <line x1={x0} x2={at(pos)} y1={998} y2={998} stroke={BLUE} strokeWidth={8} strokeLinecap="round" />
-        {steps.map((_, k) => (
-          <g key={k}>
-            <circle cx={at(k)} cy={998} r={19} fill={k <= active ? GOLD : "#fff"} stroke={k <= active ? INK : "#9DB3E8"} strokeWidth={4} />
-            <text x={at(k)} y={1006} textAnchor="middle" fontSize={22} fontWeight={700} fill={INK}>{k + 1}</text>
-          </g>
-        ))}
-        <g transform={`translate(${at(pos)} 958)`}><circle r={13} fill={BLUE} /></g>
+      <svg width={1920} height={1080} style={{ position: "absolute", pointerEvents: "none" }}>
+        <line x1={x0} x2={x1} y1={992} y2={992} stroke="#DCE5F5" strokeWidth={5} strokeLinecap="round" />
+        <line x1={x0} x2={at(pos)} y1={992} y2={992} stroke={BLUE} strokeWidth={5} strokeLinecap="round" />
+        {steps.map((_, k) => <g key={k}>
+          {k === active && <circle cx={at(k)} cy={992} r={29} fill={BLUE} opacity={0.08} />}
+          <circle cx={at(k)} cy={992} r={20} fill={k === active ? BLUE : k < active ? GOLD : "#fff"} stroke={k <= active ? "none" : "#BACBED"} strokeWidth={2} />
+          <text x={at(k)} y={1000} textAnchor="middle" fontSize={22} fontWeight={700} fill={k === active ? "#fff" : k < active ? INK : SOFT}>{k + 1}</text>
+        </g>)}
       </svg>
     </AbsoluteFill>
   );
@@ -541,73 +569,77 @@ const BlueBackdrop = ({ floor = true }: { floor?: boolean }) => {
   );
 };
 
-const Title = () => {
+const Title = ({ frames }: { frames: number }) => {
   const f = useCurrentFrame();
-  const t = prog(f, 0, 30);
-  const a = prog(f, 40, 70);
-  const b = prog(f, 58, 88);
-  const out = prog(f, TITLE - 14, TITLE);
-  const chip = (text: string, pp: number) => (
-    <div style={{ padding: "20px 44px", fontSize: 40, fontWeight: 700, borderRadius: 999, background: GOLD, color: INK, opacity: pp, translate: `0 ${(1 - pp) * 24}px`, boxShadow: "0 12px 30px rgba(11,16,32,.25)" }}>{text}</div>
-  );
-  return (
-    <AbsoluteFill style={{ fontFamily: font, opacity: 1 - out }}>
-      <BlueBackdrop />
-      <svg width={1920} height={1080} style={{ position: "absolute" }}>
-        <Person x={170 + (1 - prog(f, 20, 70)) * -300} y={990} s={0.85} f={f} skin={0} shirt={0} walk={f < 70} wave={f >= 70} />
-        <Person x={1750 + (1 - prog(f, 30, 80)) * 300} y={990} s={0.85} f={f} skin={2} shirt={1} walk={f < 80} wave={f >= 80} flip />
-      </svg>
-      <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", textAlign: "center", top: -150 }}>
-        <div style={{ opacity: t, transform: `scale(${0.8 + t * 0.2})`, background: "#fff", borderRadius: "50%", padding: 14, boxShadow: "0 16px 40px rgba(11,16,32,.3)" }}>
-          <Img src={staticFile(LOGO)} style={{ height: 150, display: "block" }} />
-        </div>
-        <div style={{ fontSize: 30, fontWeight: 700, color: GOLD, letterSpacing: 3, marginTop: 34, opacity: t }}>DANAO TECHNOLOGICAL COLLEGE</div>
-        <div style={{ fontSize: 118, fontWeight: 700, letterSpacing: -2, marginTop: 12, opacity: t, color: "#fff" }}>How enrollment works</div>
-        <div style={{ display: "flex", gap: 36, marginTop: 54 }}>
-          {chip("New students · 6 steps", a)}
-          {chip("Old students · 9 steps", b)}
-        </div>
-      </AbsoluteFill>
-    </AbsoluteFill>
-  );
+  const reveal = prog(f, 72, 96);
+  return <AbsoluteFill style={{ fontFamily: font, background: BLUE, color: "#fff", opacity: 1 - prog(f, frames - 12, frames) }}>
+    <svg width={1920} height={1080} style={{ position: "absolute" }}>
+      <circle cx={1490} cy={470} r={550} fill="#245FE2" />
+      <path d="M1060 580 V370 L1430 190 L1800 370 V580 M1130 580 V405 H1730 V580" fill="none" stroke="#80A4F4" strokeWidth={8} strokeLinejoin="round" />
+      <path d="M100 900 H1820" stroke={GOLD} strokeWidth={5} />
+      <Person x={1320 + (1 - prog(f, 0, 42)) * 250} y={925} s={1.28} f={f} skin={0} shirt={0} walk={1 - prog(f, 22, 42)} hold />
+      <g opacity={reveal}>
+        <path d="M1510 720 Q1610 700 1630 580 Q1650 490 1780 490" fill="none" stroke={GOLD} strokeWidth={10} strokeDasharray={500} strokeDashoffset={500 * (1 - reveal)} strokeLinecap="round" />
+        <circle cx={1780} cy={490} r={18} fill={GOLD} />
+      </g>
+    </svg>
+    <div style={{ position: "absolute", left: 110, top: 80, display: "flex", alignItems: "center", gap: 22 }}>
+      <Img src={staticFile(LOGO)} style={{ width: 72, height: 72, background: "#fff", borderRadius: "50%", padding: 5 }} />
+      <div style={{ fontSize: 26, letterSpacing: 2, fontWeight: 700 }}>DANAO TECHNOLOGICAL COLLEGE</div>
+    </div>
+    <div style={{ position: "absolute", left: 110, top: 260, width: 920, opacity: 1 - reveal, translate: `0 ${-reveal * 30}px` }}>
+      <div style={{ color: GOLD, fontSize: 27, fontWeight: 700, letterSpacing: 3 }}>ENROLLMENT DAY</div>
+      <div style={{ fontSize: 120, lineHeight: 1.08, fontWeight: 700, letterSpacing: -3, marginTop: 24 }}>Where do<br />I start?</div>
+    </div>
+    <div style={{ position: "absolute", left: 110, top: 285, width: 900, opacity: reveal, translate: `0 ${(1 - reveal) * 40}px` }}>
+      <div style={{ fontSize: 96, lineHeight: 1.1, fontWeight: 700, letterSpacing: -2 }}>Follow your<br />enrollment path.</div>
+      <div style={{ marginTop: 45, display: "grid", gap: 18, width: 650 }}>
+        {["New students / 6 steps", "Old students / 9 steps"].map((text, i) => <div key={text} style={{ borderLeft: `7px solid ${GOLD}`, padding: "18px 24px", borderRadius: 14, background: "#1741AC", fontSize: 32, fontWeight: 700, opacity: prog(f, 94 + i * 12, 110 + i * 12), translate: `${(1 - prog(f, 94 + i * 12, 110 + i * 12)) * -30}px 0` }}>{text}</div>)}
+      </div>
+    </div>
+  </AbsoluteFill>;
 };
 
 const Closing = () => {
   const f = useCurrentFrame();
   const col = (title: string, steps: Step[], from: number) => {
-    const t = prog(f, from, from + 30);
-    return (
-      <div style={{ flex: 1, padding: 30, background: "#fff", borderRadius: 30, borderTop: `10px solid ${GOLD}`, boxShadow: "0 24px 64px rgba(11,16,32,.25)", opacity: t, translate: `0 ${(1 - t) * 30}px` }}>
-        <div style={{ fontSize: 44, fontWeight: 700, color: BLUE }}>{title}</div>
-        <div style={{ fontSize: 28, color: SOFT, marginTop: 8 }}>{steps.length} steps</div>
-        <div style={{ marginTop: 22, display: "grid", gap: 10 }}>
-          {steps.map((step, i) => (
-            <div key={step.title} style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 25, lineHeight: 1.2, color: INK }}>
-              <span style={{ flex: "none", width: 32, height: 32, borderRadius: "50%", background: GOLD, textAlign: "center", lineHeight: "32px", fontWeight: 700 }}>{i + 1}</span>
-              <span>{step.title}{step.sub ? ` / ${step.sub}` : ""}{step.window ? ` · ${step.window}` : ""}</span>
-            </div>
-          ))}
-        </div>
+    const t = prog(f, from + 76, from + 100);
+    return <div style={{ flex: 1, minWidth: 0, padding: 32, background: "#fff", borderRadius: 24, border: "1px solid #D8E3F8", boxShadow: "0 12px 32px rgba(5,25,75,.14)", opacity: t, translate: `0 ${(1 - t) * 22}px` }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, paddingBottom: 24, borderBottom: "1px solid #E1E8F4" }}>
+        <div style={{ fontSize: 36, fontWeight: 700, color: BLUE, lineHeight: 1.2 }}>{title}</div>
+        <div style={{ flex: "none", padding: "8px 12px", borderRadius: 10, background: "#FFF3C9", color: INK, fontSize: 20, fontWeight: 700 }}>{steps.length} STEPS</div>
       </div>
-    );
+      <div style={{ marginTop: 24, display: "grid", gap: 10 }}>
+        {steps.map((step, i) => <div key={step.title} style={{ display: "grid", gridTemplateColumns: "32px minmax(0, 1fr) auto", alignItems: "start", gap: 14, minHeight: 42 }}>
+          <span style={{ width: 32, height: 32, borderRadius: 10, background: "#EAF0FD", color: BLUE, textAlign: "center", lineHeight: "32px", fontSize: 20, fontWeight: 700, marginTop: 2 }}>{i + 1}</span>
+          <div style={{ fontSize: 26, fontWeight: 500, lineHeight: 1.35, color: INK }}>{step.title}{step.sub && <div style={{ marginTop: 5, fontSize: 21, color: SOFT }}>{step.sub}</div>}</div>
+          {step.window && <span style={{ padding: "5px 9px", borderRadius: 8, background: "#FFF3C9", fontSize: 20, lineHeight: 1.3, fontWeight: 700, color: INK, whiteSpace: "nowrap", marginTop: 2 }}>{step.window}</span>}
+        </div>)}
+      </div>
+    </div>;
   };
-  const end = prog(f, 90, 120);
+  const end = prog(f, 160, 180);
   return (
     <AbsoluteFill style={{ fontFamily: font }}>
       <BlueBackdrop />
       <svg width={1920} height={1080} style={{ position: "absolute" }}>
-        <Person x={300} y={1070} s={0.72} f={f} skin={0} shirt={0} wave happy />
-        <Person x={1620} y={1070} s={0.72} f={f} skin={2} shirt={1} wave happy flip />
+        <Person x={300} y={1028} s={0.5} f={f} skin={0} shirt={0} wave={prog(f, 0, 16) * (1 - prog(f, 44, 76))} happy />
+        <Person x={1620} y={1028} s={0.44} f={f} skin={2} shirt={1} wave={prog(f, 6, 22) * (1 - prog(f, 50, 82))} happy flip />
       </svg>
-      <div style={{ position: "absolute", left: 120, top: 80 }}>
-        <div style={{ fontSize: 30, fontWeight: 700, color: GOLD, letterSpacing: 2 }}>THE POSTED PATH</div>
-        <div style={{ fontSize: 88, fontWeight: 700, color: "#fff", letterSpacing: -1 }}>Two paths, one goal</div>
+      <div style={{ position: "absolute", left: 120, top: 150, width: 900, opacity: 1 - prog(f, 66, 84) }}>
+        <div style={{ fontSize: 30, color: GOLD, fontWeight: 700, letterSpacing: 3 }}>WINDOW 3 / THE FINAL STOP</div>
+        <div style={{ fontSize: 96, fontWeight: 700, lineHeight: 1.12, marginTop: 28, color: "#fff" }}>Official study load.<br />In your hands.</div>
       </div>
-      <div style={{ position: "absolute", left: 120, right: 120, top: 260, display: "flex", gap: 40 }}>
+      <svg width={1920} height={1080} style={{ position: "absolute", opacity: 1 - prog(f, 66, 84) }}><Doc x={1370} y={430} s={3.3 * pop(f, 8)} r={-5} /><Check x={1490} y={600} p={pop(f, 30) * 1.5} /></svg>
+      <div style={{ position: "absolute", left: 120, top: 80, opacity: prog(f, 76, 94) }}>
+        <div style={{ fontSize: 30, fontWeight: 700, color: GOLD, letterSpacing: 2 }}>THE POSTED PATH</div>
+        <div style={{ fontSize: 76, fontWeight: 700, color: "#fff", letterSpacing: -1 }}>Two paths, one goal</div>
+      </div>
+      <div style={{ position: "absolute", left: 112, right: 112, top: 256, display: "flex", alignItems: "flex-start", gap: 32 }}>
         {col("New students", NEW, 14)}
         {col("Old students", OLD, 34)}
       </div>
-      <div style={{ position: "absolute", left: 430, right: 430, bottom: 95, textAlign: "center", fontSize: 32, color: "#fff", opacity: end * 0.9 }}>
+      <div style={{ position: "absolute", left: 440, right: 440, bottom: 65, textAlign: "center", fontSize: 27, lineHeight: 1.4, color: "#fff", opacity: end * 0.9 }}>
         Both paths finish at Window 3: official study loads
       </div>
     </AbsoluteFill>
@@ -626,15 +658,16 @@ export const EnrollmentStepsDemo = ({ voice }: { voice: VoiceClips }) => {
   lines.filter((l) => l.tooLong).forEach((l) => console.warn(`Voiceover ${l.key} is too long for its scene.`));
   return (
     <AbsoluteFill style={{ backgroundColor: "#EAF1FF" }}>
-      <Audio
-        src={staticFile("assets/audio/promo2-music.wav")}
+      {["enrollment-music-sparse", "promo2-music", "enrollment-music-recap"].map((track, i) => <Audio
+        key={track}
+        src={staticFile(`assets/audio/${track}.wav`)}
         loop
         volume={(frame) =>
-          interpolate(frame, [0, 30, timing.total - 60, timing.total - 1], [0, 1, 1, 0], clamp) *
-          MUSIC *
-          duck(frame, lines)
+          interpolate(frame, [0, 30, timing.total - 60, timing.total - 1], [0, 1, 1, 0], clamp) * MUSIC * duck(frame, lines) *
+          enrollmentMusicMix(frame, timing.newSteps[0].from, timing.close.from + 76)[i] *
+          interpolate(frame, [timing.mapOld.from - 18, timing.mapOld.from + 18, timing.oldSteps[0].from, timing.oldSteps[0].from + 24], [1, 0.78, 0.78, 1], clamp)
         }
-      />
+      />)}
       <Voiceover lines={lines} folder={FOLDER} />
       <Sequence name="Introduction" durationInFrames={timing.title.frames}>
         <Title frames={timing.title.frames} />
