@@ -61,8 +61,11 @@ const TITLE = 150;
 const NEW_PER = 150;
 const OLD_PER = 135;
 const CLOSE = 210;
-const NEW_AT = TITLE;
-const OLD_AT = NEW_AT + NEW.length * NEW_PER;
+const MAP = 150;
+const MAP_NEW_AT = TITLE;
+const NEW_AT = MAP_NEW_AT + MAP;
+const MAP_OLD_AT = NEW_AT + NEW.length * NEW_PER;
+const OLD_AT = MAP_OLD_AT + MAP;
 const CLOSE_AT = OLD_AT + OLD.length * OLD_PER;
 export const STEPS_TOTAL = CLOSE_AT + CLOSE;
 
@@ -249,7 +252,7 @@ const Prop = ({ kind, f, light }: { kind: Kind; f: number; light: boolean }) => 
 };
 
 // One step as a flat-illustrated scene.
-const StepScene = ({ step, n, of, i }: { step: Step; n: number; of: number; i: number }) => {
+const StepScene = ({ step, n, of, i, per }: { step: Step; n: number; of: number; i: number; per: number }) => {
   const f = useCurrentFrame();
   const light = i % 3 !== 0;
   const bg = ["#1A55E6", WHITE, "#FFD45C"][i % 3];
@@ -257,7 +260,8 @@ const StepScene = ({ step, n, of, i }: { step: Step; n: number; of: number; i: n
   const wall = ["#1747C4", "#E3ECFF", "#FFC72C"][i % 3];
   const walkIn = prog(f, 4, 46);
   const arrived = walkIn >= 1;
-  const sx = 470 + walkIn * 530;
+  const leave = prog(f, per - 34, per - 4);
+  const sx = 470 + walkIn * 530 + leave * 900;
   const flies = step.kind === "release";
   const p = prog(f, 40, 76);
   const doc = flies ? { x: 1330 - p * 300, y: 610 + Math.sin(p * Math.PI) * -80 } : { x: 1010 + p * 270, y: 620 + Math.sin(p * Math.PI) * -90 };
@@ -265,6 +269,7 @@ const StepScene = ({ step, n, of, i }: { step: Step; n: number; of: number; i: n
   const wipe = interpolate(f, [0, 22], [-700, 2300], clamp);
   return (
     <AbsoluteFill style={{ fontFamily: font, background: bg }}>
+      <div style={{ position: "absolute", inset: 0, transformOrigin: "1450px 560px", transform: `translateX(${(1 - prog(f, 0, 36)) * 140}px) scale(${1 + (f / per) * 0.07 + (1 - prog(f, 0, 36)) * 0.05})` }}>
       <svg width={1920} height={1080} style={{ position: "absolute" }}>
         <rect y={140} width={1920} height={760} fill={wall} opacity={0.55} />
         {[0, 1, 2, 3, 4, 5].map((k) => (
@@ -282,10 +287,11 @@ const StepScene = ({ step, n, of, i }: { step: Step; n: number; of: number; i: n
         <rect x={1110} y={700} width={710} height={190} rx={18} fill={counter} />
         <rect x={1100} y={686} width={730} height={28} rx={14} fill={GOLD} />
         <rect y={890} width={1920} height={190} fill={light ? "#C9D8FF" : "#0F3FAE"} opacity={light ? 0.75 : 0.6} />
-        <Person x={sx} y={900} s={0.95} f={f} skin={i % 3} shirt={(i + 1) % 4} walk={!arrived} />
+        <Person x={sx} y={900} s={0.95} f={f} skin={i % 3} shirt={(i + 1) % 4} walk={!arrived || leave > 0} />
         {f >= 40 && f < 80 && <Doc x={doc.x} y={doc.y} r={p * 18} s={0.85} />}
         <Check x={flies ? sx + 90 : 1300} y={flies ? 600 : 600} p={pop(f, 78)} />
       </svg>
+      </div>
       <div
         style={{
           position: "absolute", left: 110, top: 96, width: 760, padding: "36px 44px 40px",
@@ -309,6 +315,71 @@ const StepScene = ({ step, n, of, i }: { step: Step; n: number; of: number; i: n
   );
 };
 
+
+// A top-down campus map: the path through the posted steps, drawn as a
+// student walks it.
+const MapScene = ({ title, steps }: { title: string; steps: Step[] }) => {
+  const f = useCurrentFrame();
+  const rows = steps.length > 6 ? 3 : 2;
+  const xs = [360, 960, 1560];
+  const ys = rows === 3 ? [450, 700, 950] : [520, 860];
+  const pts = steps.map((_, k) => {
+    const r = Math.floor(k / 3);
+    const c = k % 3;
+    return { x: xs[r % 2 ? 2 - c : c], y: ys[r] };
+  });
+  const lens = pts.map((q, k) => (k ? Math.hypot(q.x - pts[k - 1].x, q.y - pts[k - 1].y) : 0));
+  const total = lens.reduce((a, b) => a + b, 0);
+  const t = prog(f, 30, 130);
+  const dist = t * total;
+  let acc = 0;
+  let pos = pts[0];
+  let reach: number[] = [0];
+  for (let k = 1; k < pts.length; k++) {
+    reach.push(acc + lens[k]);
+    if (dist >= acc + lens[k]) pos = pts[k];
+    else if (dist > acc) {
+      const u = (dist - acc) / lens[k];
+      pos = { x: pts[k - 1].x + (pts[k].x - pts[k - 1].x) * u, y: pts[k - 1].y + (pts[k].y - pts[k - 1].y) * u };
+    }
+    acc += lens[k];
+  }
+  const enter = prog(f, 0, 24);
+  const d = pts.map((q, k) => `${k ? "L" : "M"}${q.x} ${q.y}`).join(" ");
+  return (
+    <AbsoluteFill style={{ fontFamily: font, background: WHITE, transformOrigin: "50% 50%", transform: `scale(${1.06 - enter * 0.06})` }}>
+      <svg width={1920} height={1080} style={{ position: "absolute" }}>
+        {Array.from({ length: 14 }).map((_, k) => (
+          <line key={k} x1={k * 150} x2={k * 150} y1={0} y2={1080} stroke="rgba(15,76,219,.07)" strokeWidth={2} />
+        ))}
+        {Array.from({ length: 8 }).map((_, k) => (
+          <line key={k} y1={k * 150} y2={k * 150} x1={0} x2={1920} stroke="rgba(15,76,219,.07)" strokeWidth={2} />
+        ))}
+        <path d={d} fill="none" stroke="#C9D8FF" strokeWidth={14} strokeLinecap="round" strokeLinejoin="round" strokeDasharray="4 28" />
+        <path d={d} fill="none" stroke={BLUE} strokeWidth={14} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={total} strokeDashoffset={total - dist} />
+        <Person x={pos.x} y={pos.y + 70} s={0.34} f={f} walk={t > 0 && t < 1} skin={0} shirt={0} />
+      </svg>
+      {steps.map((step, k) => {
+        const p = pop(f, 14 + (reach[k] / total) * 100);
+        return (
+          <div key={k} style={{ position: "absolute", left: pts[k].x - 210, top: pts[k].y - 62, width: 420, height: 124, borderRadius: 26, background: "#fff", border: `3px solid ${BLUE}`, boxShadow: "0 14px 34px rgba(15,76,219,.2)", display: "flex", alignItems: "center", gap: 18, padding: "0 22px", transform: `scale(${p})`, opacity: Math.min(1, p) }}>
+            <div style={{ flex: "none", width: 54, height: 54, borderRadius: "50%", background: GOLD, fontSize: 28, fontWeight: 700, color: INK, display: "flex", alignItems: "center", justifyContent: "center" }}>{k + 1}</div>
+            <div style={{ fontSize: 26, fontWeight: 700, lineHeight: 1.15, color: INK }}>
+              {step.title}
+              {step.window && <div style={{ fontSize: 22, color: BLUE }}>{step.window}</div>}
+            </div>
+          </div>
+        );
+      })}
+      <div style={{ position: "absolute", left: 120, top: 70, opacity: enter, translate: `0 ${(1 - enter) * 20}px` }}>
+        <div style={{ fontSize: 30, fontWeight: 700, color: BLUE, letterSpacing: 2 }}>THE PATH</div>
+        <div style={{ fontSize: 84, fontWeight: 700, color: INK, letterSpacing: -1 }}>{title}</div>
+      </div>
+      <Sfx at={30} sound="promo2-rise" volume={0.25} />
+    </AbsoluteFill>
+  );
+};
+
 const Track = ({ label, steps, per }: { label: string; steps: Step[]; per: number }) => {
   const f = useCurrentFrame();
   const active = Math.min(steps.length - 1, Math.floor(f / per));
@@ -321,7 +392,7 @@ const Track = ({ label, steps, per }: { label: string; steps: Step[]; per: numbe
     <AbsoluteFill style={{ fontFamily: font }}>
       {steps.map((step, i) => (
         <Sequence key={i} from={i * per} durationInFrames={per} layout="none">
-          <StepScene step={step} n={i + 1} of={steps.length} i={i} />
+          <StepScene step={step} n={i + 1} of={steps.length} i={i} per={per} />
         </Sequence>
       ))}
       <div style={{ position: "absolute", left: 110, right: 110, bottom: 34, height: 96, background: "#fff", borderRadius: 48, boxShadow: "0 12px 36px rgba(11,16,32,.22)" }}>
@@ -421,6 +492,8 @@ const Closing = () => {
 
 const slots = () => [
   { keys: ["steps.title"], from: 20, frames: TITLE - 30 },
+  { keys: ["steps.mapnew"], from: MAP_NEW_AT + 14, frames: MAP - 24 },
+  { keys: ["steps.mapold"], from: MAP_OLD_AT + 14, frames: MAP - 24 },
   ...NEW.map((_, i) => ({ keys: [`steps.new.${i}`], from: NEW_AT + i * NEW_PER + 16, frames: NEW_PER - 24 })),
   ...OLD.map((_, i) => ({ keys: [`steps.old.${i}`], from: OLD_AT + i * OLD_PER + 14, frames: OLD_PER - 20 })),
   { keys: ["steps.close"], from: CLOSE_AT + 20, frames: CLOSE - 40 },
@@ -448,6 +521,12 @@ export const EnrollmentStepsDemo = ({ voice }: { voice: VoiceClips }) => {
       <Voiceover lines={lines} folder={FOLDER} />
       <Sequence durationInFrames={TITLE}>
         <Title />
+      </Sequence>
+      <Sequence from={MAP_NEW_AT} durationInFrames={MAP}>
+        <MapScene title="For new students" steps={NEW} />
+      </Sequence>
+      <Sequence from={MAP_OLD_AT} durationInFrames={MAP}>
+        <MapScene title="For old students" steps={OLD} />
       </Sequence>
       <Sequence from={NEW_AT} durationInFrames={NEW.length * NEW_PER}>
         <Track label="FOR NEW STUDENTS" steps={NEW} per={NEW_PER} />

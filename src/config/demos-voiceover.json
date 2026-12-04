@@ -29,6 +29,8 @@
     "section.6": "The student pays, and the Cashier verifies the payment.",
     "section.7": "Finally, the Registrar approves the enrollment, and the student can access the certificate.",
     "steps.title": "Here's how enrollment works at D-T-C, for new students and old students.",
+    "steps.mapnew": "First, the path for new students.",
+    "steps.mapold": "Now, the path for old students.",
     "steps.new.0": "New students begin with verification of results and evaluation of requirements.",
     "steps.new.1": "Step two, pay at Window one.",
     "steps.new.2": "Step three, medical screening at the clinic.",
