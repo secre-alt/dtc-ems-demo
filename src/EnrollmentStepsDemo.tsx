@@ -265,6 +265,19 @@ const Check = ({ x, y, p }: { x: number; y: number; p: number }) => (
 );
 
 // Each stop has its own focal action; the same student and paper connect the route.
+const HEAD: Record<string, string> = {
+  "Verification of results": "Verification & evaluation",
+  Payment: "Pay",
+  "Clinic \u00b7 Medical screening": "Medical screening",
+  "Copying of study loads": "Copy study loads",
+  "Submission & encoding of study loads": "Submit & encode",
+  "Releasing of official study loads": "Official study loads",
+  "Submission of clearance": "Submit clearance",
+  "Releasing of grades": "Get your grades",
+  "Evaluation of grades": "Grades evaluated",
+  "Academic advising": "Academic advising",
+};
+
 const ACTION: Record<Kind, { lead: string; result: string }> = {
   verify: { lead: "Start with your requirements.", result: "Requirements checked" },
   pay: { lead: "Make your payment.", result: "Keep your receipt" },
@@ -388,38 +401,46 @@ const StepSounds = ({ kind, final, frames }: { kind: Kind; final: boolean; frame
 const StepScene = ({ step, n, of, per, old }: { step: Step; n: number; of: number; per: number; old: boolean }) => {
   const f = useCurrentFrame();
   const final = n === of;
-  const action = ACTION[step.kind];
   const exit = prog(f, per - 14, per - 1);
   const camera = prog(f, 26, 50) * (1 - prog(f, 74, 104));
-  return <AbsoluteFill style={{ fontFamily: font, background: old ? "#10275C" : WHITE, color: old ? "#fff" : INK }}>
+  const dark = old;
+  const bg = dark ? "#10275C" : WHITE;
+  const ring = dark ? "#173A7A" : "#E8EFFC";
+  const ring2 = dark ? "rgba(255,199,44,.22)" : "rgba(15,76,219,.14)";
+  // Slow drift on every layer, each at its own speed, so the scene has depth.
+  const drift = f / per;
+  return <AbsoluteFill style={{ fontFamily: font, background: bg, color: dark ? "#fff" : INK }}>
     <svg width={1920} height={1080} style={{ position: "absolute" }}>
-      <circle cx={1490} cy={490} r={500} fill={old ? "#173A7A" : "#E8EFFC"} />
-      <path d="M820 850 H1800" stroke={old ? "#3E5E98" : "#CAD8F1"} strokeWidth={2} />
+      <defs>
+        <radialGradient id={`ss${n}${old ? "o" : "n"}`} cx="38%" cy="30%" r="80%">
+          <stop offset="0%" stopColor={dark ? "#2A5BB0" : "#FFFFFF"} />
+          <stop offset="100%" stopColor={ring} />
+        </radialGradient>
+        <linearGradient id={`sf${n}${old ? "o" : "n"}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={dark ? "#1B3F80" : "#DCE7FB"} stopOpacity={0.9} />
+          <stop offset="100%" stopColor={dark ? "#10275C" : "#F4F8FF"} stopOpacity={0} />
+        </linearGradient>
+      </defs>
+      <text x={-30 - drift * 40} y={820} fontSize={760} fontWeight={800} fill="none" stroke={ring2} strokeWidth={3} opacity={0.55}>{String(n).padStart(2, "0")}</text>
+      <circle cx={1490 + drift * 26} cy={490} r={500} fill={`url(#ss${n}${old ? "o" : "n"})`} />
+      <circle cx={1490 + drift * 26} cy={490} r={620 + Math.sin(f / 40) * 6} fill="none" stroke={ring2} strokeWidth={3} />
+      <polygon points="700,830 1900,830 2060,960 560,960" fill={`url(#sf${n}${old ? "o" : "n"})`} />
+      {[[1180, 190, 14], [1760, 150, 9], [900, 640, 8], [1830, 760, 11]].map(([x, y, r], k) => (
+        <circle key={k} cx={x - drift * (20 + k * 12)} cy={y + Math.sin(f / (30 + k * 9) + k) * 14} r={r} fill={k % 2 ? GOLD : dark ? "#6EA0FF" : BLUE} opacity={0.55} />
+      ))}
     </svg>
-    <div style={{ position: "absolute", left: 112, top: 88, fontSize: 24, fontWeight: 700, letterSpacing: 2.2, color: old ? GOLD : BLUE }}>{old ? "OLD STUDENT JOURNEY" : "NEW STUDENT JOURNEY"}</div>
-    <div style={{ position: "absolute", left: 112, top: 182, display: "flex", alignItems: "center", gap: 20, opacity: prog(f, 0, 12) * (1 - exit) }}>
-      <div style={{ width: 72, height: 72, borderRadius: 18, display: "grid", placeItems: "center", background: old ? "#23437D" : "#E1EAFC", color: old ? GOLD : BLUE, fontSize: 36, fontWeight: 700 }}>{String(n).padStart(2, "0")}</div>
-      <div style={{ fontSize: 22, fontWeight: 500, color: old ? "#C5D4EF" : SOFT }}>STEP {n} OF {of}</div>
-    </div>
-    <div style={{ position: "absolute", left: 112, top: 294, width: 630, opacity: prog(f, 5, 20) * (1 - exit), translate: `${-exit * 20}px ${(1 - prog(f, 5, 22)) * 22}px` }}>
-      <div style={{ fontSize: 66, fontWeight: 700, lineHeight: 1.12, letterSpacing: -1.4 }}>{final ? "Your official study load." : step.kind === "release" ? "Collect your grades." : action.lead}</div>
-      <div style={{ fontSize: 27, lineHeight: 1.5, marginTop: 24, color: old ? "#C5D4EF" : SOFT }}>{step.title}</div>
-      {step.sub && <div style={{ fontSize: 24, lineHeight: 1.5, marginTop: 4, color: old ? "#C5D4EF" : SOFT }}>{step.sub}</div>}
-      {step.window && <div style={{ display: "inline-block", marginTop: 24, padding: "10px 20px", background: GOLD, color: INK, borderRadius: 12, fontSize: 27, fontWeight: 700 }}>{step.window}</div>}
-      <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 32, paddingTop: 24, borderTop: `1px solid ${old ? "#365285" : "#D4DFF2"}`, fontSize: 24, fontWeight: 500, lineHeight: 1.4, color: old ? GOLD : BLUE, opacity: prog(f, 94, 108) }}>
-        <svg width={24} height={24} viewBox="0 0 24 24" style={{ flex: "none" }}><circle cx={12} cy={12} r={12} fill={GOLD} /><path d="M6 12 L10 16 L18 8" fill="none" stroke={INK} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" /></svg>
-        {final ? "Official study loads released" : action.result}
-      </div>
+    <div style={{ position: "absolute", left: 112, top: 330, width: 640, opacity: prog(f, 4, 20) * (1 - exit), translate: `${-exit * 24}px ${(1 - prog(f, 4, 22)) * 26}px`, filter: `blur(${(1 - prog(f, 4, 20)) * 8}px)` }}>
+      <div style={{ fontSize: 88, fontWeight: 700, lineHeight: 1.05, letterSpacing: -2 }}>{HEAD[step.title] ?? step.title}</div>
+      {step.window && <div style={{ display: "inline-block", marginTop: 34, padding: "12px 28px", background: GOLD, color: INK, borderRadius: 999, fontSize: 34, fontWeight: 700, boxShadow: "0 12px 28px rgba(255,199,44,.4)", scale: String(0.9 + 0.1 * pop(f, 14)) }}>{step.window}</div>}
     </div>
     <svg viewBox="0 0 1000 650" style={{ position: "absolute", left: 800, top: 225, width: 1010, height: 656, overflow: "visible" }}>
-      <g transform={`translate(${(1 - prog(f, 0, 20)) * 40 - exit * 36} 0)`} opacity={prog(f, 0, 12) * (1 - exit)}>
-        <g transform={`translate(520 350) scale(${1 + camera * (old ? 0.08 : 0.06)}) translate(-520 -350)`}><CampusAction step={step} f={f} old={old} final={final} /></g>
+      <g transform={`translate(${(1 - prog(f, 0, 20)) * 60 - exit * 50 - drift * 18} 0)`} opacity={prog(f, 0, 12) * (1 - exit)}>
+        <g transform={`translate(520 350) scale(${1 + 0.03 * drift + camera * (old ? 0.08 : 0.06)}) translate(-520 -350)`}><CampusAction step={step} f={f} old={old} final={final} /></g>
       </g>
     </svg>
     <StepSounds kind={step.kind} final={final} frames={per} />
   </AbsoluteFill>;
 };
-
 
 // A top-down campus map: the path through the posted steps, drawn as a
 // student walks it.
@@ -470,14 +491,13 @@ const MapScene = ({ title, steps, old }: { title: string; steps: Step[]; old: bo
           <div key={k} style={{ position: "absolute", left: pts[k].x - 210, top: pts[k].y - 62, width: 420, height: 124, borderRadius: 20, background: "#fff", border: "2px solid #B9CCF4", boxShadow: "0 6px 20px rgba(15,76,219,.08)", display: "flex", alignItems: "center", gap: 18, padding: "0 22px", transform: `scale(${p})`, opacity: Math.min(1, p) }}>
             <div style={{ flex: "none", width: 54, height: 54, borderRadius: "50%", background: GOLD, fontSize: 28, fontWeight: 700, color: INK, display: "flex", alignItems: "center", justifyContent: "center" }}>{k + 1}</div>
             <div style={{ fontSize: 26, fontWeight: 700, lineHeight: 1.25, color: INK }}>
-              {step.title}
+              {HEAD[step.title] ?? step.title}
               {step.window && <div style={{ fontSize: 22, color: BLUE }}>{step.window}</div>}
             </div>
           </div>
         );
       })}
       <div style={{ position: "absolute", left: 120, top: 70, opacity: enter, translate: `0 ${(1 - enter) * 20}px` }}>
-        <div style={{ fontSize: 30, fontWeight: 700, color: BLUE, letterSpacing: 2 }}>THE PATH</div>
         <div style={{ fontSize: 84, fontWeight: 700, color: INK, letterSpacing: -1 }}>{title}</div>
       </div>
       <Sfx at={30} sound="promo2-rise" volume={0.25} />
@@ -502,9 +522,7 @@ const Track = ({ steps, timing, old }: { steps: Step[]; timing: ReturnType<typeo
           <StepScene step={step} n={i + 1} of={steps.length} per={timing[i].frames} old={old} />
         </Sequence>
       ))}
-      <div style={{ position: "absolute", left: 112, right: 112, bottom: 48, height: 80, background: "#fff", border: "1px solid #DFE7F5", borderRadius: 20, boxShadow: "0 6px 18px rgba(11,16,32,.07)", display: "flex", alignItems: "center", paddingLeft: 28 }}>
-        <span style={{ fontSize: 22, fontWeight: 700, color: BLUE }}>STEP {active + 1} <span style={{ color: SOFT, fontWeight: 500 }}>/ {steps.length}</span></span>
-      </div>
+      <div style={{ position: "absolute", left: 112, right: 112, bottom: 48, height: 80, background: "#fff", border: "1px solid #DFE7F5", borderRadius: 20, boxShadow: "0 6px 18px rgba(11,16,32,.07)", display: "flex", alignItems: "center", paddingLeft: 28 }} />
       <svg width={1920} height={1080} style={{ position: "absolute", pointerEvents: "none" }}>
         <line x1={x0} x2={x1} y1={992} y2={992} stroke="#DCE5F5" strokeWidth={5} strokeLinecap="round" />
         <line x1={x0} x2={at(pos)} y1={992} y2={992} stroke={BLUE} strokeWidth={5} strokeLinecap="round" />
@@ -609,16 +627,11 @@ const Closing = () => {
         <div style={{ fontSize: 36, fontWeight: 700, color: BLUE, lineHeight: 1.2 }}>{title}</div>
         <div style={{ flex: "none", padding: "8px 12px", borderRadius: 10, background: "#FFF3C9", color: INK, fontSize: 20, fontWeight: 700 }}>{steps.length} STEPS</div>
       </div>
-      <div style={{ marginTop: 24, display: "grid", gap: 10 }}>
-        {steps.map((step, i) => <div key={step.title} style={{ display: "grid", gridTemplateColumns: "32px minmax(0, 1fr) auto", alignItems: "start", gap: 14, minHeight: 42 }}>
-          <span style={{ width: 32, height: 32, borderRadius: 10, background: "#EAF0FD", color: BLUE, textAlign: "center", lineHeight: "32px", fontSize: 20, fontWeight: 700, marginTop: 2 }}>{i + 1}</span>
-          <div style={{ fontSize: 26, fontWeight: 500, lineHeight: 1.35, color: INK }}>{step.title}{step.sub && <div style={{ marginTop: 5, fontSize: 21, color: SOFT }}>{step.sub}</div>}</div>
-          {step.window && <span style={{ padding: "5px 9px", borderRadius: 8, background: "#FFF3C9", fontSize: 20, lineHeight: 1.3, fontWeight: 700, color: INK, whiteSpace: "nowrap", marginTop: 2 }}>{step.window}</span>}
-        </div>)}
+      <div style={{ marginTop: 28, display: "flex", flexWrap: "wrap", gap: 12 }}>
+        {steps.map((step, i) => <span key={i} style={{ width: 62, height: 62, borderRadius: "50%", background: step.window ? GOLD : "#EAF0FD", color: step.window ? INK : BLUE, display: "grid", placeItems: "center", fontSize: 28, fontWeight: 700, scale: String(pop(f, from + 90 + i * 4)) }}>{i + 1}</span>)}
       </div>
     </div>;
   };
-  const end = prog(f, 160, 180);
   return (
     <AbsoluteFill style={{ fontFamily: font }}>
       <BlueBackdrop />
@@ -627,20 +640,15 @@ const Closing = () => {
         <Person x={1620} y={1028} s={0.44} f={f} skin={2} shirt={1} wave={prog(f, 6, 22) * (1 - prog(f, 50, 82))} happy flip />
       </svg>
       <div style={{ position: "absolute", left: 120, top: 150, width: 900, opacity: 1 - prog(f, 66, 84) }}>
-        <div style={{ fontSize: 30, color: GOLD, fontWeight: 700, letterSpacing: 3 }}>WINDOW 3 / THE FINAL STOP</div>
-        <div style={{ fontSize: 96, fontWeight: 700, lineHeight: 1.12, marginTop: 28, color: "#fff" }}>Official study load.<br />In your hands.</div>
+        <div style={{ fontSize: 110, fontWeight: 700, lineHeight: 1.08, color: "#fff" }}>Study loads<br />in hand.</div>
       </div>
       <svg width={1920} height={1080} style={{ position: "absolute", opacity: 1 - prog(f, 66, 84) }}><Doc x={1370} y={430} s={3.3 * pop(f, 8)} r={-5} /><Check x={1490} y={600} p={pop(f, 30) * 1.5} /></svg>
       <div style={{ position: "absolute", left: 120, top: 80, opacity: prog(f, 76, 94) }}>
-        <div style={{ fontSize: 30, fontWeight: 700, color: GOLD, letterSpacing: 2 }}>THE POSTED PATH</div>
         <div style={{ fontSize: 76, fontWeight: 700, color: "#fff", letterSpacing: -1 }}>Two paths, one goal</div>
       </div>
       <div style={{ position: "absolute", left: 112, right: 112, top: 256, display: "flex", alignItems: "flex-start", gap: 32 }}>
         {col("New students", NEW, 14)}
         {col("Old students", OLD, 34)}
-      </div>
-      <div style={{ position: "absolute", left: 440, right: 440, bottom: 65, textAlign: "center", fontSize: 27, lineHeight: 1.4, color: "#fff", opacity: end * 0.9 }}>
-        Both paths finish at Window 3: official study loads
       </div>
     </AbsoluteFill>
   );
