@@ -356,7 +356,8 @@ const StepScene = ({ step, n, of, i, per }: { step: Step; n: number; of: number;
   const cardIn = prog(f, 10, 34);
   const wipe = interpolate(f, [0, 22], [-700, 2300], clamp);
   return (
-    <AbsoluteFill style={{ fontFamily: font, background: bg }}>
+    <AbsoluteFill style={{ fontFamily: font, background: light ? bg : undefined }}>
+      {!light && <BlueBackdrop floor={false} />}
       <div style={{ position: "absolute", inset: 0, transformOrigin: "1450px 560px", transform: `translateX(${(1 - prog(f, 0, 36)) * 140}px) scale(${1 + (f / per) * 0.07 + (1 - prog(f, 0, 36)) * 0.05})` }}>
       <svg width={1920} height={1080} style={{ position: "absolute" }}>
         <rect y={140} width={1920} height={760} fill={wall} opacity={0.55} />
@@ -497,6 +498,57 @@ const Track = ({ label, steps, per }: { label: string; steps: Step[]; per: numbe
   );
 };
 
+// The blue background: a deep-to-bright gradient, soft light, faint rings and
+// a dot grid that fades out, all drifting slowly. Quiet, so the scene reads.
+const BlueBackdrop = ({ floor = true }: { floor?: boolean }) => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{ background: "linear-gradient(160deg, #0E3CB8 0%, #1A55E6 48%, #2F72FF 100%)" }}>
+      <svg width={1920} height={1080} style={{ position: "absolute" }}>
+        <defs>
+          <radialGradient id="bbA" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity={0.3} />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity={0} />
+          </radialGradient>
+          <radialGradient id="bbB" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#FFC72C" stopOpacity={0.32} />
+            <stop offset="100%" stopColor="#FFC72C" stopOpacity={0} />
+          </radialGradient>
+          <radialGradient id="bbV" cx="50%" cy="50%" r="75%">
+            <stop offset="60%" stopColor="#04215F" stopOpacity={0} />
+            <stop offset="100%" stopColor="#04215F" stopOpacity={0.45} />
+          </radialGradient>
+          <pattern id="bbD" width={48} height={48} patternUnits="userSpaceOnUse">
+            <circle cx={4} cy={4} r={2.2} fill="#fff" opacity={0.22} />
+          </pattern>
+          <linearGradient id="bbF" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#0B2F95" stopOpacity={0.9} />
+            <stop offset="100%" stopColor="#071E66" stopOpacity={0.95} />
+          </linearGradient>
+          <linearGradient id="bbM" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#fff" stopOpacity={1} />
+            <stop offset="100%" stopColor="#fff" stopOpacity={0} />
+          </linearGradient>
+          <mask id="bbMask"><rect width={1920} height={700} fill="url(#bbM)" /></mask>
+        </defs>
+        <rect width={1920} height={700} fill="url(#bbD)" mask="url(#bbMask)" transform={`translate(${(f * 0.3) % 48} 0)`} />
+        <circle cx={960 + Math.sin(f / 140) * 40} cy={330} r={760} fill="url(#bbA)" />
+        <circle cx={-60 + Math.cos(f / 160) * 50} cy={1000} r={620} fill="url(#bbB)" />
+        {[420, 640, 880].map((r, k) => (
+          <circle key={r} cx={960} cy={330} r={r + Math.sin(f / 90 + k) * 8} fill="none" stroke="#fff" strokeOpacity={0.1 - k * 0.025} strokeWidth={3} />
+        ))}
+        <rect width={1920} height={1080} fill="url(#bbV)" />
+        {floor && (
+          <>
+            <rect y={900} width={1920} height={180} fill="url(#bbF)" />
+            <rect y={898} width={1920} height={4} fill="#FFC72C" opacity={0.7} />
+          </>
+        )}
+      </svg>
+    </AbsoluteFill>
+  );
+};
+
 const Title = () => {
   const f = useCurrentFrame();
   const t = prog(f, 0, 30);
@@ -507,9 +559,9 @@ const Title = () => {
     <div style={{ padding: "20px 44px", fontSize: 40, fontWeight: 700, borderRadius: 999, background: GOLD, color: INK, opacity: pp, translate: `0 ${(1 - pp) * 24}px`, boxShadow: "0 12px 30px rgba(11,16,32,.25)" }}>{text}</div>
   );
   return (
-    <AbsoluteFill style={{ fontFamily: font, background: "#1A55E6", opacity: 1 - out }}>
+    <AbsoluteFill style={{ fontFamily: font, opacity: 1 - out }}>
+      <BlueBackdrop />
       <svg width={1920} height={1080} style={{ position: "absolute" }}>
-        <rect y={900} width={1920} height={180} fill="#0F3FAE" opacity={0.6} />
         <Person x={170 + (1 - prog(f, 20, 70)) * -300} y={990} s={0.85} f={f} skin={0} shirt={0} walk={f < 70} wave={f >= 70} />
         <Person x={1750 + (1 - prog(f, 30, 80)) * 300} y={990} s={0.85} f={f} skin={2} shirt={1} walk={f < 80} wave={f >= 80} flip />
       </svg>
@@ -550,9 +602,9 @@ const Closing = () => {
   };
   const end = prog(f, 120, 160);
   return (
-    <AbsoluteFill style={{ fontFamily: font, background: "#1A55E6" }}>
+    <AbsoluteFill style={{ fontFamily: font }}>
+      <BlueBackdrop />
       <svg width={1920} height={1080} style={{ position: "absolute" }}>
-        <rect y={900} width={1920} height={180} fill="#0F3FAE" opacity={0.6} />
         <Person x={300} y={1070} s={0.72} f={f} skin={1} shirt={0} wave />
         <Person x={1620} y={1070} s={0.72} f={f} skin={0} shirt={1} wave flip />
       </svg>
