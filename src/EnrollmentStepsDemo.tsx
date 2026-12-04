@@ -146,8 +146,9 @@ const Person = ({
         </g>;
       })}
       {female && <g>
-        <path d={`M-33 -152 L33 -152 L${56 + step * 3} -44 Q0 -32 ${-56 + step * 3} -44Z`} fill={isStaff ? "#253655" : "#5D7A4C"} stroke={EDGE} strokeWidth={2.5} strokeLinejoin="round" />
-        <path d={`M-18 -150 L${-29 + step * 2} -40 M0 -150 V-35 M18 -150 L${29 + step * 2} -40`} stroke="#000" strokeWidth={1.5} opacity={0.22} />
+        <path d={`M-31 -153 L31 -153 Q41 -112 ${33 + step * 2} -50 Q0 -42 ${-33 + step * 2} -50 Q-41 -112 -31 -153Z`} fill={isStaff ? "#253655" : "#5D7A4C"} stroke={EDGE} strokeWidth={2.5} strokeLinejoin="round" />
+        <path d={`M0 -88 L0 -46`} stroke="#000" strokeWidth={1.5} opacity={0.2} />
+        <path d="M-30 -150 Q0 -143 30 -150" stroke="#000" strokeWidth={4} fill="none" opacity={0.15} />
       </g>}
       {/* torso: base, shade, edge */}
       <g>
@@ -181,7 +182,7 @@ const Person = ({
       {/* front arm */}
       <Arm x={female ? 34 : 40} slim={female} a={hold ? -48 : -12 - step * 18 - reach * 48 + (-108 + step * 18) * Number(wave)} b={hold ? -50 : -12 - reach * 36 - 23 * Number(wave) + wv} cloth={cloth} shade={shade} skin={sk} short={!isStaff} />
       {/* head */}
-      <g transform={`rotate(${Math.sin(f / 34 + skin) * 0.8 + Number(wave) * -3 + look * 3 + nod * 5} 0 -292) translate(0 ${female ? -300 : -292}) scale(0.64) translate(0 262)`}>
+      <g transform={`rotate(${Math.sin(f / 34 + skin) * 0.8 + Number(wave) * -3 + look * 3 + nod * 5} 0 -292) translate(0 ${female ? -295 : -292}) scale(0.64) translate(0 262)`}>
       {female && <g transform={`rotate(${hairSway * 0.7} 0 -300)`}>
         <path d={`M-74 -268 C-84 -346 -30 -354 0 -354 C40 -354 86 -342 76 -268 L${78 + hairSway} -212 Q${64 + hairSway} -190 ${44 + hairSway} -204 L${-44 + hairSway} -204 Q${-64 + hairSway} -190 ${-78 + hairSway} -212Z`} fill={hair} stroke={EDGE} strokeWidth={3.5} strokeLinejoin="round" />
         <path d={`M${-62 + hairSway} -216 Q${-52 + hairSway} -204 ${-42 + hairSway} -206 M${62 + hairSway} -216 Q${52 + hairSway} -204 ${42 + hairSway} -206`} stroke="#fff" strokeOpacity={0.18} strokeWidth={3} fill="none" strokeLinecap="round" />
@@ -244,7 +245,7 @@ export const EnrollmentCharacterSheet = () => {
     <AbsoluteFill style={{ background: WHITE, fontFamily: font }}>
       <svg width={1920} height={1080}>
         <text x={100} y={92} fontSize={48} fontWeight={700} fill={INK}>DTC campus characters</text>
-        <text x={100} y={136} fontSize={25} fill={SOFT}>Mint uniforms · green trousers or pleated skirt · black shoes · school IDs</text>
+        <text x={100} y={136} fontSize={25} fill={SOFT}>Mint uniforms · green trousers or pencil skirt · black shoes · school IDs</text>
         {["Neutral", "Walking", "Waving", "Happy / mirrored"].map((label, i) => (
           <text key={label} x={450 + i * 400} y={206} textAnchor="middle" fontSize={28} fill={BLUE} fontWeight={700}>{label}</text>
         ))}
