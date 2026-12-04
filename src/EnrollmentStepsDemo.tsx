@@ -376,17 +376,34 @@ const CampusAction = ({ step, f, old, final }: { step: Step; f: number; old: boo
         <Person x={760} y={610} s={0.8} f={f} skin={1} shirt={1} staff look={-0.8} nod={acknowledge} flip reach={gesture * 0.7} />
         <g transform={`translate(${530 - t * 130} ${450 - Math.sin(t * Math.PI) * 35})`}><rect x={-45} y={-32} width={90} height={64} rx={18} fill={BLUE} /><circle r={18} fill="#fff" /><path d={`M0 0 L${Math.cos(-2 + t * 3) * 14} ${Math.sin(-2 + t * 3) * 14}`} stroke={BLUE} strokeWidth={4} /></g>
       </>;
-    case "copy":
+    case "copy": {
+      // Copied by hand: the student writes the study load onto a blank sheet.
+      const rows = [0, 1, 2, 3].map((i) => prog(f, 30 + i * 17, 44 + i * 17));
+      const row = Math.min(3, Math.max(0, Math.floor((f - 30) / 17)));
+      const penX = 468 + (row % 2 ? 6 : 0) + rows[row] * 250 - row * 10;
+      const penY = 484 + row * 15 + Math.sin(f * 1.3) * 1.5 * (rows[row] > 0 && rows[row] < 1 ? 1 : 0);
+      const wavy = (n: number) => "q 5 -7 10 0" + " t 10 0".repeat(n - 1);
+      const done = prog(f, 104, 128);
       return <>
-        <Doc x={500} y={160 + t * 140} s={1.9} />
-        <rect x={255} y={270} width={510} height={265} rx={36} fill={BLUE} />
-        <rect x={290} y={245} width={440} height={70} rx={18} fill={INK} />
-        <rect x={310} y={350} width={205} height={22} rx={11} fill={GOLD} />
-        <circle cx={680} cy={360} r={15} fill={f > 56 ? GOLD : "#91ACF1"} />
-        <rect x={320} y={445} width={380} height={60} rx={16} fill={INK} />
-        {[0, 1, 2].map((i) => <g key={i} opacity={prog(f, 46 + i * 12, 56 + i * 12)}><Doc x={440 + i * 82} y={450 + prog(f, 48 + i * 12, 80 + i * 12) * 105} r={-8 + i * 8} s={1.35} /></g>)}
-        {student(860, 620, 0.65, f > 94)}
+        <rect x={230} y={545} width={560} height={120} rx={26} fill={BLUE} />
+        <rect x={214} y={528} width={592} height={30} rx={15} fill="#2B64F0" />
+        <g opacity={1 - done * 0.0}>
+          <Doc x={320} y={422} s={1.55} r={-4} />
+          <path d="M392 420 L440 480" stroke={GOLD} strokeWidth={4} strokeLinecap="round" strokeDasharray="2 10" opacity={prog(f, 20, 30) * (1 - prog(f, 100, 108))} />
+        </g>
+        <g opacity={1 - done}>
+          <polygon points="452,470 770,470 800,530 424,530" fill="#fff" stroke="#BACBED" strokeWidth={3} strokeLinejoin="round" />
+          {rows.map((r, i) => <path key={i} d={`M${470 + (i % 2) * 4 - i * 8} ${487 + i * 15} ${wavy(26)}`} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - r} fill="none" stroke={BLUE} strokeWidth={3} strokeLinecap="round" opacity={r > 0 ? 1 : 0} />)}
+        </g>
+        <g opacity={prog(f, 26, 34) * (1 - prog(f, 96, 104))} transform={`translate(${penX} ${penY}) rotate(-52)`}>
+          <rect x={-5} y={-62} width={10} height={54} rx={4} fill={GOLD} stroke={INK} strokeWidth={2} />
+          <path d="M-5 -8 L0 6 L5 -8Z" fill="#F3D7B5" stroke={INK} strokeWidth={2} strokeLinejoin="round" />
+          <path d="M-1.5 0 L0 6 L1.5 0Z" fill={INK} />
+        </g>
+        <g opacity={done} transform={`translate(${(1 - done) * -190} ${(1 - done) * 100})`}><Doc x={790} y={400} s={1.35} r={6} /></g>
+        {student(900, 620, 0.65, f > 94)}
       </>;
+    }
     case "submit":
       return <>
         <rect x={310} y={150} width={590} height={350} rx={28} fill={INK} />
@@ -453,7 +470,7 @@ const StepSounds = ({ kind, final, frames }: { kind: Kind; final: boolean; frame
     {[54, 63, 72].map((at) => <Sfx key={at} at={at} sound="promo2-pop" volume={0.13} />)}
     <Sfx at={88} sound="promo2-air" volume={0.1} />
   </>}
-  {kind === "copy" && [56, 68, 80].map((at) => <Sfx key={at} at={at} sound="promo2-air" volume={0.09} />)}
+  {kind === "copy" && [0, 1, 2, 3].map((i) => <Seq key={i} from={32 + i * 17} durationInFrames={14} layout="none"><Audio src={staticFile(`assets/audio/key-${i % 4 + 1}.wav`)} volume={0.12} /></Seq>)}
   {kind === "submit" && Array.from({ length: 8 }, (_, i) => <Seq key={i} from={38 + i * 6} durationInFrames={4} layout="none"><Audio src={staticFile(`assets/audio/key-${i % 4 + 1}.wav`)} volume={0.1} /></Seq>)}
   {(kind === "verify" || kind === "grades") && [43, 61, 79].map((at) => <Sfx key={at} at={at} sound="click" volume={0.11} />)}
   {kind === "clearance" && <Sfx at={76} sound="click" volume={0.11} />}
