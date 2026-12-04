@@ -3,6 +3,7 @@
 // The words are in STEPS below; the narration is src/config/demos-voiceover.json
 // (lines "steps.*").
 import { Audio } from "@remotion/media";
+import { useId } from "react";
 import {
   AbsoluteFill,
   CalculateMetadataFunction,
@@ -81,38 +82,125 @@ const SHIRTS = [GOLD, "#FFFFFF", BLUE, "#FF8A5B"];
 const pop = (f: number, at: number) =>
   interpolate(f, [at, at + 14], [0, 1], { ...clamp, easing: Easing.bezier(0.34, 1.56, 0.44, 1) });
 
-// A flat figure. `walk` swings the legs, `wave` lifts an arm.
+// A chibi figure built in layers, base then shade then edge: a big head with
+// highlighted eyes and blush, jointed arms, shoes, rim light on one side.
+// `walk` swings legs and arms, `wave` lifts an arm, `headset` makes staff.
+const SKIN_SHADE = ["#E5AE82", "#A8704A", "#6D4328"];
+const CLOTH_SHADE: Record<string, string> = { [GOLD]: "#E0A300", "#FFFFFF": "#D2DCF4", [BLUE]: "#0A37A8", "#FF8A5B": "#E0623A" };
+const EDGE = "rgba(11,16,32,.55)";
+
+const Arm = ({ x, a, b, cloth, shade, skin }: { x: number; a: number; b: number; cloth: string; shade: string; skin: string }) => (
+  <g transform={`translate(${x} -188) rotate(${a})`}>
+    <rect x={-12} y={-6} width={24} height={60} rx={12} fill={cloth} stroke={EDGE} strokeWidth={4} />
+    <rect x={-12} y={-6} width={9} height={60} rx={4.5} fill={shade} opacity={0.35} />
+    <g transform={`translate(0 50) rotate(${b})`}>
+      <rect x={-11} y={-6} width={22} height={52} rx={11} fill={cloth} stroke={EDGE} strokeWidth={3.5} />
+      <circle cy={50} r={13} fill={skin} stroke={EDGE} strokeWidth={3} />
+    </g>
+  </g>
+);
+
 const Person = ({
   x, y, s = 1, f, skin = 0, shirt = 0, walk = false, wave = false, flip = false, headset = false,
 }: {
   x: number; y: number; s?: number; f: number; skin?: number; shirt?: number;
   walk?: boolean; wave?: boolean; flip?: boolean; headset?: boolean;
 }) => {
-  const sw = walk ? Math.sin(f / 4) * 16 : 0;
-  const bob = walk ? -Math.abs(Math.sin(f / 4)) * 7 : Math.sin(f / 22) * -2;
+  const id = useId().replace(/\W/g, "");
+  const step = walk ? Math.sin(f / 4) : 0;
+  const bob = walk ? -Math.abs(Math.sin(f / 4)) * 8 : Math.sin(f / 22) * -2.5;
+  const squash = 1 + (walk ? Math.cos(f / 2) * 0.018 : Math.sin(f / 22) * 0.012);
   const sk = SKINS[skin % 3];
+  const skShade = SKIN_SHADE[skin % 3];
   const cloth = SHIRTS[shirt % 4];
-  const dark = cloth === "#FFFFFF" || cloth === GOLD;
+  const shade = CLOTH_SHADE[cloth] ?? "#000";
+  const hair = HAIR[skin % 3];
+  const blink = f % 96 > 91 ? 0.12 : 1;
+  const style = skin % 3;
+  const wv = wave ? Math.sin(f / 4) * 20 : 0;
   return (
     <g transform={`translate(${x} ${y + bob}) scale(${flip ? -s : s} ${s})`}>
-      <rect x={-36} y={-135} width={28} height={135} rx={13} fill="#14204A" transform={`rotate(${sw} -22 -135)`} />
-      <rect x={8} y={-135} width={28} height={135} rx={13} fill="#1B2A63" transform={`rotate(${-sw} 22 -135)`} />
-      <rect x={-54} y={-272} width={108} height={165} rx={46} fill={cloth} />
-      <g transform={`rotate(${-sw} -62 -255)`}>
-        <rect x={-76} y={-266} width={26} height={122} rx={13} fill={cloth} />
-        <circle cx={-63} cy={-140} r={14} fill={sk} />
+      <defs>
+        <clipPath id={`t${id}`}><rect x={-48} y={-210} width={96} height={136} rx={40} /></clipPath>
+        <clipPath id={`h${id}`}><circle cy={-262} r={62} /></clipPath>
+      </defs>
+      <ellipse cy={2} rx={72} ry={12} fill="rgba(11,16,32,.16)" />
+      {/* back arm */}
+      <Arm x={-46} a={step * 24} b={-8 - Math.abs(step) * 10} cloth={cloth} shade={shade} skin={sk} />
+      {/* legs and shoes */}
+      {[-1, 1].map((d) => (
+        <g key={d} transform={`translate(${d * 24} -82) rotate(${step * 20 * d})`}>
+          <rect x={-15} y={-6} width={30} height={76} rx={14} fill={d < 0 ? "#14204A" : "#1B2A63"} stroke={EDGE} strokeWidth={4} />
+          <ellipse cx={d * 5} cy={72} rx={26} ry={13} fill="#FFFFFF" stroke={EDGE} strokeWidth={4} />
+          <rect x={d * 5 - 22} y={74} width={44} height={6} rx={3} fill={GOLD} />
+        </g>
+      ))}
+      {/* torso: base, shade, edge */}
+      <g transform={`scale(1 ${squash})`} style={{ transformOrigin: "0 -80px" }}>
+        <rect x={-48} y={-210} width={96} height={136} rx={40} fill={cloth} />
+        <g clipPath={`url(#t${id})`}>
+          <rect x={14} y={-215} width={50} height={150} fill={shade} opacity={0.45} />
+          <path d="M-48 -120 H48" stroke={shade} strokeWidth={0} />
+        </g>
+        <rect x={-48} y={-210} width={96} height={136} rx={40} fill="none" stroke={EDGE} strokeWidth={5} />
+        <path d="M-40 -170 A44 44 0 0 1 -20 -200" stroke="rgba(255,255,255,.55)" strokeWidth={4} fill="none" strokeLinecap="round" />
+        <path d="M-16 -208 L0 -186 L16 -208" fill="#FFFFFF" stroke={EDGE} strokeWidth={3} strokeLinejoin="round" />
+        {headset ? (
+          <g>
+            <path d="M-20 -196 Q-24 -150 -14 -128" stroke={GOLD} strokeWidth={5} fill="none" strokeLinecap="round" />
+            <rect x={-26} y={-136} width={24} height={32} rx={6} fill="#fff" stroke={BLUE} strokeWidth={3} />
+            <circle cx={-14} cy={-124} r={5} fill={BLUE} />
+          </g>
+        ) : (
+          <path d="M-44 -190 Q-10 -120 30 -76 M44 -190 Q20 -140 -10 -78" stroke="#14204A" strokeWidth={9} fill="none" opacity={0.85} strokeLinecap="round" />
+        )}
       </g>
-      <g transform={`rotate(${wave ? -150 + Math.sin(f / 4) * 22 : sw} 62 -255)`}>
-        <rect x={50} y={-266} width={26} height={122} rx={13} fill={cloth} />
-        <circle cx={63} cy={-140} r={14} fill={sk} />
+      {/* front arm */}
+      <Arm x={46} a={wave ? -150 + wv : -step * 24} b={wave ? -20 + wv : -8 - Math.abs(step) * 10} cloth={cloth} shade={shade} skin={sk} />
+      {/* head */}
+      <circle cx={-62} cy={-258} r={13} fill={sk} stroke={EDGE} strokeWidth={4} />
+      <circle cx={62} cy={-258} r={13} fill={sk} stroke={EDGE} strokeWidth={4} />
+      <circle cy={-262} r={62} fill={sk} />
+      <g clipPath={`url(#h${id})`}>
+        <ellipse cx={50} cy={-250} rx={30} ry={64} fill={skShade} opacity={0.5} />
+        {style === 1 && (
+          <>
+            <rect x={-70} y={-300} width={34} height={90} rx={17} fill={hair} />
+            <rect x={36} y={-300} width={34} height={90} rx={17} fill={hair} />
+          </>
+        )}
       </g>
-      <rect x={-12} y={-296} width={24} height={34} fill={sk} />
-      <circle cx={0} cy={-322} r={39} fill={sk} />
-      <path d="M-41 -326 A41 41 0 0 1 41 -326 Q0 -348 -41 -326Z" fill={HAIR[skin % 3]} />
-      <circle cx={-13} cy={-318} r={4} fill={INK} />
-      <circle cx={13} cy={-318} r={4} fill={INK} />
-      <path d="M-10 -304 Q0 -296 10 -304" stroke={INK} strokeWidth={3.5} fill="none" strokeLinecap="round" />
-      {headset && <path d="M-44 -322 A44 44 0 0 1 44 -322 M-44 -322 L-44 -300 L-30 -296" stroke={dark ? BLUE : INK} strokeWidth={7} fill="none" strokeLinecap="round" />}
+      <circle cy={-262} r={62} fill="none" stroke={EDGE} strokeWidth={5} />
+      {/* hair: three styles */}
+      {style === 0 && <path d="M-64 -268 C-70 -340 64 -350 64 -266 C44 -296 6 -300 -26 -280 C-44 -274 -56 -272 -64 -268Z" fill={hair} stroke={EDGE} strokeWidth={4} />}
+      {style === 1 && <path d="M-64 -262 C-68 -336 68 -336 64 -262 C46 -300 -46 -300 -64 -262Z" fill={hair} stroke={EDGE} strokeWidth={4} />}
+      {style === 2 && (
+        <g fill={hair} stroke={EDGE} strokeWidth={3}>
+          {[-48, -24, 0, 24, 48].map((cx, k) => <circle key={k} cx={cx} cy={-312 + Math.abs(cx) * 0.35} r={24} />)}
+          <path d="M-62 -276 A62 62 0 0 1 62 -276 Q0 -306 -62 -276Z" />
+        </g>
+      )}
+      <path d="M-52 -296 A62 62 0 0 1 -14 -322" stroke="rgba(255,255,255,.6)" strokeWidth={4} fill="none" strokeLinecap="round" />
+      {/* face */}
+      {[-24, 24].map((cx) => (
+        <g key={cx}>
+          <ellipse cx={cx} cy={-258} rx={11} ry={14 * blink} fill="#0B1020" />
+          <circle cx={cx - 3.5} cy={-263} r={4.2} fill="#fff" opacity={blink > 0.5 ? 1 : 0} />
+          <circle cx={cx + 4} cy={-253} r={2} fill="#fff" opacity={blink > 0.5 ? 0.9 : 0} />
+          <path d={`M${cx - 12} -282 Q${cx} -290 ${cx + 12} -282`} stroke={hair} strokeWidth={4} fill="none" strokeLinecap="round" />
+        </g>
+      ))}
+      <ellipse cx={-40} cy={-238} rx={11} ry={7} fill="#FF7A7A" opacity={0.32} />
+      <ellipse cx={40} cy={-238} rx={11} ry={7} fill="#FF7A7A" opacity={0.32} />
+      <path d="M-13 -232 Q0 -218 13 -232" stroke="#0B1020" strokeWidth={3.5} fill="none" strokeLinecap="round" />
+      {headset && (
+        <g>
+          <path d="M-66 -262 A66 66 0 0 1 66 -262" stroke={BLUE} strokeWidth={8} fill="none" strokeLinecap="round" />
+          <rect x={-76} y={-276} width={20} height={40} rx={9} fill={BLUE} stroke="#fff" strokeWidth={3} />
+          <path d="M-66 -238 Q-60 -214 -34 -218" stroke={BLUE} strokeWidth={5} fill="none" strokeLinecap="round" />
+          <circle cx={-32} cy={-218} r={6} fill={GOLD} />
+        </g>
+      )}
     </g>
   );
 };
