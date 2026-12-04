@@ -16,6 +16,7 @@ import {
 } from "remotion";
 import { enrollmentMusicMix } from "./config/enrollment-music";
 import { enrollmentMapStops, enrollmentTiming } from "./config/enrollment-timing";
+import { enrollmentHand, enrollmentMove } from "./config/enrollment-motion";
 import { clamp, font } from "./components/flow/shared";
 import { IconName, LOGO, Sfx } from "./components/promo2/ui";
 import {
@@ -90,17 +91,17 @@ const Arm = ({ x, a, b, cloth, shade, skin, short = false, slim = false }: { x: 
 );
 
 const Person = ({
-  x, y, s = 1, f, skin = 0, shirt = 0, walk = false, wave = false, flip = false, headset = false, staff = false, happy = false, hold = false, reach = 0, look = 0, nod = 0,
+  x, y, s = 1, f, gait = f / 5, skin = 0, shirt = 0, walk = false, wave = false, flip = false, headset = false, staff = false, happy = false, hold = false, reach = 0, look = 0, nod = 0,
 }: {
-  x: number; y: number; s?: number; f: number; skin?: number; shirt?: number;
-  walk?: boolean | number; wave?: boolean | number; flip?: boolean; headset?: boolean; staff?: boolean; happy?: boolean; hold?: boolean; reach?: number; look?: number; nod?: number;
+  x: number; y: number; s?: number; f: number; gait?: number; skin?: number; shirt?: number;
+  walk?: boolean | number; wave?: boolean | number; flip?: boolean | number; headset?: boolean; staff?: boolean; happy?: boolean; hold?: boolean; reach?: number; look?: number; nod?: number;
 }) => {
   const isStaff = staff || headset;
   const female = isStaff ? shirt === 1 : skin % 3 === 2;
   const id = useId().replace(/\W/g, "");
-  const step = Math.sin(f / 5) * Number(walk);
+  const step = Math.sin(gait) * Number(walk);
   const bob = -Math.abs(step) * 4 - Math.sin(f / 28 + skin) * 0.75 * (1 - Number(walk));
-  const follow = Math.sin(f / 5 - 0.6) * Number(walk);
+  const follow = Math.sin(gait - 0.6) * Number(walk);
   const sk = SKINS[skin % 3];
   const skShade = SKIN_SHADE[skin % 3];
   const cloth = isStaff ? SHIRTS[shirt % 4] : "#D5E8C8";
@@ -112,7 +113,7 @@ const Person = ({
   const wv = Math.sin(f / 7 + skin) * 9 * Number(wave);
   const hairSway = Math.sin(f / 11 + skin) * 1.2 + step * 2.2;
   return (
-    <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
+    <g transform={`translate(${x} ${y}) scale(${Math.cos(Number(flip) * Math.PI) * s} ${s})`}>
       <defs>
         <linearGradient id={`skin${id}`} x1="0" y1="0" x2="1" y2="1">
           <stop stopColor={sk} />
@@ -131,7 +132,7 @@ const Person = ({
       {/* legs and shoes */}
       {[-1, 1].map((d) => {
         const angle = step * 6 * d;
-        const lift = Math.max(0, Math.cos(f / 5) * d) * Number(walk) * 7;
+        const lift = Math.max(0, Math.cos(gait) * d) * Number(walk) * 7;
         // Compensate hip rotation and body bob so the supporting sole stays grounded.
         const ground = 142 * (1 - Math.cos(angle * Math.PI / 180)) - bob - lift;
         return <g key={d} transform={`translate(${d * 22} ${-142 + ground}) rotate(${angle})`}>
@@ -313,9 +314,17 @@ const CampusAction = ({ step, f, old, final }: { step: Step; f: number; old: boo
   const skin = old ? 2 : 0;
   const shirt = old ? 1 : 0;
   const gesture = prog(f, 20, 38) * (1 - prog(f, 78, 98));
+  const receive = enrollmentMove(f, 76, 96).progress;
+  const reach = step.kind === "pay" ? gesture * 0.6 * (1 - receive) + receive * 0.8 : gesture * 0.6;
+  const hand = enrollmentHand(reach, old);
+  const receipt = enrollmentMove(f, 76, 104).progress;
+  const receiptScale = 1.7 - receipt * 0.8;
+  const receiptAngle = -8 * receipt * Math.PI / 180;
+  const handX = 180 + hand.x * 0.75;
+  const handY = 590 + (hand.y - Math.sin(f / 28 + skin) * 0.75) * 0.75;
   const acknowledge = Math.sin(prog(f, 94, 116) * Math.PI);
   const student = (x: number, y: number, scale = 0.75, happy = false) =>
-    <Person x={x} y={y} s={scale} f={f} skin={skin} shirt={shirt} look={0.8} reach={gesture * 0.6} nod={acknowledge} happy={happy} wave={happy ? prog(f, 88, 100) * (1 - prog(f, 116, 132)) : false} />;
+    <Person x={x} y={y} s={scale} f={f} skin={skin} shirt={shirt} look={0.8} reach={reach} nod={acknowledge} happy={happy} wave={happy ? prog(f, 88, 100) * (1 - prog(f, 116, 132)) : false} />;
   switch (step.kind) {
     case "pay":
       return <>
@@ -329,8 +338,8 @@ const CampusAction = ({ step, f, old, final }: { step: Step; f: number; old: boo
             <circle r={34} fill={GOLD} stroke={INK} strokeWidth={3} /><text y={12} textAnchor="middle" fontSize={36} fontWeight={700} fill={INK}>{"\u20b1"}</text>
           </g>;
         })}
-        <g transform={`translate(${660 - prog(f, 76, 104) * 370} ${320 + prog(f, 76, 104) * 85}) rotate(${-8 * prog(f, 76, 104)})`}>
-          <g transform={`scale(${pop(f, 72) * 1.7})`}><Doc x={0} y={0} /><text y={46} textAnchor="middle" fill={BLUE} fontSize={11} fontWeight={700}>RECEIPT</text></g>
+        <g transform={`translate(${660 + receipt * (handX + Math.cos(receiptAngle) * 42 * receiptScale - 660)} ${320 + receipt * (handY + Math.sin(receiptAngle) * 42 * receiptScale - 320)}) rotate(${-8 * receipt})`}>
+          <g transform={`scale(${pop(f, 72) * receiptScale})`}><Doc x={0} y={0} /><text y={46} textAnchor="middle" fill={BLUE} fontSize={11} fontWeight={700}>RECEIPT</text></g>
         </g>
       </>;
     case "clinic":
@@ -477,15 +486,19 @@ const MapScene = ({ title, steps, old, frames }: { title: string; steps: Step[];
   const stops = enrollmentMapStops(frames, steps.length);
   let dist = 0;
   let walk = 0;
-  let flip = false;
+  let flip = 0;
+  let direction = 0;
   let active = 0;
   for (let k = 1; k < pts.length; k++) {
-    const u = interpolate(f, [stops[k - 1] + 12, stops[k]], [0, 1], clamp);
-    // Smooth both ends of each leg, without rushing the whole route at entry.
-    dist += lens[k] * u * u * (3 - 2 * u);
+    const move = enrollmentMove(f, stops[k - 1] + 12, stops[k]);
+    dist += lens[k] * move.progress;
+    const nextDirection = pts[k].x === pts[k - 1].x ? direction : Number(pts[k].x < pts[k - 1].x);
+    if (f >= stops[k - 1]) {
+      flip = direction + (nextDirection - direction) * enrollmentMove(f, stops[k - 1] + 2, stops[k - 1] + 10).progress;
+    }
+    direction = nextDirection;
     if (f >= stops[k - 1] + 12) {
-      flip = pts[k].x < pts[k - 1].x;
-      walk = Math.min(1, u * 6, (1 - u) * 6);
+      walk = move.walk * Math.min(1, lens[k] / 600);
     }
     if (f >= stops[k]) active = k;
   }
@@ -527,7 +540,7 @@ const MapScene = ({ title, steps, old, frames }: { title: string; steps: Step[];
         );
       })}
       <svg width={1920} height={1080} style={{ position: "absolute" }}>
-        <Person x={pos.x} y={pos.y + 156} s={0.28} f={f} walk={walk} flip={flip} skin={old ? 2 : 0} shirt={old ? 1 : 0} />
+        <Person x={pos.x} y={pos.y + 156} s={0.28} f={f} gait={dist / 36} walk={walk} flip={flip} skin={old ? 2 : 0} shirt={old ? 1 : 0} />
       </svg>
       <div style={{ position: "absolute", left: 120, top: 70, opacity: enter, translate: `0 ${(1 - enter) * 20}px` }}>
         <div style={{ fontSize: 84, fontWeight: 700, color: INK, letterSpacing: -1 }}>{title}</div>
@@ -621,13 +634,14 @@ const BlueBackdrop = ({ floor = true }: { floor?: boolean }) => {
 
 const Title = ({ frames }: { frames: number }) => {
   const f = useCurrentFrame();
+  const move = enrollmentMove(f, 0, 42);
   const reveal = prog(f, 72, 96);
   return <AbsoluteFill style={{ fontFamily: font, background: BLUE, color: "#fff", opacity: 1 - prog(f, frames - 12, frames) }}>
     <svg width={1920} height={1080} style={{ position: "absolute" }}>
       <circle cx={1490} cy={470} r={550} fill="#245FE2" />
       <g transform="translate(1010 120) scale(0.74)" opacity={0.9}><CampusLine c="#80A4F4" w={6} /></g>
       <path d="M100 900 H1820" stroke={GOLD} strokeWidth={5} />
-      <Person x={1320 + (1 - prog(f, 0, 42)) * 250} y={925} s={1.28} f={f} skin={0} shirt={0} walk={1 - prog(f, 22, 42)} hold />
+      <Person x={1320 + (1 - move.progress) * 250} y={925} s={1.28} f={f} gait={move.progress * 250 / 24} skin={0} shirt={0} walk={move.walk} flip hold />
       <g opacity={reveal}>
         <path d="M1530 612 Q1560 500 1452 420" fill="none" stroke={GOLD} strokeWidth={10} strokeDasharray={300} strokeDashoffset={300 * (1 - reveal)} strokeLinecap="round" />
         <path d="M1452 420 l10.6 32.3 M1452 420 l34 1.1" fill="none" stroke={GOLD} strokeWidth={10} strokeLinecap="round" opacity={prog(f, 90, 100)} />
