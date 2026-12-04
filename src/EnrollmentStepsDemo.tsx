@@ -95,10 +95,10 @@ const Arm = ({ x, a, b, cloth, shade, skin, short = false, slim = false }: { x: 
 );
 
 const Person = ({
-  x, y, s = 1, f, gait = f / 5, skin = 0, shirt = 0, walk = false, wave = false, flip = false, headset = false, staff = false, happy = false, hold = false, reach = 0, look = 0, nod = 0,
+  x, y, s = 1, f, gait = f / 5, skin = 0, shirt = 0, walk = false, wave = false, flip = false, headset = false, staff = false, happy = false, hold = false, reach = 0, look = 0, turn = 0, nod = 0,
 }: {
   x: number; y: number; s?: number; f: number; gait?: number; skin?: number; shirt?: number;
-  walk?: boolean | number; wave?: boolean | number; flip?: boolean | number; headset?: boolean; staff?: boolean; happy?: boolean; hold?: boolean; reach?: number; look?: number; nod?: number;
+  walk?: boolean | number; wave?: boolean | number; flip?: boolean | number; headset?: boolean; staff?: boolean; happy?: boolean; hold?: boolean; reach?: number; look?: number; turn?: number; nod?: number;
 }) => {
   const isStaff = staff || headset;
   const female = isStaff ? shirt === 1 : skin % 3 === 2;
@@ -211,7 +211,8 @@ const Person = ({
         {!isStaff && <g transform="translate(52 -300) rotate(-18)"><path d="M0 0 L-17 -10 L-17 10Z M0 0 L17 -10 L17 10Z" fill={GOLD} stroke={EDGE} strokeWidth={2.5} strokeLinejoin="round" /><circle r={4.5} fill="#C9951A" /></g>}
       </g>}
       <path d="M-46 -303 Q-29 -318 -12 -317" stroke="rgba(255,255,255,.25)" strokeWidth={3} fill="none" strokeLinecap="round" />
-      {/* face */}
+      {/* face: `turn` slides the features sideways so the head looks toward that side */}
+      <g transform={`translate(${turn * 12} 0)`}>
       {[-24, 24].map((cx) => (
         <g key={cx} transform={`translate(${look * 3} 0)`}>
           <ellipse cx={cx} cy={-256} rx={6.5} ry={((happy ? 7 : 9) + (female ? 1.5 : 0)) * blink} fill="#35271F" />
@@ -224,6 +225,7 @@ const Person = ({
       <ellipse cx={40} cy={-237} rx={9} ry={5} fill="#EF897E" opacity={female ? 0.22 : 0.1} />
       <path d="M-2 -243 Q3 -238 6 -242" stroke={skShade} strokeWidth={2.5} fill="none" strokeLinecap="round" />
       {happy ? <path d="M-11 -231 Q0 -227 11 -231 Q6 -217 0 -218 Q-6 -217 -11 -231Z" fill="#683B3B" stroke={EDGE} strokeWidth={2.5} strokeLinejoin="round" /> : <path d="M-11 -230 Q0 -220 11 -230" stroke={female ? "#A04E50" : "#0B1020"} strokeWidth={3} fill="none" strokeLinecap="round" />}
+      </g>
       {headset && (
         <g>
           <path d="M-66 -262 A66 66 0 0 1 66 -262" stroke={BLUE} strokeWidth={8} fill="none" strokeLinecap="round" />
@@ -694,8 +696,8 @@ const Title = ({ frames }: { frames: number }) => {
       <circle cx={1490} cy={470} r={550} fill="#245FE2" />
       <g transform="translate(1010 120) scale(0.74)" opacity={0.9}><CampusLine c="#80A4F4" w={6} /></g>
       <path d="M100 900 H1820" stroke={GOLD} strokeWidth={5} />
-      <Person x={1250 + (1 - move.progress) * 250} y={925} s={1.22} f={f} gait={move.progress * 250 / 24} skin={0} shirt={0} walk={move.walk} flip />
-      <Person x={1520 + (1 - girl.progress) * 250} y={925} s={1.16} f={f + 9} gait={girl.progress * 250 / 24} skin={2} shirt={0} walk={girl.walk} flip />
+      <Person x={1250 + (1 - move.progress) * 250} y={925} s={1.22} f={f} gait={move.progress * 250 / 24} skin={0} shirt={0} walk={move.walk} flip turn={1} />
+      <Person x={1520 + (1 - girl.progress) * 250} y={925} s={1.16} f={f + 9} gait={girl.progress * 250 / 24} skin={2} shirt={0} walk={girl.walk} flip turn={1} />
     </svg>
     <div style={{ position: "absolute", left: 110, top: 80, display: "flex", alignItems: "center", gap: 22 }}>
       <Img src={staticFile(LOGO)} style={{ width: 72, height: 72, background: "#fff", borderRadius: "50%", padding: 5 }} />
