@@ -3,6 +3,11 @@ import {
   SectionAssignmentDemo,
   sectionVoiceMetadata,
 } from "./SectionAssignmentDemo";
+import {
+  EnrollmentStepsDemo,
+  STEPS_TOTAL,
+  stepsMetadata,
+} from "./EnrollmentStepsDemo";
 import { FlowDemo, flowMetadata } from "./FlowDemo";
 import { DefenseHighlights, defenseMetadata } from "./DefenseHighlights";
 import { DefenseHighlightsV2, defenseV2Metadata } from "./DefenseHighlightsV2";
@@ -18,6 +23,16 @@ export const MyComposition = () => {
         defaultProps={{ voice: {}, flow: null }}
         calculateMetadata={sectionVoiceMetadata}
         durationInFrames={2160}
+        fps={30}
+        width={1920}
+        height={1080}
+      />
+      <Composition
+        id="EnrollmentStepsDemo"
+        component={EnrollmentStepsDemo}
+        defaultProps={{ voice: {} }}
+        calculateMetadata={stepsMetadata}
+        durationInFrames={STEPS_TOTAL}
         fps={30}
         width={1920}
         height={1080}

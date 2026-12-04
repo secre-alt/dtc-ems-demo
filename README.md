@@ -210,3 +210,7 @@ npm run dev
 ```
 
 This records a separate fictional enrollment flow in `public/assets/recordings/section-flow/` and does not overwrite `FullFlowDemo` footage. It currently records the same plain-section workflow as `record:flow`; timetable creation and publication are not recorded and remain illustrated. Run the setup again before recording.
+
+## EnrollmentStepsDemo
+
+`EnrollmentStepsDemo` is an 82-second illustrated walkthrough of the enrollment steps posted at the school: six for new students and nine for old students, with the windows where each happens. It uses no recordings or real data. The steps are in `src/EnrollmentStepsDemo.tsx` and its narration is the `steps.*` lines in `src/config/demos-voiceover.json`. Make the voice with `py scripts\generate-voiceover.py demos`, preview with `npm run dev`, and render with `npm run render -- EnrollmentStepsDemo`.

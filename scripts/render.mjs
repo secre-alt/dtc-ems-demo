@@ -56,6 +56,7 @@ async function main() {
     "LiveDemoPilot",
     "AppointmentDemo",
     "SectionAssignmentDemo",
+    "EnrollmentStepsDemo",
   ];
   const args = process.argv.slice(2);
   const draft = args.includes("--draft");

@@ -27,6 +27,23 @@
     "section.4": "Review the saved timetable and publish it. Demonstration drafts cannot be published.",
     "section.5": "The Registrar opens the waiting enrollment, chooses each section, and selects Assign sections.",
     "section.6": "The student pays, and the Cashier verifies the payment.",
-    "section.7": "Finally, the Registrar approves the enrollment, and the student can access the certificate."
+    "section.7": "Finally, the Registrar approves the enrollment, and the student can access the certificate.",
+    "steps.title": "Here's how enrollment works at D-T-C, for new students and old students.",
+    "steps.new.0": "New students begin with verification of results and evaluation of requirements.",
+    "steps.new.1": "Step two, pay at Window one.",
+    "steps.new.2": "Step three, medical screening at the clinic.",
+    "steps.new.3": "Step four, copy your study loads.",
+    "steps.new.4": "Step five, submit and encode the study loads at Window two.",
+    "steps.new.5": "Last, get your official study loads at Window three.",
+    "steps.old.0": "Old students start by submitting their clearance at Window two.",
+    "steps.old.1": "Next, their grades are released.",
+    "steps.old.2": "Then they pay at Window one.",
+    "steps.old.3": "Then, medical screening at the clinic.",
+    "steps.old.4": "Next, the grades are evaluated.",
+    "steps.old.5": "Then comes academic advising.",
+    "steps.old.6": "After that, copy the study loads.",
+    "steps.old.7": "Submit and encode them at Window two.",
+    "steps.old.8": "And finally, the official study loads are released at Window three.",
+    "steps.close": "That's the path: six steps for new students, nine for old students."
   }
 }
