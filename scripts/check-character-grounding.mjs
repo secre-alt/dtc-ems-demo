@@ -5,7 +5,17 @@ import ts from "typescript";
 const { outputText } = ts.transpileModule(readFileSync("src/config/enrollment-motion.ts", "utf8"), {
   compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
 });
-const { enrollmentMove, enrollmentHand } = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`);
+const { enrollmentMove, enrollmentHand, enrollmentWipe } = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`);
+
+for (const frames of [135, 194, 282, 408]) {
+  assert.equal(enrollmentWipe(frames - 1, frames), enrollmentWipe(0, frames), "Panel must cover both sides of the cut");
+  assert.equal(enrollmentWipe(14, frames), null, "Entrance must clear before narration");
+  assert.equal(enrollmentWipe(frames - 15, frames), null, "Result must hold until exit");
+  for (let i = 1; i < 14; i++) {
+    assert(enrollmentWipe(i, frames) > enrollmentWipe(i - 1, frames), "Incoming panel must continue rightward");
+    assert(enrollmentWipe(frames - 14 + i, frames) > enrollmentWipe(frames - 15 + i, frames), "Outgoing panel must continue rightward");
+  }
+}
 
 for (const [from, to] of [[0, 42], [36, 68.4], [100, 150]]) {
   assert.deepEqual(enrollmentMove(from - 1, from, to), { progress: 0, walk: 0 });

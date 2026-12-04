@@ -4,6 +4,13 @@ export const enrollmentMove = (frame: number, from: number, to: number) => {
   return { progress: u * u * (3 - 2 * u), walk: 4 * u * (1 - u) };
 };
 
+// The outgoing panel covers the cut; the incoming panel continues offscreen.
+export const enrollmentWipe = (frame: number, frames: number) => {
+  if (frame < 14) return enrollmentMove(frame, 0, 14).progress;
+  if (frame >= frames - 14) return enrollmentMove(frame, frames - 14, frames - 1).progress - 1;
+  return null;
+};
+
 // Match the front arm's shoulder, elbow, and palm in Person's local coordinates.
 export const enrollmentHand = (reach: number, female: boolean) => {
   const a = (-12 - reach * 48) * Math.PI / 180;

@@ -16,7 +16,7 @@ import {
 } from "remotion";
 import { enrollmentMusicMix } from "./config/enrollment-music";
 import { enrollmentMapStops, enrollmentTiming } from "./config/enrollment-timing";
-import { enrollmentHand, enrollmentMove } from "./config/enrollment-motion";
+import { enrollmentHand, enrollmentMove, enrollmentWipe } from "./config/enrollment-motion";
 import { clamp, font } from "./components/flow/shared";
 import { IconName, LOGO, Sfx } from "./components/promo2/ui";
 import {
@@ -30,6 +30,8 @@ import {
 // The DTC EMS colors, on the same bright sky as PromoDemoV2.
 const BLUE = "#0F4CDB";
 const GOLD = "#FFC72C";
+const MINT = "#F0F8F3";
+const TEAL = "#236A59";
 const INK = "#0B1020";
 const SOFT = "#46546F";
 const MUSIC = 0.32;
@@ -297,25 +299,38 @@ const HEAD: Record<string, string> = {
   "Academic advising": "Academic advising",
 };
 
-const ACTION: Record<Kind, { lead: string; result: string }> = {
-  verify: { lead: "Start with your requirements.", result: "Requirements checked" },
-  pay: { lead: "Make your payment.", result: "Keep your receipt" },
-  clinic: { lead: "Your next stop: the clinic.", result: "Medical screening" },
-  copy: { lead: "Get your study loads copied.", result: "Copies ready for submission" },
-  submit: { lead: "Hand them in. Get them encoded.", result: "Study loads encoded" },
-  release: { lead: "Pick up your documents.", result: "Documents released" },
-  advise: { lead: "Plan your subjects together.", result: "Academic advising" },
-  grades: { lead: "Have your grades evaluated.", result: "Grades evaluated" },
-  clearance: { lead: "Have your clearance verified.", result: "Clearance verified" },
+const SceneWipe = ({ frame, frames }: { frame: number; frames: number }) => {
+  const x = enrollmentWipe(frame, frames);
+  return x === null ? null : <AbsoluteFill style={{ background: BLUE, borderLeft: `12px solid ${GOLD}`, boxSizing: "border-box", transform: `translateX(${x * 100}%)`, pointerEvents: "none" }} />;
 };
 
+const CampusSet = ({ step, f, old }: { step: Step; f: number; old: boolean }) => (
+  <g opacity={prog(f, 0, 16)} transform={`translate(0 ${(1 - prog(f, 0, 20)) * 16})`}>
+    <rect x={20} y={20} width={960} height={610} rx={32} fill={old ? "#E0EFE5" : "#E5EDFC"} />
+    <path d="M20 540 H980 V598 Q980 630 948 630 H52 Q20 630 20 598Z" fill={old ? "#C9DFD1" : "#CFDCF3"} />
+    <path d="M20 540 H980" stroke={old ? "#ACCDBB" : "#B4C8E9"} strokeWidth={4} />
+    {[80, 740].map((x) => <g key={x}>
+      <rect x={x} y={60} width={180} height={142} rx={12} fill="#fff" />
+      <path d={`M${x + 90} 60 V202 M${x} 131 H${x + 180}`} stroke={old ? "#C4DDCE" : "#D2DFF3"} strokeWidth={7} />
+      <path d={`M${x + 14} 74 H${x + 78} L${x + 14} 138Z`} fill="#FFF2C9" />
+    </g>)}
+    <rect x={80} y={220} width={step.window ? 170 : 240} height={38} rx={8} fill="#fff" />
+    <text x={98} y={245} fontSize={18} fontWeight={700} fill={old ? TEAL : BLUE}>{step.window?.toUpperCase() ?? (step.kind === "clinic" ? "DTC CLINIC" : "STUDENT SERVICES")}</text>
+    <g transform={`translate(70 605) rotate(${Math.sin(f / 40) * 1.2} 0 -60)`}>
+      <path d="M0 -30 C-80 -75 -45 -125 0 -62 C15 -150 70 -115 15 -40 C75 -90 90 -35 0 -25Z" fill="#749C79" />
+      <path d="M-30 -38 H30 L22 14 H-22Z" fill="#fff" />
+    </g>
+  </g>
+);
+
 const CampusAction = ({ step, f, old, final }: { step: Step; f: number; old: boolean; final: boolean }) => {
-  const t = prog(f, 28, 84);
+  const t = enrollmentMove(f, 30, 86).progress;
+  const arrive = enrollmentMove(f, 8, 30);
   const skin = old ? 2 : 0;
   const shirt = old ? 1 : 0;
-  const gesture = prog(f, 20, 38) * (1 - prog(f, 78, 98));
+  const gesture = prog(f, 32, 48) * (1 - prog(f, 78, 98));
   const receive = enrollmentMove(f, 76, 96).progress;
-  const reach = step.kind === "pay" ? gesture * 0.6 * (1 - receive) + receive * 0.8 : gesture * 0.6;
+  const reach = step.kind === "clearance" ? 0 : step.kind === "pay" ? gesture * 0.6 * (1 - receive) + receive * 0.8 : gesture * 0.6;
   const hand = enrollmentHand(reach, old);
   const receipt = enrollmentMove(f, 76, 104).progress;
   const receiptScale = 1.7 - receipt * 0.8;
@@ -324,7 +339,9 @@ const CampusAction = ({ step, f, old, final }: { step: Step; f: number; old: boo
   const handY = 590 + (hand.y - Math.sin(f / 28 + skin) * 0.75) * 0.75;
   const acknowledge = Math.sin(prog(f, 94, 116) * Math.PI);
   const student = (x: number, y: number, scale = 0.75, happy = false) =>
-    <Person x={x} y={y} s={scale} f={f} skin={skin} shirt={shirt} look={0.8} reach={reach} nod={acknowledge} happy={happy} wave={happy ? prog(f, 88, 100) * (1 - prog(f, 116, 132)) : false} />;
+    <g opacity={prog(f, 8, 20)}>
+      <Person x={x + (x > 500 ? 1 : -1) * (1 - arrive.progress) * 56} y={y} s={scale} f={f} gait={arrive.progress * 56 / 18} walk={arrive.walk} flip={x > 500} skin={skin} shirt={shirt} look={0.8} reach={reach} nod={acknowledge} happy={happy} wave={happy ? prog(f, 88, 100) * (1 - prog(f, 116, 132)) : false} />
+    </g>;
   switch (step.kind) {
     case "pay":
       return <>
@@ -333,7 +350,7 @@ const CampusAction = ({ step, f, old, final }: { step: Step; f: number; old: boo
         <rect x={560} y={310} width={370} height={24} rx={12} fill={GOLD} />
         {student(180, 590)}
         {[0, 1, 2].map((i) => {
-          const q = prog(f, 28 + i * 9, 54 + i * 9);
+          const q = enrollmentMove(f, 30 + i * 9, 54 + i * 9).progress;
           return <g key={i} opacity={1 - prog(f, 76, 88)} transform={`translate(${240 + q * (380 + i * 55)} ${390 - Math.sin(q * Math.PI) * 160 - q * 120}) scale(${pop(f, 20 + i * 8)})`}>
             <circle r={34} fill={GOLD} stroke={INK} strokeWidth={3} /><text y={12} textAnchor="middle" fontSize={36} fontWeight={700} fill={INK}>{"\u20b1"}</text>
           </g>;
@@ -347,6 +364,12 @@ const CampusAction = ({ step, f, old, final }: { step: Step; f: number; old: boo
         <rect x={260} y={70} width={650} height={340} rx={30} fill="#fff" stroke={BLUE} strokeWidth={4} />
         <path d="M790 105 H830 V145 H870 V185 H830 V225 H790 V185 H750 V145 H790Z" fill={BLUE} />
         <path d="M300 290 H390 L420 250 L460 335 L500 275 L530 290 H690" fill="none" stroke={BLUE} strokeWidth={10} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={550} strokeDashoffset={550 * (1 - t)} />
+        <g opacity={prog(f, 20, 36)}>
+          <rect x={325} y={482} width={190} height={18} rx={9} fill={BLUE} />
+          <path d="M345 500 V600 M495 500 V600 M345 575 H495" stroke="#879FC5" strokeWidth={12} strokeLinecap="round" />
+          <circle cx={345} cy={605} r={10} fill={INK} /><circle cx={495} cy={605} r={10} fill={INK} />
+          <path d={`M${530 - t * 130} ${450 - Math.sin(t * Math.PI) * 35} Q350 430 ${250 + hand.x * 0.8} ${610 + (hand.y - Math.sin(f / 28 + skin) * 0.75) * 0.8}`} fill="none" stroke={BLUE} strokeWidth={5} opacity={prog(f, 36, 50)} />
+        </g>
         {student(250, 610, 0.8)}
         <Person x={760} y={610} s={0.8} f={f} skin={1} shirt={1} staff look={-0.8} nod={acknowledge} flip reach={gesture * 0.7} />
         <g transform={`translate(${530 - t * 130} ${450 - Math.sin(t * Math.PI) * 35})`}><rect x={-45} y={-32} width={90} height={64} rx={18} fill={BLUE} /><circle r={18} fill="#fff" /><path d={`M0 0 L${Math.cos(-2 + t * 3) * 14} ${Math.sin(-2 + t * 3) * 14}`} stroke={BLUE} strokeWidth={4} /></g>
@@ -393,19 +416,32 @@ const CampusAction = ({ step, f, old, final }: { step: Step; f: number; old: boo
           return <rect key={i} x={500 + Math.cos(angle) * q * 350} y={300 + Math.sin(angle) * q * 280 + q * q * 60} width={12} height={24} rx={3} fill={i % 2 ? BLUE : GOLD} opacity={q > 0 ? 1 - q : 0} transform={`rotate(${i * 30 + q * 120} ${500 + Math.cos(angle) * q * 350} ${300 + Math.sin(angle) * q * 280 + q * q * 60})`} />;
         })}
       </>;
+    case "clearance":
+      return <>
+        <Person x={800} y={550} s={0.82} f={f} skin={1} shirt={2} staff flip look={0.8} reach={gesture * 0.35} nod={acknowledge} />
+        <rect x={390} y={466} width={530} height={154} rx={24} fill={BLUE} />
+        <rect x={370} y={452} width={570} height={20} rx={10} fill={GOLD} />
+        <text x={430} y={138} fontSize={18} fontWeight={700} fill={TEAL}>STAFF RECORDS</text>
+        <rect x={430} y={170} width={260} height={282} rx={18} fill="#fff" stroke={BLUE} strokeWidth={4} />
+        <rect x={450} y={155} width={130} height={28} rx={8} fill={GOLD} />
+        <text x={455} y={220} fontSize={23} fontWeight={700} fill={BLUE}>CLEARANCE</text>
+        <path d="M455 260 H650 M455 290 H590" stroke="#D5E1FC" strokeWidth={12} strokeLinecap="round" />
+        <path d={`M450 ${250 + enrollmentMove(f, 32, 62).progress * 70} H670`} stroke={TEAL} strokeWidth={4} opacity={prog(f, 30, 36) * (1 - prog(f, 62, 70))} />
+        <Check x={560} y={350} p={pop(f, 62) * 0.7} />
+        <text x={560} y={414} textAnchor="middle" fontSize={26} fontWeight={700} fill={TEAL} opacity={prog(f, 76, 86)}>VERIFIED</text>
+        {student(170, 620, 0.72)}
+      </>;
     case "verify":
     case "grades":
-    case "clearance":
       return <>
         <g transform={`translate(540 310) rotate(${-7 + t * 7})`}>
           <rect x={-190} y={-230} width={380} height={470} rx={28} fill="#fff" stroke={BLUE} strokeWidth={5} />
           <rect x={-70} y={-250} width={140} height={50} rx={16} fill={GOLD} />
-          <text x={-145} y={-145} fontSize={28} fontWeight={700} fill={BLUE}>{step.kind === "grades" ? "GRADES" : step.kind === "clearance" ? "CLEARANCE" : "REQUIREMENTS"}</text>
+          <text x={-145} y={-145} fontSize={28} fontWeight={700} fill={BLUE}>{step.kind === "grades" ? "GRADES" : "REQUIREMENTS"}</text>
           {[0, 1, 2].map((i) => <g key={i}><rect x={-140} y={-80 + i * 90} width={200} height={16} rx={8} fill="#D5E1FC" /><Check x={120} y={-70 + i * 90} p={pop(f, 30 + i * 18) * 0.55} /></g>)}
-          {step.kind === "clearance" && <g transform={`translate(0 ${170 - (1 - prog(f, 62, 78)) * 90}) rotate(-10)`} opacity={prog(f, 62, 70)}><rect x={-150} y={-36} width={300} height={72} rx={10} fill={GOLD} /><text y={12} textAnchor="middle" fontSize={32} fontWeight={700} fill={INK}>VERIFIED</text></g>}
         </g>
         {student(170, 620, 0.72)}
-        <g opacity={1 - prog(f, 28, 44)}><Doc x={240 + t * 220} y={420 - t * 80} s={1.3} /></g>
+        <g opacity={1 - prog(f, 54, 66)}><Doc x={240 + enrollmentMove(f, 30, 54).progress * 220} y={420 - enrollmentMove(f, 30, 54).progress * 80} s={1.3} /></g>
       </>;
   }
 };
@@ -418,7 +454,7 @@ const StepSounds = ({ kind, final, frames }: { kind: Kind; final: boolean; frame
   {kind === "copy" && [56, 68, 80].map((at) => <Sfx key={at} at={at} sound="promo2-air" volume={0.09} />)}
   {kind === "submit" && Array.from({ length: 8 }, (_, i) => <Sequence key={i} from={38 + i * 6} durationInFrames={4} layout="none"><Audio src={staticFile(`assets/audio/key-${i % 4 + 1}.wav`)} volume={0.1} /></Sequence>)}
   {(kind === "verify" || kind === "grades") && [43, 61, 79].map((at) => <Sfx key={at} at={at} sound="click" volume={0.11} />)}
-  {kind === "clearance" && <Sfx at={74} sound="promo2-thump" volume={0.16} />}
+  {kind === "clearance" && <Sfx at={76} sound="click" volume={0.11} />}
   {kind === "advise" && [30, 58].map((at) => <Sfx key={at} at={at} sound="promo2-pop" volume={0.1} />)}
   {kind === "clinic" && <Sfx at={58} sound="click" volume={0.1} />}
   <Sfx at={kind === "pay" ? 104 : 94} sound={final ? "promo2-chime" : "promo2-pop"} volume={final ? 0.26 : 0.1} />
@@ -428,41 +464,22 @@ const StepSounds = ({ kind, final, frames }: { kind: Kind; final: boolean; frame
 const StepScene = ({ step, n, of, per, old }: { step: Step; n: number; of: number; per: number; old: boolean }) => {
   const f = useCurrentFrame();
   const final = n === of;
-  const exit = prog(f, per - 14, per - 1);
-  const camera = prog(f, 26, 50) * (1 - prog(f, 74, 104));
-  const dark = old;
-  const bg = dark ? "#10275C" : WHITE;
-  const ring = dark ? "#173A7A" : "#E8EFFC";
-  const ring2 = dark ? "rgba(255,199,44,.22)" : "rgba(15,76,219,.14)";
-  // Slow drift on every layer, each at its own speed, so the scene has depth.
-  const drift = f / per;
-  return <AbsoluteFill style={{ fontFamily: font, background: bg, color: dark ? "#fff" : INK }}>
+  const camera = enrollmentMove(f, 24, per - 24).progress;
+  const accent = old ? TEAL : BLUE;
+  return <AbsoluteFill style={{ fontFamily: font, background: old ? MINT : WHITE, color: INK }}>
     <svg width={1920} height={1080} style={{ position: "absolute" }}>
-      <defs>
-        <radialGradient id={`ss${n}${old ? "o" : "n"}`} cx="38%" cy="30%" r="80%">
-          <stop offset="0%" stopColor={dark ? "#2A5BB0" : "#FFFFFF"} />
-          <stop offset="100%" stopColor={ring} />
-        </radialGradient>
-        <linearGradient id={`sf${n}${old ? "o" : "n"}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={dark ? "#1B3F80" : "#DCE7FB"} stopOpacity={0.9} />
-          <stop offset="100%" stopColor={dark ? "#10275C" : "#F4F8FF"} stopOpacity={0} />
-        </linearGradient>
-      </defs>
-      <text x={-30 - drift * 40} y={820} fontSize={760} fontWeight={800} fill="none" stroke={ring2} strokeWidth={3} opacity={0.55}>{String(n).padStart(2, "0")}</text>
-      <circle cx={1490 + drift * 26} cy={490} r={500} fill={`url(#ss${n}${old ? "o" : "n"})`} />
-      <circle cx={1490 + drift * 26} cy={490} r={620 + Math.sin(f / 40) * 6} fill="none" stroke={ring2} strokeWidth={3} />
-      <polygon points="700,830 1900,830 2060,960 560,960" fill={`url(#sf${n}${old ? "o" : "n"})`} />
-      {[[1180, 190, 14], [1760, 150, 9], [900, 640, 8], [1830, 760, 11]].map(([x, y, r], k) => (
-        <circle key={k} cx={x - drift * (20 + k * 12)} cy={y + Math.sin(f / (30 + k * 9) + k) * 14} r={r} fill={k % 2 ? GOLD : dark ? "#6EA0FF" : BLUE} opacity={0.55} />
-      ))}
+      <text x={112} y={102} fontSize={24} fontWeight={700} letterSpacing={3} fill={accent}>{old ? "OLD STUDENTS" : "NEW STUDENTS"}</text>
+      <text x={110} y={250} fontSize={120} fontWeight={800} fill={accent} fillOpacity={0.14}>{String(n).padStart(2, "0")}</text>
+      <path d="M112 282 H680" stroke={accent} strokeOpacity={0.14} strokeWidth={3} />
     </svg>
-    <div style={{ position: "absolute", left: 112, top: 330, width: 640, opacity: prog(f, 4, 20) * (1 - exit), translate: `${-exit * 24}px ${(1 - prog(f, 4, 22)) * 26}px`, filter: `blur(${(1 - prog(f, 4, 20)) * 8}px)` }}>
+    <div style={{ position: "absolute", left: 112, top: 330, width: 640, opacity: prog(f, 10, 26), translate: `0 ${(1 - prog(f, 10, 28)) * 24}px` }}>
       <div style={{ fontSize: 88, fontWeight: 700, lineHeight: 1.05, letterSpacing: -2 }}>{HEAD[step.title] ?? step.title}</div>
       {step.window && <div style={{ display: "inline-block", marginTop: 34, padding: "12px 28px", background: GOLD, color: INK, borderRadius: 999, fontSize: 34, fontWeight: 700, boxShadow: "0 12px 28px rgba(255,199,44,.4)", scale: String(0.9 + 0.1 * pop(f, 14)) }}>{step.window}</div>}
     </div>
-    <svg viewBox="0 0 1000 650" style={{ position: "absolute", left: 800, top: 225, width: 1010, height: 656, overflow: "visible" }}>
-      <g transform={`translate(${(1 - prog(f, 0, 20)) * 60 - exit * 50 - drift * 18} 0)`} opacity={prog(f, 0, 12) * (1 - exit)}>
-        <g transform={`translate(520 350) scale(${1 + 0.03 * drift + camera * (old ? 0.08 : 0.06)}) translate(-520 -350)`}><CampusAction step={step} f={f} old={old} final={final} /></g>
+    <svg viewBox="0 0 1000 650" style={{ position: "absolute", left: 800, top: 220, width: 1010, height: 656, overflow: "visible" }}>
+      <g transform={`translate(500 620) scale(${1 + camera * 0.025}) translate(-500 -620)`}>
+        <CampusSet step={step} f={f} old={old} />
+        <CampusAction step={step} f={f} old={old} final={final} />
       </g>
     </svg>
     <StepSounds kind={step.kind} final={final} frames={per} />
@@ -473,6 +490,7 @@ const StepScene = ({ step, n, of, per, old }: { step: Step; n: number; of: numbe
 // student walks it.
 const MapScene = ({ title, steps, old, frames }: { title: string; steps: Step[]; old: boolean; frames: number }) => {
   const f = useCurrentFrame();
+  const accent = old ? TEAL : BLUE;
   const rows = steps.length > 6 ? 3 : 2;
   const xs = [360, 960, 1560];
   const ys = rows === 3 ? [390, 620, 850] : [470, 790];
@@ -515,26 +533,26 @@ const MapScene = ({ title, steps, old, frames }: { title: string; steps: Step[];
   const enter = prog(f, 0, 24);
   const d = pts.map((q, k) => `${k ? "L" : "M"}${q.x} ${q.y}`).join(" ");
   return (
-    <AbsoluteFill style={{ fontFamily: font, background: WHITE, transformOrigin: "50% 50%", transform: `scale(${1.025 - enter * 0.025})` }}>
+    <AbsoluteFill style={{ fontFamily: font, background: old ? MINT : WHITE, transformOrigin: "50% 50%", transform: `scale(${1.025 - enter * 0.025})` }}>
       <svg width={1920} height={1080} style={{ position: "absolute" }}>
         {Array.from({ length: 14 }).map((_, k) => (
-          <line key={k} x1={k * 150} x2={k * 150} y1={0} y2={1080} stroke="rgba(15,76,219,.07)" strokeWidth={2} />
+          <line key={k} x1={k * 150} x2={k * 150} y1={0} y2={1080} stroke={accent} strokeOpacity={0.07} strokeWidth={2} />
         ))}
         {Array.from({ length: 8 }).map((_, k) => (
-          <line key={k} y1={k * 150} y2={k * 150} x1={0} x2={1920} stroke="rgba(15,76,219,.07)" strokeWidth={2} />
+          <line key={k} y1={k * 150} y2={k * 150} x1={0} x2={1920} stroke={accent} strokeOpacity={0.07} strokeWidth={2} />
         ))}
-        <g transform="translate(1000 -40) scale(0.7)" opacity={0.28}><CampusLine c={BLUE} w={4} /></g>
+        <g transform="translate(1000 -40) scale(0.7)" opacity={0.28}><CampusLine c={accent} w={4} /></g>
         <path d={d} fill="none" stroke="#C9D8FF" strokeWidth={14} strokeLinecap="round" strokeLinejoin="round" strokeDasharray="4 28" />
-        <path d={d} fill="none" stroke={BLUE} strokeWidth={14} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={total} strokeDashoffset={total - dist} />
+        <path d={d} fill="none" stroke={accent} strokeWidth={14} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={total} strokeDashoffset={total - dist} />
       </svg>
       {steps.map((step, k) => {
         const p = pop(f, Math.max(10, stops[k] - 32));
         return (
-          <div key={k} style={{ position: "absolute", left: pts[k].x - 210, top: pts[k].y - 62, width: 420, height: 124, borderRadius: 20, background: "#fff", border: `2px solid ${k === active ? BLUE : "#B9CCF4"}`, boxShadow: "0 6px 20px rgba(15,76,219,.08)", display: "flex", alignItems: "center", gap: 18, padding: "0 22px", transform: `scale(${p})`, opacity: Math.min(1, p) }}>
+          <div key={k} style={{ position: "absolute", left: pts[k].x - 210, top: pts[k].y - 62, width: 420, height: 124, borderRadius: 20, background: "#fff", border: `2px solid ${k === active ? accent : old ? "#BBD6C6" : "#B9CCF4"}`, boxShadow: "0 6px 20px rgba(15,76,219,.08)", display: "flex", alignItems: "center", gap: 18, padding: "0 22px", transform: `scale(${p})`, opacity: Math.min(1, p) }}>
             <div style={{ flex: "none", width: 54, height: 54, borderRadius: "50%", background: GOLD, fontSize: 28, fontWeight: 700, color: INK, display: "flex", alignItems: "center", justifyContent: "center" }}>{k + 1}</div>
             <div style={{ fontSize: 26, fontWeight: 700, lineHeight: 1.25, color: INK }}>
               {HEAD[step.title] ?? step.title}
-              {step.window && <div style={{ fontSize: 22, color: BLUE }}>{step.window}</div>}
+              {step.window && <div style={{ fontSize: 22, color: accent }}>{step.window}</div>}
             </div>
           </div>
         );
@@ -546,12 +564,14 @@ const MapScene = ({ title, steps, old, frames }: { title: string; steps: Step[];
         <div style={{ fontSize: 84, fontWeight: 700, color: INK, letterSpacing: -1 }}>{title}</div>
       </div>
       <Sfx at={30} sound="promo2-rise" volume={0.25} />
+      <SceneWipe frame={f} frames={frames} />
     </AbsoluteFill>
   );
 };
 
 const Track = ({ steps, timing, old }: { steps: Step[]; timing: ReturnType<typeof enrollmentTiming>["newSteps"]; old: boolean }) => {
   const f = useCurrentFrame();
+  const accent = old ? TEAL : BLUE;
   const start = timing[0].from;
   const found = timing.findIndex((slot) => f < slot.from - start + slot.frames);
   const active = found < 0 ? steps.length - 1 : found;
@@ -570,13 +590,14 @@ const Track = ({ steps, timing, old }: { steps: Step[]; timing: ReturnType<typeo
       <div style={{ position: "absolute", left: 112, right: 112, bottom: 48, height: 80, background: "#fff", border: "1px solid #DFE7F5", borderRadius: 20, boxShadow: "0 6px 18px rgba(11,16,32,.07)", display: "flex", alignItems: "center", paddingLeft: 28 }} />
       <svg width={1920} height={1080} style={{ position: "absolute", pointerEvents: "none" }}>
         <line x1={x0} x2={x1} y1={992} y2={992} stroke="#DCE5F5" strokeWidth={5} strokeLinecap="round" />
-        <line x1={x0} x2={at(pos)} y1={992} y2={992} stroke={BLUE} strokeWidth={5} strokeLinecap="round" />
+        <line x1={x0} x2={at(pos)} y1={992} y2={992} stroke={accent} strokeWidth={5} strokeLinecap="round" />
         {steps.map((_, k) => <g key={k}>
-          {k === active && <circle cx={at(k)} cy={992} r={29} fill={BLUE} opacity={0.08} />}
-          <circle cx={at(k)} cy={992} r={20} fill={k === active ? BLUE : k < active ? GOLD : "#fff"} stroke={k <= active ? "none" : "#BACBED"} strokeWidth={2} />
+          {k === active && <circle cx={at(k)} cy={992} r={29} fill={accent} opacity={0.08} />}
+          <circle cx={at(k)} cy={992} r={20} fill={k === active ? accent : k < active ? GOLD : "#fff"} stroke={k <= active ? "none" : "#BACBED"} strokeWidth={2} />
           <text x={at(k)} y={1000} textAnchor="middle" fontSize={22} fontWeight={700} fill={k === active ? "#fff" : k < active ? INK : SOFT}>{k + 1}</text>
         </g>)}
       </svg>
+      <SceneWipe frame={local} frames={timing[active].frames} />
     </AbsoluteFill>
   );
 };
@@ -636,7 +657,7 @@ const Title = ({ frames }: { frames: number }) => {
   const f = useCurrentFrame();
   const move = enrollmentMove(f, 0, 42);
   const reveal = prog(f, 72, 96);
-  return <AbsoluteFill style={{ fontFamily: font, background: BLUE, color: "#fff", opacity: 1 - prog(f, frames - 12, frames) }}>
+  return <AbsoluteFill style={{ fontFamily: font, background: BLUE, color: "#fff" }}>
     <svg width={1920} height={1080} style={{ position: "absolute" }}>
       <circle cx={1490} cy={470} r={550} fill="#245FE2" />
       <g transform="translate(1010 120) scale(0.74)" opacity={0.9}><CampusLine c="#80A4F4" w={6} /></g>
@@ -661,6 +682,7 @@ const Title = ({ frames }: { frames: number }) => {
         {["New students / 6 steps", "Old students / 9 steps"].map((text, i) => <div key={text} style={{ borderLeft: `7px solid ${GOLD}`, padding: "18px 24px", borderRadius: 14, background: "#1741AC", fontSize: 32, fontWeight: 700, opacity: prog(f, 94 + i * 12, 110 + i * 12), translate: `${(1 - prog(f, 94 + i * 12, 110 + i * 12)) * -30}px 0` }}>{text}</div>)}
       </div>
     </div>
+    <SceneWipe frame={f} frames={frames} />
   </AbsoluteFill>;
 };
 
@@ -686,7 +708,7 @@ const CampusLine = ({ c = "#fff", w = 5 }: { c?: string; w?: number }) => (
   </g>
 );
 
-const Closing = () => {
+const Closing = ({ frames }: { frames: number }) => {
   const f = useCurrentFrame();
   const col = (title: string, steps: Step[], from: number) => {
     const t = prog(f, from + 76, from + 100);
@@ -719,6 +741,7 @@ const Closing = () => {
         {col("New students", NEW, 14)}
         {col("Old students", OLD, 34)}
       </div>
+      <SceneWipe frame={f} frames={frames} />
     </AbsoluteFill>
   );
 };
@@ -762,7 +785,7 @@ export const EnrollmentStepsDemo = ({ voice }: { voice: VoiceClips }) => {
         <Track steps={OLD} timing={timing.oldSteps} old />
       </Sequence>
       <Sequence name="Enrollment recap" from={timing.close.from} durationInFrames={timing.close.frames}>
-        <Closing />
+        <Closing frames={timing.close.frames} />
       </Sequence>
     </AbsoluteFill>
   );
