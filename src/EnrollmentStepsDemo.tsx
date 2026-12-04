@@ -96,6 +96,7 @@ const Person = ({
   walk?: boolean | number; wave?: boolean | number; flip?: boolean; headset?: boolean; staff?: boolean; happy?: boolean; hold?: boolean; reach?: number; look?: number; nod?: number;
 }) => {
   const isStaff = staff || headset;
+  const female = isStaff ? shirt === 1 : skin % 3 === 2;
   const id = useId().replace(/\W/g, "");
   const step = Math.sin(f / 5) * Number(walk);
   const bob = -Math.abs(step) * 4 - Math.sin(f / 28 + skin) * 0.75 * (1 - Number(walk));
@@ -133,16 +134,24 @@ const Person = ({
         // Compensate hip rotation and body bob so the supporting sole stays grounded.
         const ground = 142 * (1 - Math.cos(angle * Math.PI / 180)) - bob - lift;
         return <g key={d} transform={`translate(${d * 22} ${-142 + ground}) rotate(${angle})`}>
-          <path d="M-14 -5 H14 L12 126 H-12Z" fill={isStaff ? "#253655" : d < 0 ? "#526C43" : "#627E50"} stroke={EDGE} strokeWidth={2.5} />
-          {!isStaff && [-6, 0, 6].map((px) => <path key={px} d={`M${px} 3 V119`} stroke="#314F34" strokeWidth={1} opacity={0.3} />)}
+          {female ? <>
+            <path d="M-11 -5 H11 L9 126 H-9Z" fill={`url(#skin${id})`} stroke={EDGE} strokeWidth={2.5} />
+            {!isStaff && <path d="M-10 84 H10 L9.5 124 H-9.5Z" fill="#F4F7F2" stroke={EDGE} strokeWidth={2} />}
+            {!isStaff && <path d="M-10 90 H10" stroke="#9FB89A" strokeWidth={2} />}
+          </> : <path d="M-14 -5 H14 L12 126 H-12Z" fill={isStaff ? "#253655" : d < 0 ? "#526C43" : "#627E50"} stroke={EDGE} strokeWidth={2.5} />}
+          {!isStaff && !female && [-6, 0, 6].map((px) => <path key={px} d={`M${px} 3 V119`} stroke="#314F34" strokeWidth={1} opacity={0.3} />)}
           <path d={`M-12 125 Q0 121 12 125 L${d > 0 ? 23 : 17} 133 Q26 139 19 142 H-18 Q-23 139 -20 132Z`} fill="#252A34" stroke={EDGE} strokeWidth={2.5} strokeLinejoin="round" />
           <path d="M-17 139 H19 M-5 130 H7" stroke="#67707C" strokeWidth={2} strokeLinecap="round" />
         </g>;
       })}
+      {female && <g>
+        <path d={`M-33 -152 L33 -152 L${52 + step * 3} -64 Q0 -52 ${-52 + step * 3} -64Z`} fill={isStaff ? "#253655" : "#5D7A4C"} stroke={EDGE} strokeWidth={2.5} strokeLinejoin="round" />
+        <path d={`M-18 -150 L${-27 + step * 2} -60 M0 -150 V-55 M18 -150 L${27 + step * 2} -60`} stroke="#000" strokeWidth={1.5} opacity={0.22} />
+      </g>}
       {/* torso: base, shade, edge */}
       <g>
         <path d="M-11 -265 V-238 Q0 -229 11 -238 V-265Z" fill={sk} stroke={EDGE} strokeWidth={2.5} />
-        <path d="M-17 -246 L-39 -237 Q-45 -232 -43 -215 L-35 -155 L-37 -143 Q0 -136 37 -143 L35 -155 L43 -215 Q45 -232 39 -237 L17 -246Z" fill={`url(#cloth${id})`} stroke={EDGE} strokeWidth={2.5} strokeLinejoin="round" />
+        <path d={female ? "M-17 -246 L-35 -238 Q-40 -232 -38 -215 L-32 -176 Q-29 -160 -31 -148 Q0 -142 31 -148 Q29 -160 32 -176 L38 -215 Q40 -232 35 -238 L17 -246Z" : "M-17 -246 L-39 -237 Q-45 -232 -43 -215 L-35 -155 L-37 -143 Q0 -136 37 -143 L35 -155 L43 -215 Q45 -232 39 -237 L17 -246Z"} fill={`url(#cloth${id})`} stroke={EDGE} strokeWidth={2.5} strokeLinejoin="round" />
         <path d="M28 -213 L25 -157 M-29 -162 L-18 -158" stroke={shade} strokeWidth={2} opacity={0.5} strokeLinecap="round" />
         <path d="M0 -232 V-145" stroke={isStaff ? shade : "#91AF86"} strokeWidth={1.5} />
         {[-216, -199, -157].map((cy) => <circle key={cy} cx={4} cy={cy} r={1.5} fill={isStaff ? shade : "#75936C"} />)}
@@ -154,6 +163,10 @@ const Person = ({
           <rect x={-9} y={-181} width={18} height={24} rx={2} fill="#F6F6ED" stroke="#536657" strokeWidth={1.5} />
           <circle cy={-174} r={3} fill="#A4ABA4" />
           <path d="M-4 -167 H4 M-4 -164 H2" stroke="#98A498" strokeWidth={1.5} strokeLinecap="round" />
+        </g>}
+        {female && <g transform="translate(0 -238)">
+          <path d="M0 0 L-14 -8 L-14 8Z M0 0 L14 -8 L14 8Z" fill={GOLD} stroke={EDGE} strokeWidth={2} strokeLinejoin="round" />
+          <circle r={4} fill="#C9951A" stroke={EDGE} strokeWidth={1.5} />
         </g>}
         {isStaff ? (
           <g transform="translate(0 -43)">
@@ -167,7 +180,7 @@ const Person = ({
       <Arm x={40} a={hold ? -48 : -12 - step * 18 - reach * 48 + (-108 + step * 18) * Number(wave)} b={hold ? -50 : -12 - reach * 36 - 23 * Number(wave) + wv} cloth={cloth} shade={shade} skin={sk} short={!isStaff} />
       {/* head */}
       <g transform={`rotate(${Math.sin(f / 34 + skin) * 0.8 + Number(wave) * -3 + look * 3 + nod * 5} 0 -292) translate(0 -292) scale(0.64) translate(0 262)`}>
-      {style === 2 && !isStaff && <path d="M-72 -261 Q-77 -328 -12 -334 Q67 -340 73 -271 L77 -207 Q59 -190 40 -205 L-43 -205 Q-66 -192 -78 -210Z" fill={hair} stroke={EDGE} strokeWidth={4} />}
+      {style === 2 && !isStaff && <path d="M-72 -261 Q-77 -328 -12 -334 Q67 -340 73 -271 L80 -172 Q60 -152 38 -172 L-40 -172 Q-62 -152 -82 -174Z" fill={hair} stroke={EDGE} strokeWidth={4} />}
       {isStaff && style === 2 && <circle cx={48} cy={-316} r={29} fill={hair} stroke={EDGE} strokeWidth={3.5} />}
       <circle cx={-62} cy={-258} r={13} fill={sk} stroke={EDGE} strokeWidth={4} />
       <circle cx={62} cy={-258} r={13} fill={sk} stroke={EDGE} strokeWidth={4} />
@@ -182,7 +195,7 @@ const Person = ({
       {style === 1 && !isStaff && <path d="M-65 -254 L-67 -288 Q-64 -333 -12 -335 Q40 -339 62 -305 L65 -258 L53 -265 L47 -294 Q19 -275 -12 -282 L-29 -292 Q-39 -272 -53 -266 L-54 -253Z" fill={hair} stroke={EDGE} strokeWidth={3.5} />}
       {style === 2 && !isStaff && <g>
         <path d="M-65 -266 C-73 -314 -39 -334 0 -330 C42 -335 71 -309 65 -266 L52 -275 L39 -292 Q20 -274 2 -279 L12 -297 Q-14 -278 -45 -278 L-55 -264Z" fill={hair} stroke={EDGE} strokeWidth={3.5} strokeLinejoin="round" />
-        <path d="M46 -290 L59 -283" stroke={GOLD} strokeWidth={6} strokeLinecap="round" />
+        <g transform="translate(54 -292) rotate(-18)"><path d="M0 0 L-17 -10 L-17 10Z M0 0 L17 -10 L17 10Z" fill={GOLD} stroke={EDGE} strokeWidth={2.5} strokeLinejoin="round" /><circle r={4.5} fill="#C9951A" /></g>
       </g>}
       {isStaff && style === 2 && <g>
         <path d="M-65 -254 L-67 -287 Q-64 -332 -12 -335 Q40 -339 62 -305 L65 -258 L53 -265 L47 -294 Q19 -275 -12 -282 L-29 -292 Q-39 -272 -53 -266 L-54 -253Z" fill={hair} stroke={EDGE} strokeWidth={3.5} strokeLinejoin="round" />
@@ -192,15 +205,16 @@ const Person = ({
       {/* face */}
       {[-24, 24].map((cx) => (
         <g key={cx} transform={`translate(${look * 3} 0)`}>
-          <ellipse cx={cx} cy={-256} rx={6.5} ry={(happy ? 7 : 9) * blink} fill="#35271F" />
+          <ellipse cx={cx} cy={-256} rx={6.5} ry={((happy ? 7 : 9) + (female ? 1.5 : 0)) * blink} fill="#35271F" />
           <circle cx={cx - 1.5} cy={-259} r={1.8} fill="#fff" opacity={blink > 0.5 ? 1 : 0} />
+          {female && <path d={`M${cx + (cx < 0 ? -6 : 6)} -260 L${cx + (cx < 0 ? -12 : 12)} -265 M${cx + (cx < 0 ? -6 : 6)} -254 L${cx + (cx < 0 ? -12 : 12)} -256`} stroke="#35271F" strokeWidth={2.6} strokeLinecap="round" opacity={blink > 0.5 ? 1 : 0} />}
           <path d={`M${cx - 10} -281 Q${cx} -286 ${cx + 10} -281`} stroke={hair} strokeWidth={3} fill="none" strokeLinecap="round" />
         </g>
       ))}
-      <ellipse cx={-40} cy={-237} rx={9} ry={5} fill="#EF897E" opacity={0.1} />
-      <ellipse cx={40} cy={-237} rx={9} ry={5} fill="#EF897E" opacity={0.1} />
+      <ellipse cx={-40} cy={-237} rx={9} ry={5} fill="#EF897E" opacity={female ? 0.22 : 0.1} />
+      <ellipse cx={40} cy={-237} rx={9} ry={5} fill="#EF897E" opacity={female ? 0.22 : 0.1} />
       <path d="M-2 -243 Q3 -238 6 -242" stroke={skShade} strokeWidth={2.5} fill="none" strokeLinecap="round" />
-      {happy ? <path d="M-11 -231 Q0 -227 11 -231 Q6 -217 0 -218 Q-6 -217 -11 -231Z" fill="#683B3B" stroke={EDGE} strokeWidth={2.5} strokeLinejoin="round" /> : <path d="M-11 -230 Q0 -220 11 -230" stroke="#0B1020" strokeWidth={3} fill="none" strokeLinecap="round" />}
+      {happy ? <path d="M-11 -231 Q0 -227 11 -231 Q6 -217 0 -218 Q-6 -217 -11 -231Z" fill="#683B3B" stroke={EDGE} strokeWidth={2.5} strokeLinejoin="round" /> : <path d="M-11 -230 Q0 -220 11 -230" stroke={female ? "#A04E50" : "#0B1020"} strokeWidth={3} fill="none" strokeLinecap="round" />}
       {headset && (
         <g>
           <path d="M-66 -262 A66 66 0 0 1 66 -262" stroke={BLUE} strokeWidth={8} fill="none" strokeLinecap="round" />
@@ -227,13 +241,13 @@ export const EnrollmentCharacterSheet = () => {
     <AbsoluteFill style={{ background: WHITE, fontFamily: font }}>
       <svg width={1920} height={1080}>
         <text x={100} y={92} fontSize={48} fontWeight={700} fill={INK}>DTC campus characters</text>
-        <text x={100} y={136} fontSize={25} fill={SOFT}>Mint uniforms · striped green trousers · black shoes · school IDs</text>
+        <text x={100} y={136} fontSize={25} fill={SOFT}>Mint uniforms · green trousers or pleated skirt · black shoes · school IDs</text>
         {["Neutral", "Walking", "Waving", "Happy / mirrored"].map((label, i) => (
           <text key={label} x={450 + i * 400} y={206} textAnchor="middle" fontSize={28} fill={BLUE} fontWeight={700}>{label}</text>
         ))}
         {[0, 2].map((skin, row) => (
           <g key={skin}>
-            <text x={100} y={380 + row * 430} fontSize={26} fill={INK} fontWeight={700}>{row === 0 ? "Side part" : "Soft bob"}</text>
+            <text x={100} y={380 + row * 430} fontSize={26} fill={INK} fontWeight={700}>{row === 0 ? "Boy · side part" : "Girl · soft bob"}</text>
             <text x={100} y={416 + row * 430} fontSize={22} fill={SOFT}>Mint uniform</text>
             <path d={`M320 ${585 + row * 430} H1800`} stroke="#D6E0F4" strokeWidth={2} />
             <Person x={450} y={580 + row * 430} s={0.85} f={f} skin={skin} shirt={row} />
