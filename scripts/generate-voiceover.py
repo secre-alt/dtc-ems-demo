@@ -6,7 +6,7 @@
 #
 # The words, voice and model are in src/config/voiceover.json. The lines sent
 # to ElevenLabs are only the ones in that file. A line is made again only when
-# its words, the voice or the model change, which saves credits.
+# its words, delivery direction, voice or model change, which saves credits.
 import json
 import os
 import sys
@@ -42,7 +42,8 @@ def main():
     if MANIFEST.exists():
         old = json.loads(MANIFEST.read_text(encoding="utf-8"))["lines"]
     client = ElevenLabs(api_key=key)
-    done = {}
+    # Keep playable clips in the manifest if regeneration stops partway through.
+    done = {name: old[name] for name in config["lines"] if name in old}
 
     def save():
         MANIFEST.write_text(json.dumps({"lines": done}, indent=2), encoding="utf-8")
@@ -50,15 +51,21 @@ def main():
     for name, text in config["lines"].items():
         file = f"{name}.mp3"
         made = {"text": text, "voice": voice, "model": model}
+        direction = next((value for prefix, value in config.get("directions", {}).items()
+                          if name.startswith(prefix)), "")
+        if direction:
+            made["direction"] = direction
         before = old.get(name)
-        if before and all(before.get(k) == v for k, v in made.items()) and (OUT / file).exists():
+        if (before and all(before.get(k) == v for k, v in made.items())
+                and before.get("direction", "") == direction and (OUT / file).exists()):
             done[name] = before
             continue
         print(f"Speaking: {name}")
         try:
             audio = b"".join(
                 client.text_to_speech.convert(
-                    text=text, voice_id=voice, model_id=model, output_format=FORMAT
+                    text=f"{direction} {text}" if direction else text,
+                    voice_id=voice, model_id=model, output_format=FORMAT
                 )
             )
         except Exception as error:
@@ -74,4 +81,5 @@ def main():
     print(f"Voiceover ready: {len(done)} lines in {OUT.relative_to(ROOT)}")
 
 
-main()
+if __name__ == "__main__":
+    main()

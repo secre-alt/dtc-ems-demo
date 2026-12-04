@@ -48,7 +48,7 @@ const NEW: Step[] = [
   { title: "Releasing of official study loads", window: "Window 3", icon: "Check", kind: "release" },
 ];
 const OLD: Step[] = [
-  { title: "Submission of clearance", window: "Window 2", icon: "Request", kind: "clearance" },
+  { title: "Verification of clearance", window: "Window 2", icon: "Check", kind: "clearance" },
   { title: "Releasing of grades", icon: "Check", kind: "release" },
   { title: "Payment", window: "Window 1", icon: "Pay", kind: "pay" },
   { title: "Clinic · Medical screening", icon: "People", kind: "clinic" },
@@ -291,7 +291,7 @@ const HEAD: Record<string, string> = {
   "Copying of study loads": "Copy study loads",
   "Submission & encoding of study loads": "Submit & encode",
   "Releasing of official study loads": "Official study loads",
-  "Submission of clearance": "Submit clearance",
+  "Verification of clearance": "Verify your clearance",
   "Releasing of grades": "Get your grades",
   "Evaluation of grades": "Grades evaluated",
   "Academic advising": "Academic advising",
@@ -306,7 +306,7 @@ const ACTION: Record<Kind, { lead: string; result: string }> = {
   release: { lead: "Pick up your documents.", result: "Documents released" },
   advise: { lead: "Plan your subjects together.", result: "Academic advising" },
   grades: { lead: "Have your grades evaluated.", result: "Grades evaluated" },
-  clearance: { lead: "Bring your clearance first.", result: "Clearance submitted" },
+  clearance: { lead: "Have your clearance verified.", result: "Clearance verified" },
 };
 
 const CampusAction = ({ step, f, old, final }: { step: Step; f: number; old: boolean; final: boolean }) => {
@@ -402,7 +402,7 @@ const CampusAction = ({ step, f, old, final }: { step: Step; f: number; old: boo
           <rect x={-70} y={-250} width={140} height={50} rx={16} fill={GOLD} />
           <text x={-145} y={-145} fontSize={28} fontWeight={700} fill={BLUE}>{step.kind === "grades" ? "GRADES" : step.kind === "clearance" ? "CLEARANCE" : "REQUIREMENTS"}</text>
           {[0, 1, 2].map((i) => <g key={i}><rect x={-140} y={-80 + i * 90} width={200} height={16} rx={8} fill="#D5E1FC" /><Check x={120} y={-70 + i * 90} p={pop(f, 30 + i * 18) * 0.55} /></g>)}
-          {step.kind === "clearance" && <g transform={`translate(0 ${170 - (1 - prog(f, 62, 78)) * 90}) rotate(-10)`} opacity={prog(f, 62, 70)}><rect x={-150} y={-36} width={300} height={72} rx={10} fill={GOLD} /><text y={12} textAnchor="middle" fontSize={32} fontWeight={700} fill={INK}>SUBMITTED</text></g>}
+          {step.kind === "clearance" && <g transform={`translate(0 ${170 - (1 - prog(f, 62, 78)) * 90}) rotate(-10)`} opacity={prog(f, 62, 70)}><rect x={-150} y={-36} width={300} height={72} rx={10} fill={GOLD} /><text y={12} textAnchor="middle" fontSize={32} fontWeight={700} fill={INK}>VERIFIED</text></g>}
         </g>
         {student(170, 620, 0.72)}
         <g opacity={1 - prog(f, 28, 44)}><Doc x={240 + t * 220} y={420 - t * 80} s={1.3} /></g>
