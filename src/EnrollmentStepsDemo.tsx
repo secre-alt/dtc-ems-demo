@@ -146,8 +146,8 @@ const Person = ({
         </g>;
       })}
       {female && <g>
-        <path d={`M-33 -152 L33 -152 L${52 + step * 3} -64 Q0 -52 ${-52 + step * 3} -64Z`} fill={isStaff ? "#253655" : "#5D7A4C"} stroke={EDGE} strokeWidth={2.5} strokeLinejoin="round" />
-        <path d={`M-18 -150 L${-27 + step * 2} -60 M0 -150 V-55 M18 -150 L${27 + step * 2} -60`} stroke="#000" strokeWidth={1.5} opacity={0.22} />
+        <path d={`M-33 -152 L33 -152 L${56 + step * 3} -44 Q0 -32 ${-56 + step * 3} -44Z`} fill={isStaff ? "#253655" : "#5D7A4C"} stroke={EDGE} strokeWidth={2.5} strokeLinejoin="round" />
+        <path d={`M-18 -150 L${-29 + step * 2} -40 M0 -150 V-35 M18 -150 L${29 + step * 2} -40`} stroke="#000" strokeWidth={1.5} opacity={0.22} />
       </g>}
       {/* torso: base, shade, edge */}
       <g>
