@@ -16,6 +16,7 @@ import {
 } from "remotion";
 import { enrollmentTiming } from "./config/enrollment-timing";
 import { clamp, font } from "./components/flow/shared";
+import { OPENING, Opening } from "./components/promo/Opening";
 import { IconName, LOGO, Sfx } from "./components/promo2/ui";
 import {
   VoiceClips,
@@ -57,7 +58,17 @@ const OLD: Step[] = [
   { title: "Releasing of official study loads", window: "Window 3", icon: "Check", kind: "release" },
 ];
 
-export const STEPS_TOTAL = enrollmentTiming({}).total;
+const TITLE = 210;
+const NEW_PER = 165;
+const OLD_PER = 165;
+const CLOSE = 210;
+const MAP = 120;
+const MAP_NEW_AT = TITLE;
+const NEW_AT = MAP_NEW_AT + MAP;
+const MAP_OLD_AT = NEW_AT + NEW.length * NEW_PER;
+const OLD_AT = MAP_OLD_AT + MAP;
+const CLOSE_AT = OLD_AT + OLD.length * OLD_PER;
+export const STEPS_TOTAL = CLOSE_AT + CLOSE;
 
 const ease = Easing.bezier(0.2, 0.8, 0.2, 1);
 const prog = (f: number, from: number, to: number) =>
@@ -530,12 +541,12 @@ const BlueBackdrop = ({ floor = true }: { floor?: boolean }) => {
   );
 };
 
-const Title = ({ frames }: { frames: number }) => {
+const Title = () => {
   const f = useCurrentFrame();
   const t = prog(f, 0, 30);
   const a = prog(f, 40, 70);
   const b = prog(f, 58, 88);
-  const out = prog(f, frames - 14, frames);
+  const out = prog(f, TITLE - 14, TITLE);
   const chip = (text: string, pp: number) => (
     <div style={{ padding: "20px 44px", fontSize: 40, fontWeight: 700, borderRadius: 999, background: GOLD, color: INK, opacity: pp, translate: `0 ${(1 - pp) * 24}px`, boxShadow: "0 12px 30px rgba(11,16,32,.25)" }}>{text}</div>
   );
@@ -543,8 +554,8 @@ const Title = ({ frames }: { frames: number }) => {
     <AbsoluteFill style={{ fontFamily: font, opacity: 1 - out }}>
       <BlueBackdrop />
       <svg width={1920} height={1080} style={{ position: "absolute" }}>
-        <Person x={170 + (1 - prog(f, 20, 70)) * -300} y={990} s={0.85} f={f} skin={0} shirt={0} walk={1 - prog(f, 50, 70)} wave={prog(f, 70, 90)} />
-        <Person x={1750 + (1 - prog(f, 30, 80)) * 300} y={990} s={0.85} f={f} skin={2} shirt={1} walk={1 - prog(f, 60, 80)} wave={prog(f, 80, 100)} flip />
+        <Person x={170 + (1 - prog(f, 20, 70)) * -300} y={990} s={0.85} f={f} skin={0} shirt={0} walk={f < 70} wave={f >= 70} />
+        <Person x={1750 + (1 - prog(f, 30, 80)) * 300} y={990} s={0.85} f={f} skin={2} shirt={1} walk={f < 80} wave={f >= 80} flip />
       </svg>
       <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", textAlign: "center", top: -150 }}>
         <div style={{ opacity: t, transform: `scale(${0.8 + t * 0.2})`, background: "#fff", borderRadius: "50%", padding: 14, boxShadow: "0 16px 40px rgba(11,16,32,.3)" }}>
