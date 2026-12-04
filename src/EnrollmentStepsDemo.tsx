@@ -617,8 +617,8 @@ const Title = ({ frames }: { frames: number }) => {
       <path d="M100 900 H1820" stroke={GOLD} strokeWidth={5} />
       <Person x={1320 + (1 - prog(f, 0, 42)) * 250} y={925} s={1.28} f={f} skin={0} shirt={0} walk={1 - prog(f, 22, 42)} hold />
       <g opacity={reveal}>
-        <path d="M1510 720 Q1610 700 1630 580 Q1650 490 1780 490" fill="none" stroke={GOLD} strokeWidth={10} strokeDasharray={500} strokeDashoffset={500 * (1 - reveal)} strokeLinecap="round" />
-        <circle cx={1780} cy={490} r={18} fill={GOLD} />
+        <path d="M1530 612 Q1560 500 1452 420" fill="none" stroke={GOLD} strokeWidth={10} strokeDasharray={300} strokeDashoffset={300 * (1 - reveal)} strokeLinecap="round" />
+        <path d="M1452 420 l10.6 32.3 M1452 420 l34 1.1" fill="none" stroke={GOLD} strokeWidth={10} strokeLinecap="round" opacity={prog(f, 90, 100)} />
       </g>
     </svg>
     <div style={{ position: "absolute", left: 110, top: 80, display: "flex", alignItems: "center", gap: 22 }}>
