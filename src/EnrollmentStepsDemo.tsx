@@ -498,9 +498,9 @@ const MapScene = ({ title, steps, old }: { title: string; steps: Step[]; old: bo
         {Array.from({ length: 8 }).map((_, k) => (
           <line key={k} y1={k * 150} y2={k * 150} x1={0} x2={1920} stroke="rgba(15,76,219,.07)" strokeWidth={2} />
         ))}
+        <g transform="translate(1000 -40) scale(0.7)" opacity={0.28}><CampusLine c={BLUE} w={4} /></g>
         <path d={d} fill="none" stroke="#C9D8FF" strokeWidth={14} strokeLinecap="round" strokeLinejoin="round" strokeDasharray="4 28" />
         <path d={d} fill="none" stroke={BLUE} strokeWidth={14} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={total} strokeDashoffset={total - dist} />
-        <Person x={pos.x} y={pos.y + 156} s={0.28} f={f} walk={t > 0 && t < 1} skin={old ? 2 : 0} shirt={old ? 1 : 0} />
       </svg>
       {steps.map((step, k) => {
         const p = pop(f, 10 + (reach[k] / total) * 80);
@@ -514,6 +514,9 @@ const MapScene = ({ title, steps, old }: { title: string; steps: Step[]; old: bo
           </div>
         );
       })}
+      <svg width={1920} height={1080} style={{ position: "absolute" }}>
+        <Person x={pos.x} y={pos.y + 156} s={0.28} f={f} walk={t > 0 && t < 1} skin={old ? 2 : 0} shirt={old ? 1 : 0} />
+      </svg>
       <div style={{ position: "absolute", left: 120, top: 70, opacity: enter, translate: `0 ${(1 - enter) * 20}px` }}>
         <div style={{ fontSize: 84, fontWeight: 700, color: INK, letterSpacing: -1 }}>{title}</div>
       </div>
@@ -610,7 +613,7 @@ const Title = ({ frames }: { frames: number }) => {
   return <AbsoluteFill style={{ fontFamily: font, background: BLUE, color: "#fff", opacity: 1 - prog(f, frames - 12, frames) }}>
     <svg width={1920} height={1080} style={{ position: "absolute" }}>
       <circle cx={1490} cy={470} r={550} fill="#245FE2" />
-      <path d="M1060 580 V370 L1430 190 L1800 370 V580 M1130 580 V405 H1730 V580" fill="none" stroke="#80A4F4" strokeWidth={8} strokeLinejoin="round" />
+      <g transform="translate(1010 120) scale(0.74)" opacity={0.9}><CampusLine c="#80A4F4" w={6} /></g>
       <path d="M100 900 H1820" stroke={GOLD} strokeWidth={5} />
       <Person x={1320 + (1 - prog(f, 0, 42)) * 250} y={925} s={1.28} f={f} skin={0} shirt={0} walk={1 - prog(f, 22, 42)} hold />
       <g opacity={reveal}>
@@ -635,6 +638,28 @@ const Title = ({ frames }: { frames: number }) => {
   </AbsoluteFill>;
 };
 
+// Line-art version of the school building (outline only, stroke colour set by caller).
+const CampusLine = ({ c = "#fff", w = 5 }: { c?: string; w?: number }) => (
+  <g fill="none" stroke={c} strokeWidth={w} strokeLinejoin="round" strokeLinecap="round">
+    <path d="M140 383 V255 H888 M888 255 V122 L150 176 V255" />
+    <path d="M170 152 L532 92 L546 106 L196 168 Z" />
+    <path d="M128 254 H888" />
+    {[170, 290, 410, 530].map((x) => <rect key={x} x={x} y={188} width={104} height={58} />)}
+    {[160, 290, 420].map((x) => <rect key={x} x={x} y={270} width={112} height={96} />)}
+    <rect x={545} y={262} width={68} height={116} />
+    <rect x={625} y={120} width={66} height={263} />
+    {[640, 655, 670].map((x) => <path key={x} d={`M${x} 120 V383`} strokeWidth={w * 0.4} />)}
+    <path d="M520 170 L540 170 L565 382 L546 382 Z" />
+    <circle cx={786} cy={196} r={62} />
+    <circle cx={786} cy={196} r={46} />
+    <path d="M744 206 Q766 168 790 200 Q808 176 828 206" />
+    {[0, 1, 2, 3, 4].map((k) => <path key={k} d={`M${700 + k * 14} ${386 - k * 14} H810 M${700 + k * 14} ${372 - k * 14} H810`} strokeWidth={w * 0.6} />)}
+    <path d="M110 372 H640" />
+    {Array.from({ length: 22 }).map((_, k) => <path key={k} d={`M${116 + k * 24} 372 V386`} strokeWidth={w * 0.5} />)}
+    <path d="M60 396 H1060" />
+  </g>
+);
+
 const Closing = () => {
   const f = useCurrentFrame();
   const col = (title: string, steps: Step[], from: number) => {
@@ -652,6 +677,7 @@ const Closing = () => {
   return (
     <AbsoluteFill style={{ fontFamily: font }}>
       <BlueBackdrop />
+      <svg viewBox="0 0 1120 440" style={{ position: "absolute", left: 360, top: 462, width: 1200, height: 471, opacity: prog(f, 40, 80), translate: `0 ${(1 - prog(f, 40, 90)) * 60}px` }}><CampusLine c="#BFD2FF" w={4} /></svg>
       <svg width={1920} height={1080} style={{ position: "absolute" }}>
         <Person x={300} y={1028} s={0.5} f={f} skin={0} shirt={0} wave={prog(f, 0, 16) * (1 - prog(f, 44, 76))} happy />
         <Person x={1620} y={1028} s={0.44} f={f} skin={2} shirt={1} wave={prog(f, 6, 22) * (1 - prog(f, 50, 82))} happy flip />
