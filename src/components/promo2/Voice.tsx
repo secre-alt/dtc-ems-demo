@@ -2,7 +2,8 @@
 // clips are made by scripts/generate-voiceover.py; without them the video
 // plays with music and effects only.
 import { Audio } from "@remotion/media";
-import { Sequence, interpolate, staticFile } from "remotion";
+import { interpolate, staticFile } from "remotion";
+import { Seq } from "../../lib/timescale";
 import { FPS, clamp } from "../flow/shared";
 
 const FOLDER = "assets/voiceover";
@@ -73,7 +74,7 @@ export const Voiceover = ({
 }) => (
   <>
     {lines.map((line) => (
-      <Sequence
+      <Seq
         key={`${line.key}-${line.from}`}
         from={line.from}
         durationInFrames={line.frames}
@@ -83,7 +84,7 @@ export const Voiceover = ({
           src={staticFile(`${folder}/${line.file}`)}
           playbackRate={line.rate}
         />
-      </Sequence>
+      </Seq>
     ))}
   </>
 );

@@ -4,13 +4,13 @@ import { Audio } from "@remotion/media";
 import {
   AbsoluteFill,
   Easing,
-  Sequence,
   interpolate,
   staticFile,
   useCurrentFrame,
 } from "remotion";
 import { theme } from "../../config/theme";
 import { clamp, ease } from "../flow/shared";
+import { Seq } from "../../lib/timescale";
 
 export const INK = "#0B1020";
 export const SOFT_INK = "#46546F";
@@ -282,10 +282,10 @@ export const Sfx = ({
   sound: keyof typeof LENGTH;
   volume?: number;
 }) => (
-  <Sequence from={at} durationInFrames={LENGTH[sound]} layout="none">
+  <Seq from={at} durationInFrames={LENGTH[sound]} layout="none">
     <Audio
       src={staticFile(`assets/audio/${sound}.wav`)}
       volume={volume * LEVEL}
     />
-  </Sequence>
+  </Seq>
 );

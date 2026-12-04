@@ -6,6 +6,7 @@ import {
 import {
   EnrollmentCharacterSheet,
   EnrollmentStepsDemo,
+  STEPS_FPS,
   STEPS_TOTAL,
   stepsMetadata,
 } from "./EnrollmentStepsDemo";
@@ -42,7 +43,7 @@ export const MyComposition = () => {
         defaultProps={{ voice: {} }}
         calculateMetadata={stepsMetadata}
         durationInFrames={STEPS_TOTAL}
-        fps={30}
+        fps={STEPS_FPS}
         width={1920}
         height={1080}
       />

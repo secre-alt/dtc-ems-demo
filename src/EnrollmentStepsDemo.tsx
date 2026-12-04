@@ -9,11 +9,10 @@ import {
   CalculateMetadataFunction,
   Easing,
   Img,
-  Sequence,
   interpolate,
   staticFile,
-  useCurrentFrame,
 } from "remotion";
+import { Seq, TimeScaleContext, useFrame } from "./lib/timescale";
 import { enrollmentMusicMix } from "./config/enrollment-music";
 import { enrollmentMapStops, enrollmentTiming } from "./config/enrollment-timing";
 import { enrollmentHand, enrollmentMove, enrollmentWipe } from "./config/enrollment-motion";
@@ -61,7 +60,10 @@ const OLD: Step[] = [
   { title: "Releasing of official study loads", window: "Window 3", icon: "Check", kind: "release" },
 ];
 
-export const STEPS_TOTAL = enrollmentTiming({}).total;
+// Everything is timed in 30 fps frames and rendered at 60 fps for smoother motion.
+export const STEPS_FPS = 60;
+const SCALE = STEPS_FPS / 30;
+export const STEPS_TOTAL = enrollmentTiming({}).total * SCALE;
 
 const ease = Easing.bezier(0.2, 0.8, 0.2, 1);
 const prog = (f: number, from: number, to: number) =>
@@ -243,7 +245,7 @@ const Person = ({
 };
 
 export const EnrollmentCharacterSheet = () => {
-  const f = useCurrentFrame();
+  const f = useFrame();
   return (
     <AbsoluteFill style={{ background: WHITE, fontFamily: font }}>
       <svg width={1920} height={1080}>
@@ -452,7 +454,7 @@ const StepSounds = ({ kind, final, frames }: { kind: Kind; final: boolean; frame
     <Sfx at={88} sound="promo2-air" volume={0.1} />
   </>}
   {kind === "copy" && [56, 68, 80].map((at) => <Sfx key={at} at={at} sound="promo2-air" volume={0.09} />)}
-  {kind === "submit" && Array.from({ length: 8 }, (_, i) => <Sequence key={i} from={38 + i * 6} durationInFrames={4} layout="none"><Audio src={staticFile(`assets/audio/key-${i % 4 + 1}.wav`)} volume={0.1} /></Sequence>)}
+  {kind === "submit" && Array.from({ length: 8 }, (_, i) => <Seq key={i} from={38 + i * 6} durationInFrames={4} layout="none"><Audio src={staticFile(`assets/audio/key-${i % 4 + 1}.wav`)} volume={0.1} /></Seq>)}
   {(kind === "verify" || kind === "grades") && [43, 61, 79].map((at) => <Sfx key={at} at={at} sound="click" volume={0.11} />)}
   {kind === "clearance" && <Sfx at={76} sound="click" volume={0.11} />}
   {kind === "advise" && [30, 58].map((at) => <Sfx key={at} at={at} sound="promo2-pop" volume={0.1} />)}
@@ -462,7 +464,7 @@ const StepSounds = ({ kind, final, frames }: { kind: Kind; final: boolean; frame
 </>;
 
 const StepScene = ({ step, n, of, per, old }: { step: Step; n: number; of: number; per: number; old: boolean }) => {
-  const f = useCurrentFrame();
+  const f = useFrame();
   const final = n === of;
   const camera = enrollmentMove(f, 24, per - 24).progress;
   const accent = old ? TEAL : BLUE;
@@ -489,7 +491,7 @@ const StepScene = ({ step, n, of, per, old }: { step: Step; n: number; of: numbe
 // A top-down campus map: the path through the posted steps, drawn as a
 // student walks it.
 const MapScene = ({ title, steps, old, frames }: { title: string; steps: Step[]; old: boolean; frames: number }) => {
-  const f = useCurrentFrame();
+  const f = useFrame();
   const accent = old ? TEAL : BLUE;
   const rows = steps.length > 6 ? 3 : 2;
   const xs = [360, 960, 1560];
@@ -570,7 +572,7 @@ const MapScene = ({ title, steps, old, frames }: { title: string; steps: Step[];
 };
 
 const Track = ({ steps, timing, old }: { steps: Step[]; timing: ReturnType<typeof enrollmentTiming>["newSteps"]; old: boolean }) => {
-  const f = useCurrentFrame();
+  const f = useFrame();
   const accent = old ? TEAL : BLUE;
   const start = timing[0].from;
   const found = timing.findIndex((slot) => f < slot.from - start + slot.frames);
@@ -583,9 +585,9 @@ const Track = ({ steps, timing, old }: { steps: Step[]; timing: ReturnType<typeo
   return (
     <AbsoluteFill style={{ fontFamily: font }}>
       {steps.map((step, i) => (
-        <Sequence key={i} from={timing[i].from - start} durationInFrames={timing[i].frames} layout="none">
+        <Seq key={i} from={timing[i].from - start} durationInFrames={timing[i].frames} layout="none">
           <StepScene step={step} n={i + 1} of={steps.length} per={timing[i].frames} old={old} />
-        </Sequence>
+        </Seq>
       ))}
       <div style={{ position: "absolute", left: 112, right: 112, bottom: 48, height: 80, background: "#fff", border: "1px solid #DFE7F5", borderRadius: 20, boxShadow: "0 6px 18px rgba(11,16,32,.07)", display: "flex", alignItems: "center", paddingLeft: 28 }} />
       <svg width={1920} height={1080} style={{ position: "absolute", pointerEvents: "none" }}>
@@ -605,7 +607,7 @@ const Track = ({ steps, timing, old }: { steps: Step[]; timing: ReturnType<typeo
 // The blue background: a deep-to-bright gradient, soft light, faint rings and
 // a dot grid that fades out, all drifting slowly. Quiet, so the scene reads.
 const BlueBackdrop = ({ floor = true }: { floor?: boolean }) => {
-  const f = useCurrentFrame();
+  const f = useFrame();
   return (
     <AbsoluteFill style={{ background: "linear-gradient(160deg, #0E3CB8 0%, #1A55E6 48%, #2F72FF 100%)" }}>
       <svg width={1920} height={1080} style={{ position: "absolute" }}>
@@ -654,7 +656,7 @@ const BlueBackdrop = ({ floor = true }: { floor?: boolean }) => {
 };
 
 const Title = ({ frames }: { frames: number }) => {
-  const f = useCurrentFrame();
+  const f = useFrame();
   const move = enrollmentMove(f, 0, 42);
   const reveal = prog(f, 72, 96);
   return <AbsoluteFill style={{ fontFamily: font, background: BLUE, color: "#fff" }}>
@@ -709,7 +711,7 @@ const CampusLine = ({ c = "#fff", w = 5 }: { c?: string; w?: number }) => (
 );
 
 const Closing = ({ frames }: { frames: number }) => {
-  const f = useCurrentFrame();
+  const f = useFrame();
   const col = (title: string, steps: Step[], from: number) => {
     const t = prog(f, from + 76, from + 100);
     return <div style={{ flex: 1, minWidth: 0, padding: 32, background: "#fff", borderRadius: 24, border: "1px solid #D8E3F8", boxShadow: "0 12px 32px rgba(5,25,75,.14)", opacity: t, translate: `0 ${(1 - t) * 22}px` }}>
@@ -748,7 +750,7 @@ const Closing = ({ frames }: { frames: number }) => {
 
 export const stepsMetadata: CalculateMetadataFunction<{ voice: VoiceClips }> = async () => {
   const voice = await loadVoice(FOLDER);
-  return { props: { voice }, durationInFrames: enrollmentTiming(voice, NEW.length, OLD.length).total };
+  return { props: { voice }, fps: STEPS_FPS, durationInFrames: enrollmentTiming(voice, NEW.length, OLD.length).total * SCALE };
 };
 
 export const EnrollmentStepsDemo = ({ voice }: { voice: VoiceClips }) => {
@@ -757,36 +759,39 @@ export const EnrollmentStepsDemo = ({ voice }: { voice: VoiceClips }) => {
   const lines = speak(slots.map(({ key, from, frames }) => ({ keys: [key], from: from + 18, frames: frames - 36 })), voice);
   lines.filter((l) => l.tooLong).forEach((l) => console.warn(`Voiceover ${l.key} is too long for its scene.`));
   return (
+    <TimeScaleContext.Provider value={SCALE}>
     <AbsoluteFill style={{ backgroundColor: "#EAF1FF" }}>
       {["enrollment-music-sparse", "promo2-music", "enrollment-music-recap"].map((track, i) => <Audio
         key={track}
         src={staticFile(`assets/audio/${track}.wav`)}
         loop
-        volume={(frame) =>
-          interpolate(frame, [0, 30, timing.total - 60, timing.total - 1], [0, 1, 1, 0], clamp) * MUSIC * duck(frame, lines) *
+        volume={(real) => {
+          const frame = real / SCALE;
+          return interpolate(frame, [0, 30, timing.total - 60, timing.total - 1], [0, 1, 1, 0], clamp) * MUSIC * duck(frame, lines) *
           enrollmentMusicMix(frame, timing.newSteps[0].from, timing.close.from + 76)[i] *
-          interpolate(frame, [timing.mapOld.from - 18, timing.mapOld.from + 18, timing.oldSteps[0].from, timing.oldSteps[0].from + 24], [1, 0.78, 0.78, 1], clamp)
-        }
+          interpolate(frame, [timing.mapOld.from - 18, timing.mapOld.from + 18, timing.oldSteps[0].from, timing.oldSteps[0].from + 24], [1, 0.78, 0.78, 1], clamp);
+        }}
       />)}
       <Voiceover lines={lines} folder={FOLDER} />
-      <Sequence name="Introduction" durationInFrames={timing.title.frames}>
+      <Seq name="Introduction" durationInFrames={timing.title.frames}>
         <Title frames={timing.title.frames} />
-      </Sequence>
-      <Sequence name="New student route" from={timing.mapNew.from} durationInFrames={timing.mapNew.frames}>
+      </Seq>
+      <Seq name="New student route" from={timing.mapNew.from} durationInFrames={timing.mapNew.frames}>
         <MapScene title="For new students" steps={NEW} old={false} frames={timing.mapNew.frames} />
-      </Sequence>
-      <Sequence name="Old student route" from={timing.mapOld.from} durationInFrames={timing.mapOld.frames}>
+      </Seq>
+      <Seq name="Old student route" from={timing.mapOld.from} durationInFrames={timing.mapOld.frames}>
         <MapScene title="For old students" steps={OLD} old frames={timing.mapOld.frames} />
-      </Sequence>
-      <Sequence name="New student journey" from={timing.newSteps[0].from} durationInFrames={timing.mapOld.from - timing.newSteps[0].from}>
+      </Seq>
+      <Seq name="New student journey" from={timing.newSteps[0].from} durationInFrames={timing.mapOld.from - timing.newSteps[0].from}>
         <Track steps={NEW} timing={timing.newSteps} old={false} />
-      </Sequence>
-      <Sequence name="Old student journey" from={timing.oldSteps[0].from} durationInFrames={timing.close.from - timing.oldSteps[0].from}>
+      </Seq>
+      <Seq name="Old student journey" from={timing.oldSteps[0].from} durationInFrames={timing.close.from - timing.oldSteps[0].from}>
         <Track steps={OLD} timing={timing.oldSteps} old />
-      </Sequence>
-      <Sequence name="Enrollment recap" from={timing.close.from} durationInFrames={timing.close.frames}>
+      </Seq>
+      <Seq name="Enrollment recap" from={timing.close.from} durationInFrames={timing.close.frames}>
         <Closing frames={timing.close.frames} />
-      </Sequence>
+      </Seq>
     </AbsoluteFill>
+    </TimeScaleContext.Provider>
   );
 };
