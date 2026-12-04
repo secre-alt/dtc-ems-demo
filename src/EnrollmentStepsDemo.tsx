@@ -739,38 +739,46 @@ const CampusLine = ({ c = "#fff", w = 5 }: { c?: string; w?: number }) => (
   </g>
 );
 
-const Closing = ({ frames }: { frames: number }) => {
+// The recap cards arrive as the narration says "six steps for new students"
+// and "nine for old students", placed by where those words fall in the line.
+const CLOSE_LINE = "And that's it! Six steps for new students, nine for old students. Easy, right?";
+
+const Closing = ({ frames, talk }: { frames: number; talk: number }) => {
   const f = useFrame();
+  const spoken = talk > 0 ? talk : 130;
+  const at = (phrase: string) => 18 + spoken * (CLOSE_LINE.indexOf(phrase) / CLOSE_LINE.length) - 8;
+  const newAt = at("Six steps");
+  const oldAt = at("nine for old");
   const col = (title: string, steps: Step[], from: number) => {
-    const t = prog(f, from + 76, from + 100);
+    const t = prog(f, from, from + 22);
     return <div style={{ flex: 1, minWidth: 0, padding: 32, background: "#fff", borderRadius: 24, border: "1px solid #D8E3F8", boxShadow: "0 12px 32px rgba(5,25,75,.14)", opacity: t, translate: `0 ${(1 - t) * 22}px` }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, paddingBottom: 24, borderBottom: "1px solid #E1E8F4" }}>
         <div style={{ fontSize: 36, fontWeight: 700, color: BLUE, lineHeight: 1.2 }}>{title}</div>
         <div style={{ flex: "none", padding: "8px 12px", borderRadius: 10, background: "#FFF3C9", color: INK, fontSize: 20, fontWeight: 700 }}>{steps.length} STEPS</div>
       </div>
       <div style={{ marginTop: 28, display: "flex", flexWrap: "wrap", gap: 12 }}>
-        {steps.map((step, i) => <span key={i} style={{ width: 62, height: 62, borderRadius: "50%", background: step.window ? GOLD : "#EAF0FD", color: step.window ? INK : BLUE, display: "grid", placeItems: "center", fontSize: 28, fontWeight: 700, scale: String(pop(f, from + 90 + i * 4)) }}>{i + 1}</span>)}
+        {steps.map((step, i) => <span key={i} style={{ width: 62, height: 62, borderRadius: "50%", background: step.window ? GOLD : "#EAF0FD", color: step.window ? INK : BLUE, display: "grid", placeItems: "center", fontSize: 28, fontWeight: 700, scale: String(pop(f, from + 10 + i * 4)) }}>{i + 1}</span>)}
       </div>
     </div>;
   };
   return (
     <AbsoluteFill style={{ fontFamily: font }}>
       <BlueBackdrop />
-      <svg viewBox="0 0 1120 440" style={{ position: "absolute", left: 360, top: 462, width: 1200, height: 471, opacity: prog(f, 40, 80), translate: `0 ${(1 - prog(f, 40, 90)) * 60}px` }}><CampusLine c="#BFD2FF" w={4} /></svg>
+      <svg viewBox="0 0 1120 440" style={{ position: "absolute", left: 360, top: 462, width: 1200, height: 471, opacity: prog(f, newAt, newAt + 36), translate: `0 ${(1 - prog(f, newAt, newAt + 44)) * 60}px` }}><CampusLine c="#BFD2FF" w={4} /></svg>
       <svg width={1920} height={1080} style={{ position: "absolute" }}>
-        <Person x={300} y={1028} s={0.5} f={f} skin={0} shirt={0} wave={prog(f, 0, 16) * (1 - prog(f, 44, 76))} happy />
-        <Person x={1620} y={1028} s={0.44} f={f} skin={2} shirt={1} wave={prog(f, 6, 22) * (1 - prog(f, 50, 82))} happy flip />
+        <Person x={300} y={1028} s={0.5} f={f} skin={0} shirt={0} wave={prog(f, 0, 16) * (1 - prog(f, newAt - 30, newAt))} happy />
+        <Person x={1620} y={1028} s={0.44} f={f} skin={2} shirt={1} wave={prog(f, 6, 22) * (1 - prog(f, newAt - 24, newAt + 6))} happy flip />
       </svg>
-      <div style={{ position: "absolute", left: 120, top: 150, width: 900, opacity: 1 - prog(f, 66, 84) }}>
+      <div style={{ position: "absolute", left: 120, top: 150, width: 900, opacity: 1 - prog(f, newAt - 14, newAt + 4) }}>
         <div style={{ fontSize: 110, fontWeight: 700, lineHeight: 1.08, color: "#fff" }}>Study loads<br />in hand.</div>
       </div>
-      <svg width={1920} height={1080} style={{ position: "absolute", opacity: 1 - prog(f, 66, 84) }}><Doc x={1370} y={430} s={3.3 * pop(f, 8)} r={-5} /><Check x={1490} y={600} p={pop(f, 30) * 1.5} /></svg>
-      <div style={{ position: "absolute", left: 120, top: 80, opacity: prog(f, 76, 94) }}>
+      <svg width={1920} height={1080} style={{ position: "absolute", opacity: 1 - prog(f, newAt - 14, newAt + 4) }}><Doc x={1370} y={430} s={3.3 * pop(f, 8)} r={-5} /><Check x={1490} y={600} p={pop(f, 30) * 1.5} /></svg>
+      <div style={{ position: "absolute", left: 120, top: 80, opacity: prog(f, newAt - 4, newAt + 14) }}>
         <div style={{ fontSize: 76, fontWeight: 700, color: "#fff", letterSpacing: -1 }}>Two paths, one goal</div>
       </div>
       <div style={{ position: "absolute", left: 112, right: 112, top: 256, display: "flex", alignItems: "flex-start", gap: 32 }}>
-        {col("New students", NEW, 14)}
-        {col("Old students", OLD, 34)}
+        {col("New students", NEW, newAt)}
+        {col("Old students", OLD, oldAt)}
       </div>
       <SceneWipe frame={f} frames={frames} />
     </AbsoluteFill>
@@ -818,7 +826,7 @@ export const EnrollmentStepsDemo = ({ voice }: { voice: VoiceClips }) => {
         <Track steps={OLD} timing={timing.oldSteps} old voice={voice} />
       </Seq>
       <Seq name="Enrollment recap" from={timing.close.from} durationInFrames={timing.close.frames}>
-        <Closing frames={timing.close.frames} />
+        <Closing frames={timing.close.frames} talk={Math.ceil((voice[timing.close.key]?.seconds ?? 0) * 30)} />
       </Seq>
     </AbsoluteFill>
     </TimeScaleContext.Provider>
