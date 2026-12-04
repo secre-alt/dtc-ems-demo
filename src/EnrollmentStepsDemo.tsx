@@ -14,7 +14,7 @@ import {
   useCurrentFrame,
 } from "remotion";
 import { clamp, font } from "./components/flow/shared";
-import { Icon, IconName, LOGO, Sfx } from "./components/promo2/ui";
+import { Icon, IconName, LOGO, Sfx, Sky } from "./components/promo2/ui";
 import {
   VoiceClips,
   Voiceover,
@@ -23,11 +23,13 @@ import {
   speak,
 } from "./components/promo2/Voice";
 
-const BG = "#03060D";
-const CYAN = "#5CE1FF";
-const TEXT = "#EAF6FF";
-const SOFT = "#8FB4CC";
-const GREEN = "#5CF0B0";
+// The DTC EMS colors, on the same bright sky as PromoDemoV2.
+const BLUE = "#0F4CDB";
+const GOLD = "#FFC72C";
+const INK = "#0B1020";
+const TEXT = INK;
+const SOFT = "#46546F";
+const FAINT = "rgba(70,84,111,.62)";
 const MUSIC = 0.4;
 const FOLDER = "assets/demos-voiceover";
 
@@ -70,27 +72,28 @@ const prog = (f: number, from: number, to: number) =>
 const Backdrop = () => {
   const f = useCurrentFrame();
   return (
-    <AbsoluteFill style={{ background: BG }}>
-      <div
-        style={{
-          position: "absolute",
-          width: 1100,
-          height: 1100,
-          left: 900 + Math.sin(f / 130) * 120,
-          top: -300 + Math.cos(f / 110) * 80,
-          borderRadius: "50%",
-          background: "radial-gradient(circle, rgba(92,225,255,.16), transparent 65%)",
-        }}
-      />
+    <AbsoluteFill>
+      <Sky kind="mist" />
       <div
         style={{
           position: "absolute",
           width: 900,
           height: 900,
-          left: -250 + Math.cos(f / 150) * 90,
-          top: 520,
+          left: 1050 + Math.sin(f / 130) * 80,
+          top: -380 + Math.cos(f / 110) * 50,
           borderRadius: "50%",
-          background: "radial-gradient(circle, rgba(92,240,176,.09), transparent 65%)",
+          background: "radial-gradient(circle, rgba(15,76,219,.16), transparent 65%)",
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          width: 700,
+          height: 700,
+          left: -240 + Math.cos(f / 150) * 60,
+          top: 640,
+          borderRadius: "50%",
+          background: "radial-gradient(circle, rgba(255,199,44,.22), transparent 65%)",
         }}
       />
     </AbsoluteFill>
@@ -98,10 +101,10 @@ const Backdrop = () => {
 };
 
 const glass: React.CSSProperties = {
-  background: "linear-gradient(160deg, rgba(255,255,255,.07), rgba(255,255,255,.02))",
-  border: "1px solid rgba(140,220,255,.22)",
+  background: "rgba(255,255,255,.88)",
+  border: "1px solid rgba(15,76,219,.14)",
   borderRadius: 28,
-  boxShadow: "0 24px 70px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08)",
+  boxShadow: "0 24px 64px rgba(15,76,219,.16), 0 2px 8px rgba(15,76,219,.08)",
 };
 
 const Heading = ({ label, title }: { label: string; title: string }) => {
@@ -109,7 +112,7 @@ const Heading = ({ label, title }: { label: string; title: string }) => {
   const t = prog(f, 0, 24);
   return (
     <div style={{ position: "absolute", left: 120, top: 70, opacity: t, translate: `0 ${(1 - t) * 20}px` }}>
-      <div style={{ fontSize: 30, fontWeight: 700, color: CYAN, letterSpacing: 2, textTransform: "uppercase" }}>
+      <div style={{ fontSize: 30, fontWeight: 700, color: BLUE, letterSpacing: 2, textTransform: "uppercase" }}>
         {label}
       </div>
       <div style={{ fontSize: 88, fontWeight: 700, letterSpacing: -1, marginTop: 6 }}>{title}</div>
@@ -129,6 +132,7 @@ const StepCard = ({ step, n, of }: { step: Step; n: number; of: number }) => {
     <div
       style={{
         ...glass,
+        borderTop: `8px solid ${GOLD}`,
         position: "absolute",
         left: 980,
         top: 300,
@@ -146,17 +150,18 @@ const StepCard = ({ step, n, of }: { step: Step; n: number; of: number }) => {
             width: 120,
             height: 120,
             borderRadius: "50%",
-            border: `2px solid ${CYAN}`,
+            border: `3px solid ${GOLD}`,
+            background: "rgba(15,76,219,.07)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            boxShadow: `0 0 ${30 + Math.sin(f / 9) * 10}px rgba(92,225,255,.45)`,
+            boxShadow: `0 0 ${24 + Math.sin(f / 9) * 8}px rgba(255,199,44,.55)`,
             transform: `scale(${0.7 + t * 0.3})`,
           }}
         >
-          <Icon name={step.icon} size={64} color={CYAN} />
+          <Icon name={step.icon} size={64} color={BLUE} />
         </div>
-        <div style={{ fontSize: 34, fontWeight: 700, color: CYAN, letterSpacing: 2 }}>
+        <div style={{ fontSize: 34, fontWeight: 700, color: BLUE, letterSpacing: 2 }}>
           STEP {n} OF {of}
         </div>
       </div>
@@ -175,11 +180,11 @@ const StepCard = ({ step, n, of }: { step: Step; n: number; of: number }) => {
             borderRadius: 999,
             fontSize: 38,
             fontWeight: 700,
-            color: BG,
-            background: GREEN,
+            color: INK,
+            background: GOLD,
             opacity: chip,
             transform: `scale(${0.85 + chip * 0.15})`,
-            boxShadow: "0 0 36px rgba(92,240,176,.45)",
+            boxShadow: "0 10px 30px rgba(255,199,44,.55)",
           }}
         >
           @ {step.window}
@@ -208,9 +213,9 @@ const Track = ({ label, title, steps, per }: { label: string; title: string; ste
           width: 800,
           height: ROW,
           borderRadius: 18,
-          border: `1.5px solid ${CYAN}`,
-          background: "rgba(92,225,255,.1)",
-          boxShadow: "0 0 34px rgba(92,225,255,.35)",
+          border: `2px solid ${BLUE}`,
+          background: "rgba(15,76,219,.09)",
+          boxShadow: "0 8px 28px rgba(15,76,219,.22)",
         }}
       />
       {steps.map((step, i) => {
@@ -229,10 +234,10 @@ const Track = ({ label, title, steps, per }: { label: string; title: string; ste
               display: "flex",
               alignItems: "center",
               gap: 20,
-              padding: "0 22px",
+              padding: "0 36px 0 22px",
               fontSize: 31,
               fontWeight: now ? 700 : 500,
-              color: now ? TEXT : done ? SOFT : "rgba(143,180,204,.7)",
+              color: now ? TEXT : done ? SOFT : FAINT,
               opacity: enter,
               translate: `${(1 - enter) * -40}px 0`,
               whiteSpace: "nowrap",
@@ -245,23 +250,23 @@ const Track = ({ label, title, steps, per }: { label: string; title: string; ste
                 width: 40,
                 height: 40,
                 borderRadius: "50%",
-                background: done ? GREEN : "transparent",
-                border: `2px solid ${done ? GREEN : now ? CYAN : "rgba(143,180,204,.5)"}`,
+                background: done ? BLUE : "transparent",
+                border: `2px solid ${done ? BLUE : now ? BLUE : "rgba(70,84,111,.4)"}`,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 fontSize: 22,
                 fontWeight: 700,
-                color: done ? BG : now ? CYAN : SOFT,
+                color: done ? "#FFFFFF" : now ? BLUE : SOFT,
               }}
             >
-              {done ? <Icon name="Check" size={26} color={BG} /> : i + 1}
+              {done ? <Icon name="Check" size={26} color="#FFFFFF" /> : i + 1}
             </div>
             <span style={{ flex: 1, overflow: "hidden", textOverflow: "ellipsis" }}>
               {step.title}
             </span>
             {step.window && (
-              <span style={{ flex: "none", fontSize: 24, color: now ? GREEN : SOFT, fontWeight: 700 }}>
+              <span style={{ flex: "none", fontSize: 24, color: now ? BLUE : SOFT, fontWeight: 700 }}>
                 {step.window.replace("Window ", "W")}
               </span>
             )}
@@ -304,9 +309,9 @@ const Title = () => {
       <Backdrop />
       <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", textAlign: "center" }}>
         <div style={{ opacity: t, transform: `scale(${0.8 + t * 0.2})` }}>
-          <Img src={staticFile(LOGO)} style={{ height: 150, filter: "drop-shadow(0 0 30px rgba(92,225,255,.4))" }} />
+          <Img src={staticFile(LOGO)} style={{ height: 150, filter: "drop-shadow(0 8px 24px rgba(15,76,219,.3))" }} />
         </div>
-        <div style={{ fontSize: 30, fontWeight: 700, color: CYAN, letterSpacing: 3, marginTop: 36, opacity: t }}>
+        <div style={{ fontSize: 30, fontWeight: 700, color: BLUE, letterSpacing: 3, marginTop: 36, opacity: t }}>
           DANAO TECHNOLOGICAL COLLEGE
         </div>
         <div style={{ fontSize: 118, fontWeight: 700, letterSpacing: -2, marginTop: 14, opacity: t }}>
@@ -327,7 +332,7 @@ const Closing = () => {
     const t = prog(f, from, from + 30);
     return (
       <div style={{ ...glass, flex: 1, padding: 44, opacity: t, translate: `0 ${(1 - t) * 30}px` }}>
-        <div style={{ fontSize: 44, fontWeight: 700, color: CYAN }}>{title}</div>
+        <div style={{ fontSize: 44, fontWeight: 700, color: BLUE }}>{title}</div>
         <div style={{ fontSize: 28, color: SOFT, marginTop: 8 }}>{steps.length} steps</div>
         <div style={{ display: "flex", gap: 10, marginTop: 36, flexWrap: "wrap" }}>
           {steps.map((_, i) => {
@@ -339,8 +344,8 @@ const Closing = () => {
                   width: 62,
                   height: 62,
                   borderRadius: "50%",
-                  background: GREEN,
-                  color: BG,
+                  background: GOLD,
+                  color: INK,
                   fontWeight: 700,
                   fontSize: 28,
                   display: "flex",
@@ -397,7 +402,7 @@ export const EnrollmentStepsDemo = ({ voice }: { voice: VoiceClips }) => {
   const lines = speak(slots(), voice);
   lines.filter((l) => l.tooLong).forEach((l) => console.warn(`Voiceover ${l.key} is too long for its scene.`));
   return (
-    <AbsoluteFill style={{ backgroundColor: BG }}>
+    <AbsoluteFill style={{ backgroundColor: "#EAF1FF" }}>
       <Audio
         src={staticFile("assets/audio/promo2-music.wav")}
         loop
