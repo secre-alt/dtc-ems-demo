@@ -78,8 +78,8 @@ const SKIN_SHADE = ["#E5AE82", "#CF986E", "#C58E61"];
 const CLOTH_SHADE: Record<string, string> = { [GOLD]: "#E0A300", "#FFFFFF": "#D2DCF4", [BLUE]: "#0A37A8", "#FF8A5B": "#E0623A" };
 const EDGE = "rgba(11,16,32,.42)";
 
-const Arm = ({ x, a, b, cloth, shade, skin, short = false }: { x: number; a: number; b: number; cloth: string; shade: string; skin: string; short?: boolean }) => (
-  <g transform={`translate(${x} -225) rotate(${a})`}>
+const Arm = ({ x, a, b, cloth, shade, skin, short = false, slim = false }: { x: number; a: number; b: number; cloth: string; shade: string; skin: string; short?: boolean; slim?: boolean }) => (
+  <g transform={`translate(${x} -225) rotate(${a}) scale(${slim ? 0.82 : 1} 1)`}>
     <rect x={-12} y={-6} width={24} height={48} rx={12} fill={short ? skin : cloth} stroke={EDGE} strokeWidth={3} />
     {short ? <path d="M-14 0 Q0 -16 14 0 L14 23 H-14Z" fill={cloth} stroke={EDGE} strokeWidth={3} strokeLinejoin="round" /> : <rect x={3} y={0} width={7} height={35} rx={3.5} fill={shade} opacity={0.25} />}
     <g transform={`translate(0 34) rotate(${b})`}>
@@ -110,6 +110,7 @@ const Person = ({
   const blink = interpolate(blinkFrame, [0, 104, 107, 109, 112], [1, 1, 0.08, 0.08, 1], clamp);
   const style = isStaff ? (shirt === 1 ? 2 : 0) : skin % 3;
   const wv = Math.sin(f / 7 + skin) * 9 * Number(wave);
+  const hairSway = Math.sin(f / 11 + skin) * 1.2 + step * 2.2;
   return (
     <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
       <defs>
@@ -126,7 +127,7 @@ const Person = ({
       <ellipse cy={2} rx={40} ry={4} fill="rgba(11,16,32,.09)" />
       <g transform={`translate(0 ${bob})`}>
       {/* back arm */}
-      <Arm x={-40} a={12 + step * 18} b={12} cloth={cloth} shade={shade} skin={sk} short={!isStaff} />
+      <Arm x={female ? -34 : -40} slim={female} a={12 + step * 18} b={12} cloth={cloth} shade={shade} skin={sk} short={!isStaff} />
       {/* legs and shoes */}
       {[-1, 1].map((d) => {
         const angle = step * 6 * d;
@@ -151,11 +152,11 @@ const Person = ({
       {/* torso: base, shade, edge */}
       <g>
         <path d="M-11 -265 V-238 Q0 -229 11 -238 V-265Z" fill={sk} stroke={EDGE} strokeWidth={2.5} />
-        <path d={female ? "M-17 -246 L-35 -238 Q-40 -232 -38 -215 L-32 -176 Q-29 -160 -31 -148 Q0 -142 31 -148 Q29 -160 32 -176 L38 -215 Q40 -232 35 -238 L17 -246Z" : "M-17 -246 L-39 -237 Q-45 -232 -43 -215 L-35 -155 L-37 -143 Q0 -136 37 -143 L35 -155 L43 -215 Q45 -232 39 -237 L17 -246Z"} fill={`url(#cloth${id})`} stroke={EDGE} strokeWidth={2.5} strokeLinejoin="round" />
+        <path d={female ? "M-15 -246 L-30 -239 Q-35 -233 -34 -218 L-29 -178 Q-26 -163 -28 -148 Q0 -143 28 -148 Q26 -163 29 -178 L34 -218 Q35 -233 30 -239 L15 -246Z" : "M-17 -246 L-39 -237 Q-45 -232 -43 -215 L-35 -155 L-37 -143 Q0 -136 37 -143 L35 -155 L43 -215 Q45 -232 39 -237 L17 -246Z"} fill={`url(#cloth${id})`} stroke={EDGE} strokeWidth={2.5} strokeLinejoin="round" />
         <path d="M28 -213 L25 -157 M-29 -162 L-18 -158" stroke={shade} strokeWidth={2} opacity={0.5} strokeLinecap="round" />
         <path d="M0 -232 V-145" stroke={isStaff ? shade : "#91AF86"} strokeWidth={1.5} />
         {[-216, -199, -157].map((cy) => <circle key={cy} cx={4} cy={cy} r={1.5} fill={isStaff ? shade : "#75936C"} />)}
-        <path d="M-19 -245 L-10 -226 L0 -237 L10 -226 L19 -245 L11 -249 Q0 -241 -11 -249Z" fill={isStaff ? "#FFFFFF" : "#E4EFDC"} stroke={EDGE} strokeWidth={2} strokeLinejoin="round" />
+        {female ? <path d="M-16 -248 Q-25 -233 -8 -226 Q-2 -231 0 -236 Q2 -231 8 -226 Q25 -233 16 -248 Q0 -241 -16 -248Z" fill={isStaff ? "#FFFFFF" : "#E4EFDC"} stroke={EDGE} strokeWidth={2} strokeLinejoin="round" /> : <path d="M-19 -245 L-10 -226 L0 -237 L10 -226 L19 -245 L11 -249 Q0 -241 -11 -249Z" fill={isStaff ? "#FFFFFF" : "#E4EFDC"} stroke={EDGE} strokeWidth={2} strokeLinejoin="round" />}
         <path d="M14 -214 H30 V-198 Q22 -194 14 -198Z" fill="none" stroke={shade} strokeWidth={1.5} />
         {!isStaff && <g transform={`rotate(${follow * -3} 0 -232)`}>
           <path d="M-12 -231 L0 -184 L12 -231" stroke="#244D38" strokeWidth={3.5} fill="none" strokeLinejoin="round" />
@@ -164,6 +165,7 @@ const Person = ({
           <circle cy={-174} r={3} fill="#A4ABA4" />
           <path d="M-4 -167 H4 M-4 -164 H2" stroke="#98A498" strokeWidth={1.5} strokeLinecap="round" />
         </g>}
+        {female && <path d="M-13 -203 Q-8 -190 -12 -178 M13 -203 Q8 -190 12 -178" stroke={shade} strokeWidth={1.8} fill="none" strokeLinecap="round" opacity={0.45} />}
         {female && <g transform="translate(0 -238)">
           <path d="M0 0 L-14 -8 L-14 8Z M0 0 L14 -8 L14 8Z" fill={GOLD} stroke={EDGE} strokeWidth={2} strokeLinejoin="round" />
           <circle r={4} fill="#C9951A" stroke={EDGE} strokeWidth={1.5} />
@@ -177,29 +179,30 @@ const Person = ({
         ) : null}
       </g>
       {/* front arm */}
-      <Arm x={40} a={hold ? -48 : -12 - step * 18 - reach * 48 + (-108 + step * 18) * Number(wave)} b={hold ? -50 : -12 - reach * 36 - 23 * Number(wave) + wv} cloth={cloth} shade={shade} skin={sk} short={!isStaff} />
+      <Arm x={female ? 34 : 40} slim={female} a={hold ? -48 : -12 - step * 18 - reach * 48 + (-108 + step * 18) * Number(wave)} b={hold ? -50 : -12 - reach * 36 - 23 * Number(wave) + wv} cloth={cloth} shade={shade} skin={sk} short={!isStaff} />
       {/* head */}
       <g transform={`rotate(${Math.sin(f / 34 + skin) * 0.8 + Number(wave) * -3 + look * 3 + nod * 5} 0 -292) translate(0 -292) scale(0.64) translate(0 262)`}>
-      {style === 2 && !isStaff && <path d="M-72 -261 Q-77 -328 -12 -334 Q67 -340 73 -271 L80 -172 Q60 -152 38 -172 L-40 -172 Q-62 -152 -82 -174Z" fill={hair} stroke={EDGE} strokeWidth={4} />}
-      {isStaff && style === 2 && <circle cx={48} cy={-316} r={29} fill={hair} stroke={EDGE} strokeWidth={3.5} />}
+      {female && <g transform={`rotate(${hairSway * 0.7} 0 -300)`}>
+        <path d={`M-74 -268 C-84 -346 -30 -354 0 -354 C40 -354 86 -342 76 -268 L${79 + hairSway} -190 Q${64 + hairSway} -164 ${40 + hairSway} -182 L${-40 + hairSway} -182 Q${-64 + hairSway} -164 ${-79 + hairSway} -190Z`} fill={hair} stroke={EDGE} strokeWidth={3.5} strokeLinejoin="round" />
+        <path d={`M${-62 + hairSway} -196 Q${-52 + hairSway} -182 ${-40 + hairSway} -184 M${62 + hairSway} -196 Q${52 + hairSway} -182 ${40 + hairSway} -184`} stroke="#fff" strokeOpacity={0.18} strokeWidth={3} fill="none" strokeLinecap="round" />
+      </g>}
       <circle cx={-62} cy={-258} r={13} fill={sk} stroke={EDGE} strokeWidth={4} />
       <circle cx={62} cy={-258} r={13} fill={sk} stroke={EDGE} strokeWidth={4} />
       <path d="M-63 -269 C-66 -309 -37 -325 0 -325 C39 -325 66 -305 63 -269 L60 -241 C57 -213 27 -199 0 -199 C-28 -199 -57 -214 -60 -241Z" fill={`url(#skin${id})`} stroke={EDGE} strokeWidth={3.5} />
       <path d="M-64 -258 Q-58 -263 -56 -252 M64 -258 Q58 -263 56 -252" stroke={skShade} strokeWidth={3} fill="none" strokeLinecap="round" />
       {/* hair: three styles */}
-      {style === 0 && !isStaff && <path d="M-64 -268 Q-74 -292 -60 -308 L-68 -315 Q-43 -316 -30 -330 Q6 -350 40 -333 Q62 -323 65 -297 L64 -266 Q52 -287 31 -296 Q4 -276 -27 -281 L-40 -277 L-37 -290 Q-57 -281 -64 -268Z" fill={hair} stroke={EDGE} strokeWidth={4} strokeLinejoin="round" />}
-      {isStaff && style === 0 && <g>
+      {style === 0 && !isStaff && !female && <path d="M-64 -268 Q-74 -292 -60 -308 L-68 -315 Q-43 -316 -30 -330 Q6 -350 40 -333 Q62 -323 65 -297 L64 -266 Q52 -287 31 -296 Q4 -276 -27 -281 L-40 -277 L-37 -290 Q-57 -281 -64 -268Z" fill={hair} stroke={EDGE} strokeWidth={4} strokeLinejoin="round" />}
+      {isStaff && style === 0 && !female && <g>
         <path d="M-65 -252 L-68 -288 Q-68 -325 -33 -333 Q1 -347 36 -331 Q68 -321 67 -284 L63 -252 L51 -267 L48 -290 Q21 -274 -14 -280 L-31 -288 Q-42 -271 -54 -270 L-56 -252Z" fill={hair} stroke={EDGE} strokeWidth={3.5} strokeLinejoin="round" />
         <path d="M-44 -308 Q-15 -325 16 -315 M28 -310 L43 -301" fill="none" stroke="#645B56" strokeWidth={3} strokeLinecap="round" opacity={0.45} />
       </g>}
-      {style === 1 && !isStaff && <path d="M-65 -254 L-67 -288 Q-64 -333 -12 -335 Q40 -339 62 -305 L65 -258 L53 -265 L47 -294 Q19 -275 -12 -282 L-29 -292 Q-39 -272 -53 -266 L-54 -253Z" fill={hair} stroke={EDGE} strokeWidth={3.5} />}
-      {style === 2 && !isStaff && <g>
-        <path d="M-65 -266 C-73 -314 -39 -334 0 -330 C42 -335 71 -309 65 -266 L52 -275 L39 -292 Q20 -274 2 -279 L12 -297 Q-14 -278 -45 -278 L-55 -264Z" fill={hair} stroke={EDGE} strokeWidth={3.5} strokeLinejoin="round" />
-        <g transform="translate(54 -292) rotate(-18)"><path d="M0 0 L-17 -10 L-17 10Z M0 0 L17 -10 L17 10Z" fill={GOLD} stroke={EDGE} strokeWidth={2.5} strokeLinejoin="round" /><circle r={4.5} fill="#C9951A" /></g>
-      </g>}
-      {isStaff && style === 2 && <g>
-        <path d="M-65 -254 L-67 -287 Q-64 -332 -12 -335 Q40 -339 62 -305 L65 -258 L53 -265 L47 -294 Q19 -275 -12 -282 L-29 -292 Q-39 -272 -53 -266 L-54 -253Z" fill={hair} stroke={EDGE} strokeWidth={3.5} strokeLinejoin="round" />
-        <path d="M-43 -308 Q-15 -325 14 -315" fill="none" stroke="#645B56" strokeWidth={3} strokeLinecap="round" opacity={0.45} />
+      {style === 1 && !isStaff && !female && <path d="M-65 -254 L-67 -288 Q-64 -333 -12 -335 Q40 -339 62 -305 L65 -258 L53 -265 L47 -294 Q19 -275 -12 -282 L-29 -292 Q-39 -272 -53 -266 L-54 -253Z" fill={hair} stroke={EDGE} strokeWidth={3.5} />}
+      {female && <g>
+        <path d={`M-64 -266 C-67 -320 -30 -341 8 -339 C46 -337 68 -309 64 -264 C50 -299 28 -307 8 -299 C-12 -291 -32 -279 -64 -266Z`} fill={hair} stroke={EDGE} strokeWidth={3.5} strokeLinejoin="round" />
+        <path d={`M-63 -262 C-71 -238 -69 -214 ${-60 + hairSway * 0.5} -194 Q-50 -214 -49 -243Z M63 -262 C71 -238 69 -214 ${60 + hairSway * 0.5} -194 Q50 -214 49 -243Z`} fill={hair} stroke={EDGE} strokeWidth={3} strokeLinejoin="round" />
+        <path d="M-36 -322 Q-8 -337 28 -325 M-10 -300 Q8 -311 30 -304" stroke="#fff" strokeOpacity={0.3} strokeWidth={4} fill="none" strokeLinecap="round" />
+        <path d="M-30 -296 Q-14 -306 2 -300 M12 -330 Q22 -318 18 -304" stroke="#000" strokeOpacity={0.18} strokeWidth={2} fill="none" strokeLinecap="round" />
+        {!isStaff && <g transform="translate(52 -300) rotate(-18)"><path d="M0 0 L-17 -10 L-17 10Z M0 0 L17 -10 L17 10Z" fill={GOLD} stroke={EDGE} strokeWidth={2.5} strokeLinejoin="round" /><circle r={4.5} fill="#C9951A" /></g>}
       </g>}
       <path d="M-46 -303 Q-29 -318 -12 -317" stroke="rgba(255,255,255,.25)" strokeWidth={3} fill="none" strokeLinecap="round" />
       {/* face */}
