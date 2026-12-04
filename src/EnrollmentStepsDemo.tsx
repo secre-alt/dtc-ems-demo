@@ -709,8 +709,14 @@ const Title = ({ frames }: { frames: number }) => {
     </div>
     <div style={{ position: "absolute", left: 110, top: 285, width: 900, opacity: reveal, translate: `0 ${(1 - reveal) * 40}px` }}>
       <div style={{ fontSize: 96, lineHeight: 1.1, fontWeight: 700, letterSpacing: -2 }}>Follow your<br />enrollment path.</div>
-      <div style={{ marginTop: 45, display: "grid", gap: 18, width: 650 }}>
-        {["New students / 6 steps", "Old students / 9 steps"].map((text, i) => <div key={text} style={{ borderLeft: `7px solid ${GOLD}`, padding: "18px 24px", borderRadius: 14, background: "#1741AC", fontSize: 32, fontWeight: 700, opacity: prog(f, 94 + i * 12, 110 + i * 12), translate: `${(1 - prog(f, 94 + i * 12, 110 + i * 12)) * -30}px 0` }}>{text}</div>)}
+      <div style={{ marginTop: 48, display: "grid", gap: 18, width: 640 }}>
+        {([["New students", 6], ["Old students", 9]] as const).map(([text, count], i) => {
+          const t = prog(f, 94 + i * 12, 112 + i * 12);
+          return <div key={text} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "20px 28px", borderRadius: 20, background: "#fff", border: "1px solid #D8E3F8", boxShadow: "0 12px 32px rgba(5,25,75,.18)", opacity: t, translate: `0 ${(1 - t) * 22}px` }}>
+            <div style={{ fontSize: 36, fontWeight: 700, color: BLUE, lineHeight: 1.2 }}>{text}</div>
+            <div style={{ flex: "none", padding: "8px 14px", borderRadius: 10, background: "#FFF3C9", color: INK, fontSize: 22, fontWeight: 700 }}>{count} STEPS</div>
+          </div>;
+        })}
       </div>
     </div>
     <SceneWipe frame={f} frames={frames} />
