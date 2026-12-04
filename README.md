@@ -19,6 +19,33 @@ npm run render:draft                 half size, for a quick look
 
 On PowerShell systems that block npm.ps1/npx.ps1, use npm.cmd and npx.cmd.
 
+## Docker
+
+Install Docker with Linux container support (Docker Desktop on Windows), then run:
+
+```sh
+docker compose up --build
+```
+
+Open http://localhost:3000 for Remotion Studio. Stop it with `docker compose down`.
+The image includes Node, project dependencies, and Chrome for rendering.
+
+Render with the existing scripts; output is saved in your local `out/` folder:
+
+```sh
+docker compose run --rm studio npm run render -- PromoDemoV2
+docker compose run --rm studio npm run render:draft -- EnrollmentStepsDemo
+```
+
+Run `docker compose build` after changing source files or assets. The image includes
+the contents of `public/`, including any local recordings and generated voiceovers;
+only share the image if those assets are suitable for sharing. Local credential
+files (`*.local.json` and `.env*`) are excluded. Missing recordings or voiceovers
+behave as they do when running locally.
+
+This container previews and renders existing assets. Recording the separate Laravel
+app and generating voiceovers still use the host setup described below.
+
 The Laravel application is a read-only source. Keep capture.local.json and demo.local.json private. The sections about shots below, and the files in `docs/`, belong to the earlier screenshot video, which is no longer one of the compositions.
 
 ## Editing shots and sound

@@ -4,6 +4,7 @@ import {
   sectionVoiceMetadata,
 } from "./SectionAssignmentDemo";
 import {
+  EnrollmentCharacterSheet,
   EnrollmentStepsDemo,
   STEPS_TOTAL,
   stepsMetadata,
@@ -17,6 +18,14 @@ import { PromoDemoV2, promoV2Metadata } from "./PromoDemoV2";
 export const MyComposition = () => {
   return (
     <>
+      <Composition
+        id="EnrollmentCharacterSheet"
+        component={EnrollmentCharacterSheet}
+        durationInFrames={120}
+        fps={30}
+        width={1920}
+        height={1080}
+      />
       <Composition
         id="SectionAssignmentDemo"
         component={SectionAssignmentDemo}
