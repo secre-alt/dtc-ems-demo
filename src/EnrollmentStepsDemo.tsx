@@ -57,11 +57,11 @@ const OLD: Step[] = [
   { title: "Releasing of official study loads", window: "Window 3", icon: "Check", kind: "release" },
 ];
 
-const TITLE = 150;
-const NEW_PER = 150;
-const OLD_PER = 135;
+const TITLE = 210;
+const NEW_PER = 165;
+const OLD_PER = 165;
 const CLOSE = 210;
-const MAP = 150;
+const MAP = 120;
 const MAP_NEW_AT = TITLE;
 const NEW_AT = MAP_NEW_AT + MAP;
 const MAP_OLD_AT = NEW_AT + NEW.length * NEW_PER;
@@ -272,12 +272,9 @@ const StepScene = ({ step, n, of, i, per }: { step: Step; n: number; of: number;
       <div style={{ position: "absolute", inset: 0, transformOrigin: "1450px 560px", transform: `translateX(${(1 - prog(f, 0, 36)) * 140}px) scale(${1 + (f / per) * 0.07 + (1 - prog(f, 0, 36)) * 0.05})` }}>
       <svg width={1920} height={1080} style={{ position: "absolute" }}>
         <rect y={140} width={1920} height={760} fill={wall} opacity={0.55} />
-        {[0, 1, 2, 3, 4, 5].map((k) => (
-          <circle key={k} cx={(k * 390 + f * 0.6 + 90) % 2100 - 100} cy={180 + (k % 3) * 120} r={14 + (k % 2) * 8} fill="none" stroke={light ? "rgba(15,76,219,.28)" : "rgba(255,255,255,.35)"} strokeWidth={4} />
-        ))}
         <rect x={1170} y={290} width={580} height={340} rx={26} fill="rgba(255,255,255,.28)" stroke={light ? BLUE : "#fff"} strokeWidth={5} />
         {step.window && (
-          <g transform={`translate(1460 ${232 + (1 - pop(f, 18)) * -40})`} opacity={pop(f, 18)}>
+          <g transform={`translate(1460 ${232 + (1 - pop(f, 18)) * -40}) scale(${1 + Math.sin(f / 8) * 0.025})`} opacity={pop(f, 18)}>
             <rect x={-150} y={-42} width={300} height={78} rx={22} fill={GOLD} />
             <text y={14} textAnchor="middle" fontSize={44} fontWeight={700} fill={INK}>{step.window.toUpperCase()}</text>
           </g>
@@ -294,13 +291,13 @@ const StepScene = ({ step, n, of, i, per }: { step: Step; n: number; of: number;
       </div>
       <div
         style={{
-          position: "absolute", left: 110, top: 96, width: 760, padding: "36px 44px 40px",
+          position: "absolute", left: 110, top: 96, width: 780, padding: "36px 44px 40px",
           background: "#fff", borderRadius: 30, borderTop: `10px solid ${GOLD}`,
           boxShadow: "0 24px 64px rgba(11,16,32,.25)", opacity: cardIn, translate: `${(1 - cardIn) * -80}px 0`,
         }}
       >
         <div style={{ fontSize: 30, fontWeight: 700, color: BLUE, letterSpacing: 2 }}>STEP {n} OF {of}</div>
-        <div style={{ fontSize: 60, fontWeight: 700, lineHeight: 1.1, marginTop: 12, color: INK, letterSpacing: -0.5 }}>{step.title}</div>
+        <div style={{ fontSize: 68, fontWeight: 700, lineHeight: 1.08, marginTop: 12, color: INK, letterSpacing: -0.5 }}>{step.title}</div>
         {step.sub && <div style={{ fontSize: 38, color: SOFT, marginTop: 14 }}>+ {step.sub}</div>}
         {step.window && (
           <div style={{ display: "inline-block", marginTop: 22, padding: "10px 28px", borderRadius: 999, background: GOLD, fontSize: 32, fontWeight: 700, color: INK }}>
@@ -385,7 +382,7 @@ const Track = ({ label, steps, per }: { label: string; steps: Step[]; per: numbe
   const active = Math.min(steps.length - 1, Math.floor(f / per));
   const local = f - active * per;
   const pos = active > 0 ? active - 1 + prog(local, 0, 20) : 0;
-  const x0 = 480;
+  const x0 = 230;
   const x1 = 1700;
   const at = (k: number) => x0 + (k * (x1 - x0)) / (steps.length - 1);
   return (
@@ -396,7 +393,6 @@ const Track = ({ label, steps, per }: { label: string; steps: Step[]; per: numbe
         </Sequence>
       ))}
       <div style={{ position: "absolute", left: 110, right: 110, bottom: 34, height: 96, background: "#fff", borderRadius: 48, boxShadow: "0 12px 36px rgba(11,16,32,.22)" }}>
-        <div style={{ position: "absolute", left: 28, top: 30, fontSize: 24, fontWeight: 700, color: BLUE, letterSpacing: 1.5 }}>{label}</div>
       </div>
       <svg width={1920} height={1080} style={{ position: "absolute" }}>
         <line x1={x0} x2={x1} y1={998} y2={998} stroke="#C9D8FF" strokeWidth={8} strokeLinecap="round" />
@@ -425,9 +421,6 @@ const Title = () => {
   return (
     <AbsoluteFill style={{ fontFamily: font, background: "#1A55E6", opacity: 1 - out }}>
       <svg width={1920} height={1080} style={{ position: "absolute" }}>
-        {[0, 1, 2, 3, 4, 5, 6].map((k) => (
-          <circle key={k} cx={(k * 330 + f * 0.8) % 2100 - 100} cy={140 + (k % 4) * 230} r={16 + (k % 3) * 8} fill="none" stroke="rgba(255,255,255,.3)" strokeWidth={4} />
-        ))}
         <rect y={900} width={1920} height={180} fill="#0F3FAE" opacity={0.6} />
         <Person x={170 + (1 - prog(f, 20, 70)) * -300} y={990} s={0.85} f={f} skin={0} shirt={0} walk={f < 70} wave={f >= 70} />
         <Person x={1750 + (1 - prog(f, 30, 80)) * 300} y={990} s={0.85} f={f} skin={2} shirt={1} walk={f < 80} wave={f >= 80} flip />

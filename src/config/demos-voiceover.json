@@ -28,10 +28,10 @@
     "section.5": "The Registrar opens the waiting enrollment, chooses each section, and selects Assign sections.",
     "section.6": "The student pays, and the Cashier verifies the payment.",
     "section.7": "Finally, the Registrar approves the enrollment, and the student can access the certificate.",
-    "steps.title": "Here's how enrollment works at D-T-C, for new students and old students.",
+    "steps.title": "Here's how enrollment works at D-T-C, for new and old students.",
     "steps.mapnew": "First, the path for new students.",
     "steps.mapold": "Now, the path for old students.",
-    "steps.new.0": "New students begin with verification of results and evaluation of requirements.",
+    "steps.new.0": "First, verification of results and evaluation of requirements.",
     "steps.new.1": "Step two, pay at Window one.",
     "steps.new.2": "Step three, medical screening at the clinic.",
     "steps.new.3": "Step four, copy your study loads.",
@@ -45,7 +45,7 @@
     "steps.old.5": "Then comes academic advising.",
     "steps.old.6": "After that, copy the study loads.",
     "steps.old.7": "Submit and encode them at Window two.",
-    "steps.old.8": "And finally, the official study loads are released at Window three.",
+    "steps.old.8": "Finally, the official study loads are released at Window three.",
     "steps.close": "That's the path: six steps for new students, nine for old students."
   }
 }
