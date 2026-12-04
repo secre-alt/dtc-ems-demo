@@ -15,7 +15,7 @@ import {
   useCurrentFrame,
 } from "remotion";
 import { enrollmentMusicMix } from "./config/enrollment-music";
-import { enrollmentTiming } from "./config/enrollment-timing";
+import { enrollmentMapStops, enrollmentTiming } from "./config/enrollment-timing";
 import { clamp, font } from "./components/flow/shared";
 import { IconName, LOGO, Sfx } from "./components/promo2/ui";
 import {
@@ -462,7 +462,7 @@ const StepScene = ({ step, n, of, per, old }: { step: Step; n: number; of: numbe
 
 // A top-down campus map: the path through the posted steps, drawn as a
 // student walks it.
-const MapScene = ({ title, steps, old }: { title: string; steps: Step[]; old: boolean }) => {
+const MapScene = ({ title, steps, old, frames }: { title: string; steps: Step[]; old: boolean; frames: number }) => {
   const f = useCurrentFrame();
   const rows = steps.length > 6 ? 3 : 2;
   const xs = [360, 960, 1560];
@@ -474,13 +474,24 @@ const MapScene = ({ title, steps, old }: { title: string; steps: Step[]; old: bo
   });
   const lens = pts.map((q, k) => (k ? Math.hypot(q.x - pts[k - 1].x, q.y - pts[k - 1].y) : 0));
   const total = lens.reduce((a, b) => a + b, 0);
-  const t = prog(f, 24, 104);
-  const dist = t * total;
+  const stops = enrollmentMapStops(frames, steps.length);
+  let dist = 0;
+  let walk = 0;
+  let flip = false;
+  let active = 0;
+  for (let k = 1; k < pts.length; k++) {
+    const u = interpolate(f, [stops[k - 1] + 12, stops[k]], [0, 1], clamp);
+    // Smooth both ends of each leg, without rushing the whole route at entry.
+    dist += lens[k] * u * u * (3 - 2 * u);
+    if (f >= stops[k - 1] + 12) {
+      flip = pts[k].x < pts[k - 1].x;
+      walk = Math.min(1, u * 6, (1 - u) * 6);
+    }
+    if (f >= stops[k]) active = k;
+  }
   let acc = 0;
   let pos = pts[0];
-  const reach: number[] = [0];
   for (let k = 1; k < pts.length; k++) {
-    reach.push(acc + lens[k]);
     if (dist >= acc + lens[k]) pos = pts[k];
     else if (dist > acc) {
       const u = (dist - acc) / lens[k];
@@ -504,9 +515,9 @@ const MapScene = ({ title, steps, old }: { title: string; steps: Step[]; old: bo
         <path d={d} fill="none" stroke={BLUE} strokeWidth={14} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={total} strokeDashoffset={total - dist} />
       </svg>
       {steps.map((step, k) => {
-        const p = pop(f, 10 + (reach[k] / total) * 80);
+        const p = pop(f, Math.max(10, stops[k] - 32));
         return (
-          <div key={k} style={{ position: "absolute", left: pts[k].x - 210, top: pts[k].y - 62, width: 420, height: 124, borderRadius: 20, background: "#fff", border: "2px solid #B9CCF4", boxShadow: "0 6px 20px rgba(15,76,219,.08)", display: "flex", alignItems: "center", gap: 18, padding: "0 22px", transform: `scale(${p})`, opacity: Math.min(1, p) }}>
+          <div key={k} style={{ position: "absolute", left: pts[k].x - 210, top: pts[k].y - 62, width: 420, height: 124, borderRadius: 20, background: "#fff", border: `2px solid ${k === active ? BLUE : "#B9CCF4"}`, boxShadow: "0 6px 20px rgba(15,76,219,.08)", display: "flex", alignItems: "center", gap: 18, padding: "0 22px", transform: `scale(${p})`, opacity: Math.min(1, p) }}>
             <div style={{ flex: "none", width: 54, height: 54, borderRadius: "50%", background: GOLD, fontSize: 28, fontWeight: 700, color: INK, display: "flex", alignItems: "center", justifyContent: "center" }}>{k + 1}</div>
             <div style={{ fontSize: 26, fontWeight: 700, lineHeight: 1.25, color: INK }}>
               {HEAD[step.title] ?? step.title}
@@ -516,7 +527,7 @@ const MapScene = ({ title, steps, old }: { title: string; steps: Step[]; old: bo
         );
       })}
       <svg width={1920} height={1080} style={{ position: "absolute" }}>
-        <Person x={pos.x} y={pos.y + 156} s={0.28} f={f} walk={t > 0 && t < 1} skin={old ? 2 : 0} shirt={old ? 1 : 0} />
+        <Person x={pos.x} y={pos.y + 156} s={0.28} f={f} walk={walk} flip={flip} skin={old ? 2 : 0} shirt={old ? 1 : 0} />
       </svg>
       <div style={{ position: "absolute", left: 120, top: 70, opacity: enter, translate: `0 ${(1 - enter) * 20}px` }}>
         <div style={{ fontSize: 84, fontWeight: 700, color: INK, letterSpacing: -1 }}>{title}</div>
@@ -725,10 +736,10 @@ export const EnrollmentStepsDemo = ({ voice }: { voice: VoiceClips }) => {
         <Title frames={timing.title.frames} />
       </Sequence>
       <Sequence name="New student route" from={timing.mapNew.from} durationInFrames={timing.mapNew.frames}>
-        <MapScene title="For new students" steps={NEW} old={false} />
+        <MapScene title="For new students" steps={NEW} old={false} frames={timing.mapNew.frames} />
       </Sequence>
       <Sequence name="Old student route" from={timing.mapOld.from} durationInFrames={timing.mapOld.frames}>
-        <MapScene title="For old students" steps={OLD} old />
+        <MapScene title="For old students" steps={OLD} old frames={timing.mapOld.frames} />
       </Sequence>
       <Sequence name="New student journey" from={timing.newSteps[0].from} durationInFrames={timing.mapOld.from - timing.newSteps[0].from}>
         <Track steps={NEW} timing={timing.newSteps} old={false} />
