@@ -15,7 +15,8 @@ import {
   useCurrentFrame,
 } from "remotion";
 import { clamp, font } from "./components/flow/shared";
-import { IconName, LOGO, Sfx, Sky, Words, tween } from "./components/promo2/ui";
+import { OPENING, Opening } from "./components/promo/Opening";
+import { IconName, LOGO, Sfx } from "./components/promo2/ui";
 import {
   VoiceClips,
   Voiceover,
@@ -58,7 +59,7 @@ const OLD: Step[] = [
   { title: "Releasing of official study loads", window: "Window 3", icon: "Check", kind: "release" },
 ];
 
-const TITLE = 210;
+const TITLE = OPENING;
 const NEW_PER = 165;
 const OLD_PER = 165;
 const CLOSE = 210;
@@ -549,109 +550,11 @@ const BlueBackdrop = ({ floor = true }: { floor?: boolean }) => {
   );
 };
 
-// The intro in PromoDemo's style: a question comes into focus on the bright
-// sky, then the logo and name close in from both sides, the headline follows
-// and the two paths rise from below.
-const Title = () => {
-  const f = useCurrentFrame();
-  const HOOK = 96;
-  const JOIN = 100;
-  const LINE = 126;
-  const RISE = 150;
-  const gone = tween(f, HOOK - 10, HOOK, ease);
-  const join = tween(f, JOIN, JOIN + 18);
-  const lift = tween(f, LINE - 6, LINE + 14, ease);
-  const rise = tween(f, RISE, RISE + 22);
-  const through = tween(f, TITLE - 14, TITLE, ease);
-  const chip = (text: string, p: number) => (
-    <div
-      style={{
-        padding: "22px 46px",
-        fontSize: 42,
-        fontWeight: 700,
-        borderRadius: 999,
-        background: GOLD,
-        color: INK,
-        boxShadow: "0 16px 40px rgba(15,76,219,.25)",
-        opacity: p,
-        translate: `0 ${(1 - p) * 80}px`,
-      }}
-    >
-      {text}
-    </div>
-  );
-  return (
-    <AbsoluteFill style={{ fontFamily: font }}>
-      <Sky kind="wash" />
-      <Sfx at={6} sound="promo2-air" volume={0.5} />
-      <Sfx at={JOIN - 24} sound="promo2-rise" volume={0.5} />
-      <Sfx at={JOIN + 10} sound="promo2-thump" volume={0.8} />
-      <Sfx at={JOIN + 12} sound="promo2-chime" volume={0.45} />
-      <Sfx at={LINE + 2} sound="promo2-pop" volume={0.45} />
-      <Sfx at={RISE} sound="promo2-air" volume={0.7} />
-      {f < HOOK && (
-        <AbsoluteFill
-          style={{
-            alignItems: "center",
-            justifyContent: "center",
-            fontSize: 118,
-            fontWeight: 700,
-            lineHeight: 1.3,
-            letterSpacing: -2,
-            color: INK,
-            opacity: 1 - gone,
-            filter: gone > 0 ? `blur(${gone * 16}px)` : "none",
-            translate: `0px ${-70 * gone}px`,
-            scale: String(1 + 0.05 * (f / HOOK)),
-          }}
-        >
-          <div><Words text="Wondering how" start={10} gap={6} /></div>
-          <div><Words text="enrollment works?" start={34} gap={8} accent={2} /></div>
-        </AbsoluteFill>
-      )}
-      {f >= JOIN && (
-        <AbsoluteFill
-          style={{
-            opacity: 1 - through,
-            scale: String(1 + 0.14 * through),
-            filter: through > 0 ? `blur(${through * 12}px)` : "none",
-          }}
-        >
-          <div
-            style={{
-              position: "absolute",
-              left: 0,
-              right: 0,
-              top: 540 - 250 * lift,
-              translate: "0px -50%",
-              scale: String(1 - 0.3 * lift),
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 36,
-              opacity: join,
-              filter: join < 1 ? `blur(${(1 - join) * 18}px)` : "none",
-            }}
-          >
-            <Img src={staticFile(LOGO)} style={{ height: 190, translate: `${-300 * (1 - join)}px 0px` }} />
-            <span style={{ fontSize: 150, fontWeight: 700, color: INK, whiteSpace: "nowrap", translate: `${300 * (1 - join)}px 0px` }}>
-              DTC <span style={{ color: BLUE }}>EMS</span>
-            </span>
-          </div>
-          {f >= LINE && (
-            <div style={{ position: "absolute", left: 0, right: 0, top: 440 - 60 * rise, textAlign: "center", fontSize: 100, fontWeight: 700, letterSpacing: -2, color: INK }}>
-              <Words text="Enrollment, step by step" start={LINE} gap={5} accent={2} />
-            </div>
-          )}
-          <div style={{ position: "absolute", left: 0, right: 0, top: 700 - 40 * rise, display: "flex", justifyContent: "center", gap: 36 }}>
-            {f >= RISE && chip("New students · 6 steps", rise)}
-            {f >= RISE + 10 && chip("Old students · 9 steps", tween(f, RISE + 10, RISE + 32))}
-          </div>
-        </AbsoluteFill>
-      )}
-    </AbsoluteFill>
-  );
-};
+// The intro is PromoDemo's own: the question typed over floating paperwork,
+// "Meet", then the logo, the name and a glowing pill.
+const Title = () => (
+  <Opening hook="Wondering how enrollment works?" subtitle="Enrollment, step by step" />
+);
 
 const Closing = () => {
   const f = useCurrentFrame();
