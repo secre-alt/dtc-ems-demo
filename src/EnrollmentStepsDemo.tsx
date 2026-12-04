@@ -465,25 +465,37 @@ const CampusAction = ({ step, f, old, final }: { step: Step; f: number; old: boo
   }
 };
 
-const StepSounds = ({ kind, final, frames }: { kind: Kind; final: boolean; frames: number }) => <>
-  {kind === "pay" && <>
-    {[54, 63, 72].map((at) => <Sfx key={at} at={at} sound="promo2-pop" volume={0.13} />)}
-    <Sfx at={88} sound="promo2-air" volume={0.1} />
-  </>}
-  {kind === "copy" && [0, 1, 2, 3].map((i) => <Seq key={i} from={32 + i * 17} durationInFrames={14} layout="none"><Audio src={staticFile(`assets/audio/key-${i % 4 + 1}.wav`)} volume={0.12} /></Seq>)}
-  {kind === "submit" && Array.from({ length: 8 }, (_, i) => <Seq key={i} from={38 + i * 6} durationInFrames={4} layout="none"><Audio src={staticFile(`assets/audio/key-${i % 4 + 1}.wav`)} volume={0.1} /></Seq>)}
-  {(kind === "verify" || kind === "grades") && [43, 61, 79].map((at) => <Sfx key={at} at={at} sound="click" volume={0.11} />)}
-  {kind === "clearance" && <Sfx at={76} sound="click" volume={0.11} />}
-  {kind === "advise" && [30, 58].map((at) => <Sfx key={at} at={at} sound="promo2-pop" volume={0.1} />)}
-  {kind === "clinic" && <Sfx at={58} sound="click" volume={0.1} />}
-  <Sfx at={kind === "pay" ? 104 : 94} sound={final ? "promo2-chime" : "promo2-pop"} volume={final ? 0.26 : 0.1} />
-  <Sfx at={frames - 18} sound="promo2-air" volume={0.08} />
-</>;
+// The action is timed in scene frames; `k` stretches it so its beats land
+// while the narration is still speaking (see stepStretch).
+const StepSounds = ({ kind, final, frames, k }: { kind: Kind; final: boolean; frames: number; k: number }) => {
+  const w = (at: number) => (at < 24 ? at : Math.round(24 + (at - 24) * k));
+  return <>
+    {kind === "pay" && <>
+      {[54, 63, 72].map((at) => <Sfx key={at} at={w(at)} sound="promo2-pop" volume={0.13} />)}
+      <Sfx at={w(88)} sound="promo2-air" volume={0.1} />
+    </>}
+    {kind === "copy" && [0, 1, 2, 3].map((i) => <Seq key={i} from={w(32 + i * 17)} durationInFrames={14} layout="none"><Audio src={staticFile(`assets/audio/key-${i % 4 + 1}.wav`)} volume={0.12} /></Seq>)}
+    {kind === "submit" && Array.from({ length: 8 }, (_, i) => <Seq key={i} from={w(38 + i * 6)} durationInFrames={4} layout="none"><Audio src={staticFile(`assets/audio/key-${i % 4 + 1}.wav`)} volume={0.1} /></Seq>)}
+    {(kind === "verify" || kind === "grades") && [43, 61, 79].map((at) => <Sfx key={at} at={w(at)} sound="click" volume={0.11} />)}
+    {kind === "clearance" && <Sfx at={w(76)} sound="click" volume={0.11} />}
+    {kind === "advise" && [30, 58].map((at) => <Sfx key={at} at={w(at)} sound="promo2-pop" volume={0.1} />)}
+    {kind === "clinic" && <Sfx at={w(58)} sound="click" volume={0.1} />}
+    <Sfx at={w(kind === "pay" ? 104 : 94)} sound={final ? "promo2-chime" : "promo2-pop"} volume={final ? 0.26 : 0.1} />
+    <Sfx at={frames - 18} sound="promo2-air" volume={0.08} />
+  </>;
+};
 
-const StepScene = ({ step, n, of, per, old }: { step: Step; n: number; of: number; per: number; old: boolean }) => {
-  const f = useFrame();
+// The action lasts about 130 frames. When the narration runs longer, slow the
+// action (up to 1.5x) so it keeps pace with the voice instead of finishing
+// early and idling.
+const stepStretch = (talk: number) => Math.min(1.5, Math.max(1, (18 + talk - 24) / 112));
+
+const StepScene = ({ step, n, of, per, talk, old }: { step: Step; n: number; of: number; per: number; talk: number; old: boolean }) => {
+  const now = useFrame();
+  const k = stepStretch(talk);
+  const f = now < 24 ? now : 24 + (now - 24) / k;
   const final = n === of;
-  const camera = enrollmentMove(f, 24, per - 24).progress;
+  const camera = enrollmentMove(now, 24, per - 24).progress;
   const accent = old ? TEAL : BLUE;
   return <AbsoluteFill style={{ fontFamily: font, background: old ? MINT : WHITE, color: INK }}>
     <svg width={1920} height={1080} style={{ position: "absolute" }}>
@@ -501,7 +513,7 @@ const StepScene = ({ step, n, of, per, old }: { step: Step; n: number; of: numbe
         <CampusAction step={step} f={f} old={old} final={final} />
       </g>
     </svg>
-    <StepSounds kind={step.kind} final={final} frames={per} />
+    <StepSounds kind={step.kind} final={final} frames={per} k={k} />
   </AbsoluteFill>;
 };
 
@@ -588,7 +600,7 @@ const MapScene = ({ title, steps, old, frames }: { title: string; steps: Step[];
   );
 };
 
-const Track = ({ steps, timing, old }: { steps: Step[]; timing: ReturnType<typeof enrollmentTiming>["newSteps"]; old: boolean }) => {
+const Track = ({ steps, timing, old, voice }: { steps: Step[]; timing: ReturnType<typeof enrollmentTiming>["newSteps"]; old: boolean; voice: VoiceClips }) => {
   const f = useFrame();
   const accent = old ? TEAL : BLUE;
   const start = timing[0].from;
@@ -603,7 +615,7 @@ const Track = ({ steps, timing, old }: { steps: Step[]; timing: ReturnType<typeo
     <AbsoluteFill style={{ fontFamily: font }}>
       {steps.map((step, i) => (
         <Seq key={i} from={timing[i].from - start} durationInFrames={timing[i].frames} layout="none">
-          <StepScene step={step} n={i + 1} of={steps.length} per={timing[i].frames} old={old} />
+          <StepScene step={step} n={i + 1} of={steps.length} per={timing[i].frames} talk={Math.ceil((voice[timing[i].key]?.seconds ?? 0) * 30)} old={old} />
         </Seq>
       ))}
       <div style={{ position: "absolute", left: 112, right: 112, bottom: 48, height: 80, background: "#fff", border: "1px solid #DFE7F5", borderRadius: 20, boxShadow: "0 6px 18px rgba(11,16,32,.07)", display: "flex", alignItems: "center", paddingLeft: 28 }} />
@@ -800,10 +812,10 @@ export const EnrollmentStepsDemo = ({ voice }: { voice: VoiceClips }) => {
         <MapScene title="For old students" steps={OLD} old frames={timing.mapOld.frames} />
       </Seq>
       <Seq name="New student journey" from={timing.newSteps[0].from} durationInFrames={timing.mapOld.from - timing.newSteps[0].from}>
-        <Track steps={NEW} timing={timing.newSteps} old={false} />
+        <Track steps={NEW} timing={timing.newSteps} old={false} voice={voice} />
       </Seq>
       <Seq name="Old student journey" from={timing.oldSteps[0].from} durationInFrames={timing.close.from - timing.oldSteps[0].from}>
-        <Track steps={OLD} timing={timing.oldSteps} old />
+        <Track steps={OLD} timing={timing.oldSteps} old voice={voice} />
       </Seq>
       <Seq name="Enrollment recap" from={timing.close.from} durationInFrames={timing.close.frames}>
         <Closing frames={timing.close.frames} />
