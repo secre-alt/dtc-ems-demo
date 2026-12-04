@@ -687,17 +687,15 @@ const BlueBackdrop = ({ floor = true }: { floor?: boolean }) => {
 const Title = ({ frames }: { frames: number }) => {
   const f = useFrame();
   const move = enrollmentMove(f, 0, 42);
+  const girl = enrollmentMove(f, 6, 48);
   const reveal = prog(f, 72, 96);
   return <AbsoluteFill style={{ fontFamily: font, background: BLUE, color: "#fff" }}>
     <svg width={1920} height={1080} style={{ position: "absolute" }}>
       <circle cx={1490} cy={470} r={550} fill="#245FE2" />
       <g transform="translate(1010 120) scale(0.74)" opacity={0.9}><CampusLine c="#80A4F4" w={6} /></g>
       <path d="M100 900 H1820" stroke={GOLD} strokeWidth={5} />
-      <Person x={1320 + (1 - move.progress) * 250} y={925} s={1.28} f={f} gait={move.progress * 250 / 24} skin={0} shirt={0} walk={move.walk} flip hold />
-      <g opacity={reveal}>
-        <path d="M1530 612 Q1560 500 1452 420" fill="none" stroke={GOLD} strokeWidth={10} strokeDasharray={300} strokeDashoffset={300 * (1 - reveal)} strokeLinecap="round" />
-        <path d="M1452 420 l10.6 32.3 M1452 420 l34 1.1" fill="none" stroke={GOLD} strokeWidth={10} strokeLinecap="round" opacity={prog(f, 90, 100)} />
-      </g>
+      <Person x={1250 + (1 - move.progress) * 250} y={925} s={1.22} f={f} gait={move.progress * 250 / 24} skin={0} shirt={0} walk={move.walk} flip />
+      <Person x={1520 + (1 - girl.progress) * 250} y={925} s={1.16} f={f + 9} gait={girl.progress * 250 / 24} skin={2} shirt={0} walk={girl.walk} flip />
     </svg>
     <div style={{ position: "absolute", left: 110, top: 80, display: "flex", alignItems: "center", gap: 22 }}>
       <Img src={staticFile(LOGO)} style={{ width: 72, height: 72, background: "#fff", borderRadius: "50%", padding: 5 }} />
