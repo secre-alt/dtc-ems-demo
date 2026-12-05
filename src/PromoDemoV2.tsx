@@ -1,7 +1,8 @@
-// A second look for the promo: bright blue and white, menu pills, floating
+// A second look for the promo: warm orange and peach, menu pills, floating
 // windows and layered cards. It tells the same story as PromoDemo, with the
 // same chapters, highlights and timing, so edits to those apply to both.
 import { Audio } from "@remotion/media";
+import { CSSProperties } from "react";
 import {
   AbsoluteFill,
   CalculateMetadataFunction,
@@ -12,7 +13,8 @@ import {
 import { clamp } from "./components/flow/shared";
 import { ENDING } from "./components/promo/Ending";
 import { OPENING } from "./components/promo/Opening";
-import { PILLARS } from "./components/promo/Sections";
+import { HERO, PILLARS, TITLE } from "./components/promo/Sections";
+import { RESULT } from "./components/promo/Result";
 import { Ending2 } from "./components/promo2/Ending";
 import { ButtonPick, ChapterPick, Pillars2 } from "./components/promo2/Menu";
 import { Opening2 } from "./components/promo2/Opening";
@@ -66,7 +68,8 @@ export const PromoDemoV2 = ({ chapters, voice }: PromoV2Props) => {
     return (
       <AbsoluteFill
         style={{
-          backgroundColor: theme.paper,
+          backgroundColor: "#FFF7EE",
+          color: "#3A1F12",
           alignItems: "center",
           justifyContent: "center",
           fontFamily: theme.font,
@@ -91,7 +94,21 @@ export const PromoDemoV2 = ({ chapters, voice }: PromoV2Props) => {
   // The screen that rises in the opening: the first step, as it begins.
   const first = highlightsOf(chapters[0])[0].scene;
   return (
-    <AbsoluteFill>
+    <AbsoluteFill style={{
+      "--promo-ink": "#3A1F12",
+      "--promo-soft-ink": "#8C5E48",
+      "--promo-accent": "#FF7A1A",
+      "--promo-success": "#F26A5A",
+      "--promo-deep": "#E85D04",
+      "--promo-paper": "#FFF7EE",
+      "--promo-peach": "#FFE6CC",
+      "--promo-light": "#FFB066",
+      "--promo-shadow-rgb": "180,80,20",
+      "--promo-glow-rgb": "255,122,26",
+      "--promo-veil": "rgba(255,230,204,.96)",
+      "--promo-clouds": "radial-gradient(70% 90% at 90% 10%, #FFE6CC 0%, transparent 100%), radial-gradient(60% 70% at 10% 90%, #FFDDD6 0%, transparent 100%)",
+      backgroundColor: "#FFF7EE",
+    } as CSSProperties}>
       <Audio
         src={staticFile("assets/audio/promo2-music.wav")}
         loop

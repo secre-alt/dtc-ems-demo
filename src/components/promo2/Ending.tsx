@@ -83,7 +83,7 @@ export const Ending2 = ({
                     gap: 40,
                   }}
                 >
-                  <Icon name={icons[i]} size={72} color={theme.blue} />
+                  <Icon name={icons[i]} size={72} color={`var(--promo-accent, ${theme.blue})`} />
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: 48, fontWeight: 700, color: INK }}>
                       {row.name}
@@ -179,7 +179,7 @@ export const Ending2 = ({
                 translate: `${220 * (1 - brand)}px 0px`,
               }}
             >
-              DTC <span style={{ color: theme.blue }}>EMS</span>
+              DTC <span style={{ color: `var(--promo-accent, ${theme.blue})` }}>EMS</span>
             </span>
           </div>
           <div style={{ marginTop: 30, fontSize: 62, fontWeight: 500 }}>
@@ -217,7 +217,7 @@ export const Ending2 = ({
       <Veil length={ENDING} leave={false} />
       <AbsoluteFill
         style={{
-          backgroundColor: "#FAFCFF",
+          backgroundColor: "var(--promo-paper, #FAFCFF)",
           opacity: interpolate(frame, [ENDING - 14, ENDING - 1], [0, 1], clamp),
         }}
       />

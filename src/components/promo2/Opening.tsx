@@ -117,7 +117,7 @@ export const Opening2 = ({
                   borderRadius: 28,
                   overflow: "hidden",
                   backgroundColor: "#FFFFFF",
-                  boxShadow: "0 40px 100px rgba(18,48,120,.35)",
+                  boxShadow: "0 40px 100px rgba(var(--promo-shadow-rgb, 18,48,120),.35)",
                   transformOrigin: "50% 0%",
                   transform: `translateY(${(1 - rise) * 520 - 26 * drift}px) rotateX(${48 - 14 * rise - 4 * drift}deg)`,
                 }}
@@ -128,7 +128,7 @@ export const Opening2 = ({
                     position: "absolute",
                     inset: 0,
                     background:
-                      "linear-gradient(transparent 38%, rgba(226,240,255,.96) 82%)",
+                      "linear-gradient(transparent 38%, var(--promo-veil, rgba(226,240,255,.96)) 82%)",
                   }}
                 />
               </div>
@@ -163,7 +163,7 @@ export const Opening2 = ({
                 translate: `${300 * (1 - join)}px 0px`,
               }}
             >
-              DTC <span style={{ color: theme.blue }}>EMS</span>
+              DTC <span style={{ color: `var(--promo-accent, ${theme.blue})` }}>EMS</span>
             </span>
           </div>
           {frame >= LINE && (

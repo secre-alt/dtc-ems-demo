@@ -7,7 +7,7 @@ import { Still } from "../promo/Footage";
 import { placeOf } from "../promo/focus";
 import { ACCENT } from "./ui";
 
-const GLOW = "rgba(47,107,255,.75)";
+const GLOW = "rgba(var(--promo-glow-rgb, 47,107,255),.75)";
 const percent = (value: number) => `${value * 100}%`;
 
 // A ring around the click when the recording has no element size.
@@ -88,7 +88,7 @@ export const Lifted = ({
         style={{
           position: "absolute",
           inset: 0,
-          backgroundColor: "#0B1A3D",
+          backgroundColor: "var(--promo-ink, #0B1A3D)",
           opacity: 0.14 * amount,
         }}
       />
@@ -103,7 +103,7 @@ export const Lifted = ({
           // its label shows twice.
           scale: String(1 + Math.max(0, rise * pop - 0.05 * press)),
           borderRadius: box ? 12 : "50%",
-          boxShadow: `0 0 0 ${(4 * amount) / zoom}px #FFFFFF, 0 0 0 ${(10 * amount) / zoom}px ${ACCENT}, 0 0 ${((36 + 22 * pulse) * amount) / zoom}px ${((18 + 8 * pulse) * amount) / zoom}px ${GLOW}, 0 ${(26 * amount) / zoom}px ${(52 * amount) / zoom}px ${(12 * amount) / zoom}px rgba(8,22,60,.45)`,
+          boxShadow: `0 0 0 ${(4 * amount) / zoom}px #FFFFFF, 0 0 0 ${(10 * amount) / zoom}px ${ACCENT}, 0 0 ${((36 + 22 * pulse) * amount) / zoom}px ${((18 + 8 * pulse) * amount) / zoom}px ${GLOW}, 0 ${(26 * amount) / zoom}px ${(52 * amount) / zoom}px ${(12 * amount) / zoom}px rgba(var(--promo-shadow-rgb, 8,22,60),.45)`,
         }}
       >
         <div

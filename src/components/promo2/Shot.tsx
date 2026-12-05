@@ -17,10 +17,9 @@ import { Moment, PRESS, RESUME, STOP, jumpOf, plan } from "../promo/focus";
 import { Lifted, Outline } from "./Highlight";
 import {
   ACCENT,
+  Icon,
   IconName,
   INK,
-  Pill,
-  PillLabel,
   Sfx,
   Sky,
   Veil,
@@ -214,7 +213,7 @@ export const Shot2 = ({
               overflow: "hidden",
               backgroundColor: "#FFFFFF",
               boxShadow:
-                "0 36px 90px rgba(30,74,160,.34), 0 0 0 2px rgba(255,255,255,.8)",
+                "0 36px 90px rgba(var(--promo-shadow-rgb, 30,74,160),.34), 0 0 0 2px rgba(255,255,255,.8)",
               transform:
                 swing < 1
                   ? `translateY(${(1 - swing) * 240}px) rotateX(${(1 - swing) * 30}deg) rotateY(${(1 - swing) * 14 * side}deg) scale(${0.78 + 0.22 * swing})`
@@ -333,9 +332,25 @@ export const Shot2 = ({
           translate: `0px ${(1 - tween(frame, 4, 18)) * -60}px`,
         }}
       >
-        <Pill active={1} style={{ padding: "24px 50px" }}>
-          <PillLabel icon={icon} label={caption} active={1} size={46} />
-        </Pill>
+        <div style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 18,
+          maxWidth: 1600,
+          padding: "20px 30px",
+          borderRadius: 18,
+          backgroundColor: "var(--promo-paper, #FFFFFF)",
+          border: "1px solid rgba(var(--promo-shadow-rgb, 37,84,170),.14)",
+          color: INK,
+          fontFamily: font,
+          fontSize: 40,
+          fontWeight: 600,
+          lineHeight: 1.2,
+          letterSpacing: -0.6,
+        }}>
+          <span style={{ display: "flex", flexShrink: 0 }}><Icon name={icon} size={36} color={ACCENT} /></span>
+          {caption}
+        </div>
       </div>
       <div
         style={{
@@ -345,7 +360,7 @@ export const Shot2 = ({
           padding: "12px 30px",
           borderRadius: 40,
           backgroundColor: "#FFFFFF",
-          boxShadow: "0 10px 30px rgba(20,56,130,.32)",
+          boxShadow: "0 10px 30px rgba(var(--promo-shadow-rgb, 20,56,130),.32)",
           color: INK,
           fontSize: 30,
           fontWeight: 700,

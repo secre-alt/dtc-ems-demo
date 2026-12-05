@@ -12,10 +12,10 @@ import { theme } from "../../config/theme";
 import { clamp, ease } from "../flow/shared";
 import { Seq } from "../../lib/timescale";
 
-export const INK = "#0B1020";
-export const SOFT_INK = "#46546F";
-export const ACCENT = "#2F6BFF";
-export const GREEN = "#17A765";
+export const INK = "var(--promo-ink, #0B1020)";
+export const SOFT_INK = "var(--promo-soft-ink, #46546F)";
+export const ACCENT = "var(--promo-accent, #2F6BFF)";
+export const GREEN = "var(--promo-success, #17A765)";
 
 export const land = Easing.bezier(0.22, 0.8, 0.24, 1);
 export const overshoot = Easing.bezier(0.34, 1.5, 0.44, 1);
@@ -81,7 +81,7 @@ export const Sky = ({
   });
   return (
     <AbsoluteFill
-      style={{ backgroundColor: base, backgroundImage: layers.join(",") }}
+      style={{ backgroundColor: `var(--promo-paper, ${base})`, backgroundImage: `var(--promo-clouds, ${layers.join(",")})` }}
     />
   );
 };
@@ -108,7 +108,7 @@ export const Veil = ({
       : 0,
   );
   return opacity > 0 ? (
-    <AbsoluteFill style={{ backgroundColor: "#FAFCFF", opacity }} />
+    <AbsoluteFill style={{ backgroundColor: "var(--promo-paper, #FAFCFF)", opacity }} />
   ) : null;
 };
 
@@ -208,7 +208,7 @@ export const Pill = ({
       gap: 28,
       borderRadius: 34,
       backgroundColor: "#FFFFFF",
-      boxShadow: `0 22px 55px rgba(37,84,170,${0.22 + 0.16 * active})`,
+      boxShadow: `0 22px 55px rgba(var(--promo-shadow-rgb, 37,84,170),${0.22 + 0.16 * active})`,
       whiteSpace: "nowrap",
       overflow: "hidden",
       ...style,
@@ -218,7 +218,7 @@ export const Pill = ({
       style={{
         position: "absolute",
         inset: 0,
-        background: `linear-gradient(110deg, ${theme.blue}, #2F62D8)`,
+        background: `linear-gradient(110deg, var(--promo-accent, ${theme.blue}), var(--promo-deep, #2F62D8))`,
         opacity: active,
       }}
     />

@@ -45,8 +45,8 @@ export const Stack = ({
       boxSizing: "border-box" as const,
       borderRadius: 34,
       border: `3px solid ${ACCENT}`,
-      background: "linear-gradient(#FFFFFF, #E7F2FF 45%, #D6EAFF)",
-      boxShadow: "0 -14px 50px rgba(34,82,170,.18)",
+      background: "linear-gradient(#FFFFFF, var(--promo-peach, #E7F2FF) 45%, var(--promo-light, #D6EAFF))",
+      boxShadow: "0 -14px 50px rgba(var(--promo-shadow-rgb, 34,82,170),.18)",
       opacity: tween(frame, from, from + 6),
     };
   };
