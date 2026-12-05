@@ -2,7 +2,7 @@
   "voiceId": "rAxJ0rU1mjn97WUtH7PA",
   "model": "eleven_v4",
   "directions": {
-    "steps.": "[light Filipino English accent] [warm, calm, friendly guide] [steady, unhurried pace, like a station announcer welcoming you aboard] [clear voice]"
+    "steps.": "[light Filipino English accent] [warm, calm and clear] [steady, relaxed pace]"
   },
   "lines": {
     "steps.title": "Welcome aboard. Let's get you enrolled at D-T-C, one stop at a time.",

@@ -76,6 +76,10 @@ def main():
             sys.exit(f"ElevenLabs refused \"{name}\" {status}: {str(detail)[:400]}")
         (OUT / file).write_bytes(audio)
         done[name] = {**made, "file": file, "seconds": round(len(audio) / BYTES_PER_SECOND, 2)}
+        # A clip far longer than its words need probably repeats a phrase.
+        words = max(1, len(text.split()))
+        if done[name]["seconds"] / words > 0.75:
+            print(f"  Warning: {name} is {done[name]['seconds']}s for {words} words. Listen for a repeated phrase and run again to remake it.")
         save()
     save()
     print(f"Voiceover ready: {len(done)} lines in {OUT.relative_to(ROOT)}")
