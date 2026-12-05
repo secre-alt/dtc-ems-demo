@@ -12,7 +12,7 @@ import { enrollmentHand, enrollmentMove } from "./config/enrollment-motion";
 import { clamp, font } from "./components/flow/shared";
 import { Icon, LOGO } from "./components/promo2/ui";
 import { VoiceClips, Voiceover, duck, loadVoice, speak } from "./components/promo2/Voice";
-import { CampusLine, HEAD, NEW, OLD, Person, STEPS_FPS, Step, stepStretch } from "./EnrollmentStepsDemo";
+import { CampusLine, HEAD, Kind, NEW, OLD, Person, STEPS_FPS, Step, stepStretch } from "./EnrollmentStepsDemo";
 
 export const V2_WIDTH = 1080;
 export const V2_HEIGHT = 1440;
@@ -45,6 +45,39 @@ const StepSounds = ({ kind, final, k }: { kind: Step["kind"]; final: boolean; k:
     {(kind === "verify" || kind === "grades" || kind === "clearance" || kind === "clinic") && <V2Sound at={w(61)} sound="tap" volume={0.09} />}
     {kind === "pay" && <V2Sound at={w(72)} sound="payment" />}
     {final && <V2Sound at={w(94)} sound="complete" volume={0.18} />}
+  </>;
+};
+
+// Extra effects for every scene (scripts/generate-enrollment-v2-sfx.py), kept
+// light so they sit under the Earshot sounds above.
+const FX_SECONDS = { coin: 0.7, success: 1, stamp: 0.3, ping1: 0.5, ping2: 0.5, ping3: 0.5, whoosh: 0.55, beep: 0.12, step: 0.1, scratch: 0.24, pop: 0.15, confetti: 0.7, swish: 0.2 };
+type FxName = keyof typeof FX_SECONDS;
+
+const Fx = ({ at, sound, volume = 0.2 }: { at: number; sound: FxName; volume?: number }) => (
+  <Seq from={Math.max(0, Math.round(at))} durationInFrames={Math.ceil(FX_SECONDS[sound] * 30) + 2} layout="none">
+    <Audio src={staticFile(`assets/audio/v2-${sound}.wav`)} volume={volume} />
+  </Seq>
+);
+
+// The same beats as Station, in scene frames; `k` stretches them with the
+// narration (see stepStretch).
+const V2Sounds = ({ kind, final, frames, k }: { kind: Kind; final: boolean; frames: number; k: number }) => {
+  const w = (at: number) => (at < 24 ? at : Math.round(24 + (at - 24) * k));
+  const fx = (at: number, sound: FxName, volume?: number) => <Fx key={`${sound}${at}`} at={w(at)} sound={sound} volume={volume} />;
+  return <>
+    {[10, 16, 22, 28].map((at) => fx(at, "step", 0.1))}
+    {fx(2, "whoosh", 0.1)}
+    {kind === "pay" && <>{fx(50, "swish", 0.14)}{fx(76, "coin", 0.2)}{fx(88, "swish", 0.14)}{fx(84, "success", 0.16)}</>}
+    {kind === "submit" && <>{fx(50, "swish", 0.14)}{[0, 1, 2, 3, 4, 5, 6, 7].map((i) => fx(62 + i * 4, "pop", 0.05))}{fx(100, "success", 0.17)}</>}
+    {kind === "clearance" && <>{fx(50, "swish", 0.14)}{fx(82, "stamp", 0.26)}{fx(86, "success", 0.16)}</>}
+    {kind === "release" && <>{fx(62, "swish", 0.14)}{fx(98, "success", 0.17)}</>}
+    {kind === "verify" && <>{fx(52, "ping1", 0.16)}{fx(66, "ping2", 0.16)}{fx(80, "ping3", 0.16)}{fx(90, "success", 0.17)}</>}
+    {kind === "clinic" && <>{[44, 58, 72, 86].map((at) => fx(at, "beep", 0.12))}{fx(96, "success", 0.17)}</>}
+    {kind === "copy" && <>{[0, 1, 2, 3].map((i) => fx(32 + i * 17, "scratch", 0.16))}{fx(104, "swish", 0.14)}{fx(112, "success", 0.17)}</>}
+    {kind === "grades" && <>{fx(40, "swish", 0.12)}{[44, 58, 72, 86].map((at, i) => fx(at, i % 2 ? "ping2" : "ping1", 0.14))}{fx(96, "success", 0.17)}</>}
+    {kind === "advise" && <>{fx(38, "pop", 0.16)}{fx(64, "pop", 0.16)}{fx(96, "success", 0.17)}</>}
+    {final && fx(98, "confetti", 0.22)}
+    <Fx at={frames - 16} sound="whoosh" volume={0.12} />
   </>;
 };
 
@@ -367,6 +400,7 @@ const StepScene = ({ step, n, of, per, talk, old }: { step: Step; n: number; of:
         </svg>
       </div>
       <StepSounds kind={step.kind} final={final} k={k} />
+      <V2Sounds kind={step.kind} final={final} frames={per} k={k} />
     </AbsoluteFill>
   );
 };
@@ -453,6 +487,8 @@ const RouteScene = ({ title, steps, old, frames }: { title: string; steps: Step[
         </g>
       </svg>
       <V2Sound at={30} sound="reveal" volume={0.12} />
+      <Fx at={4} sound="whoosh" volume={0.12} />
+      <Fx at={frames - 16} sound="whoosh" volume={0.12} />
       {stops.map((at, i) => <V2Sound key={i} at={at - 2} sound="tap" volume={0.12} />)}
       <SceneWipe frame={f} frames={frames} old={old} />
     </AbsoluteFill>
@@ -469,6 +505,9 @@ const Title = ({ frames }: { frames: number }) => {
     <AbsoluteFill style={{ fontFamily: font, color: INK }}>
       <Backdrop f={f} />
       <V2Sound at={80} sound="reveal" volume={0.1} />
+      {[6, 12, 18, 24, 30, 36].map((at) => <Fx key={at} at={at} sound="step" volume={0.09} />)}
+      <Fx at={4} sound="whoosh" volume={0.12} />
+      <Fx at={frames - 16} sound="whoosh" volume={0.12} />
       {[110, 122].map((at) => <V2Sound key={at} at={at} sound="settle" volume={0.14} />)}
       <svg width={V2_WIDTH} height={V2_HEIGHT} style={{ position: "absolute" }}>
         <circle cx={540} cy={1180 - rise * 150} r={470} fill={ORANGE} opacity={0.9} />
@@ -530,6 +569,8 @@ const Closing = ({ frames, talk }: { frames: number; talk: number }) => {
     <AbsoluteFill style={{ fontFamily: font, color: INK }}>
       <Backdrop f={f} />
       <V2Sound at={28} sound="complete" volume={0.14} />
+      <Fx at={2} sound="whoosh" volume={0.12} />
+      <Fx at={Math.round(oldAt) + 24} sound="confetti" volume={0.2} />
       {[newAt + 12, oldAt + 12].map((at, i) => <V2Sound key={i} at={at} sound="settle" volume={0.12} />)}
       <svg width={V2_WIDTH} height={V2_HEIGHT} style={{ position: "absolute" }}>
         <g transform="translate(110 840) scale(0.8)" opacity={prog(f, newAt, newAt + 36)}><CampusLine c={SOFT} w={5} /></g>
