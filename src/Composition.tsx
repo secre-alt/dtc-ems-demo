@@ -10,6 +10,7 @@ import {
   STEPS_TOTAL,
   stepsMetadata,
 } from "./EnrollmentStepsDemo";
+import { EnrollmentStepsV2, STEPS_V2_TOTAL, V2_HEIGHT, V2_WIDTH, stepsV2Metadata } from "./EnrollmentStepsV2";
 import { FlowDemo, flowMetadata } from "./FlowDemo";
 import { DefenseHighlights, defenseMetadata } from "./DefenseHighlights";
 import { DefenseHighlightsV2, defenseV2Metadata } from "./DefenseHighlightsV2";
@@ -46,6 +47,16 @@ export const MyComposition = () => {
         fps={STEPS_FPS}
         width={1920}
         height={1080}
+      />
+      <Composition
+        id="EnrollmentStepsV2"
+        component={EnrollmentStepsV2}
+        defaultProps={{ voice: {} }}
+        calculateMetadata={stepsV2Metadata}
+        durationInFrames={STEPS_V2_TOTAL}
+        fps={STEPS_FPS}
+        width={V2_WIDTH}
+        height={V2_HEIGHT}
       />
       <Composition
         id="FullFlowDemo"

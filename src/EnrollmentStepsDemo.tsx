@@ -34,13 +34,13 @@ const TEAL = "#236A59";
 const INK = "#0B1020";
 const SOFT = "#46546F";
 const MUSIC = 0.32;
-const FOLDER = "assets/demos-voiceover";
+export const FOLDER = "assets/demos-voiceover";
 
-type Kind = "verify" | "pay" | "clinic" | "copy" | "submit" | "release" | "advise" | "grades" | "clearance";
-type Step = { title: string; sub?: string; window?: string; icon: IconName; kind: Kind };
+export type Kind = "verify" | "pay" | "clinic" | "copy" | "submit" | "release" | "advise" | "grades" | "clearance";
+export type Step = { title: string; sub?: string; window?: string; icon: IconName; kind: Kind };
 
 // Exactly as posted. Windows are where the step happens.
-const NEW: Step[] = [
+export const NEW: Step[] = [
   { title: "Verification of results", sub: "Evaluation of requirements", icon: "Check", kind: "verify" },
   { title: "Payment", window: "Window 1", icon: "Pay", kind: "pay" },
   { title: "Clinic · Medical screening", icon: "People", kind: "clinic" },
@@ -48,7 +48,7 @@ const NEW: Step[] = [
   { title: "Submission & encoding of study loads", window: "Window 2", icon: "Enroll", kind: "submit" },
   { title: "Releasing of official study loads", window: "Window 3", icon: "Check", kind: "release" },
 ];
-const OLD: Step[] = [
+export const OLD: Step[] = [
   { title: "Verification of clearance", window: "Window 2", icon: "Check", kind: "clearance" },
   { title: "Releasing of grades", icon: "Check", kind: "release" },
   { title: "Payment", window: "Window 1", icon: "Pay", kind: "pay" },
@@ -94,11 +94,11 @@ const Arm = ({ x, a, b, cloth, shade, skin, short = false, slim = false }: { x: 
   </g>
 );
 
-const Person = ({
-  x, y, s = 1, f, gait = f / 5, skin = 0, shirt = 0, walk = false, wave = false, flip = false, headset = false, staff = false, happy = false, hold = false, reach = 0, look = 0, turn = 0, nod = 0,
+export const Person = ({
+  x, y, s = 1, f, gait = f / 5, skin = 0, shirt = 0, walk = false, wave = false, flip = false, headset = false, staff = false, happy = false, hold = false, reach = 0, look = 0, turn = 0, nod = 0, accent = BLUE,
 }: {
   x: number; y: number; s?: number; f: number; gait?: number; skin?: number; shirt?: number;
-  walk?: boolean | number; wave?: boolean | number; flip?: boolean | number; headset?: boolean; staff?: boolean; happy?: boolean; hold?: boolean; reach?: number; look?: number; turn?: number; nod?: number;
+  walk?: boolean | number; wave?: boolean | number; flip?: boolean | number; headset?: boolean; staff?: boolean; happy?: boolean; hold?: boolean; reach?: number; look?: number; turn?: number; nod?: number; accent?: string;
 }) => {
   const isStaff = staff || headset;
   const female = isStaff ? shirt === 1 : skin % 3 === 2;
@@ -228,9 +228,9 @@ const Person = ({
       </g>
       {headset && (
         <g>
-          <path d="M-66 -262 A66 66 0 0 1 66 -262" stroke={BLUE} strokeWidth={8} fill="none" strokeLinecap="round" />
-          <rect x={-76} y={-276} width={20} height={40} rx={9} fill={BLUE} stroke="#fff" strokeWidth={3} />
-          <path d="M-66 -238 Q-60 -214 -34 -218" stroke={BLUE} strokeWidth={5} fill="none" strokeLinecap="round" />
+          <path d="M-66 -262 A66 66 0 0 1 66 -262" stroke={accent} strokeWidth={8} fill="none" strokeLinecap="round" />
+          <rect x={-76} y={-276} width={20} height={40} rx={9} fill={accent} stroke="#fff" strokeWidth={3} />
+          <path d="M-66 -238 Q-60 -214 -34 -218" stroke={accent} strokeWidth={5} fill="none" strokeLinecap="round" />
           <circle cx={-32} cy={-218} r={6} fill={GOLD} />
         </g>
       )}
@@ -290,7 +290,7 @@ const Check = ({ x, y, p }: { x: number; y: number; p: number }) => (
 );
 
 // Each stop has its own focal action; the same student and paper connect the route.
-const HEAD: Record<string, string> = {
+export const HEAD: Record<string, string> = {
   "Verification of results": "Verification & evaluation",
   Payment: "Pay",
   "Clinic \u00b7 Medical screening": "Medical screening",
@@ -469,7 +469,7 @@ const CampusAction = ({ step, f, old, final }: { step: Step; f: number; old: boo
 
 // The action is timed in scene frames; `k` stretches it so its beats land
 // while the narration is still speaking (see stepStretch).
-const StepSounds = ({ kind, final, frames, k }: { kind: Kind; final: boolean; frames: number; k: number }) => {
+export const StepSounds = ({ kind, final, frames, k }: { kind: Kind; final: boolean; frames: number; k: number }) => {
   const w = (at: number) => (at < 24 ? at : Math.round(24 + (at - 24) * k));
   return <>
     {kind === "pay" && <>
@@ -490,7 +490,7 @@ const StepSounds = ({ kind, final, frames, k }: { kind: Kind; final: boolean; fr
 // The action lasts about 130 frames. When the narration runs longer, slow the
 // action (up to 1.5x) so it keeps pace with the voice instead of finishing
 // early and idling.
-const stepStretch = (talk: number) => Math.min(1.5, Math.max(1, (18 + talk - 24) / 112));
+export const stepStretch = (talk: number) => Math.min(1.5, Math.max(1, (18 + talk - 24) / 112));
 
 const StepScene = ({ step, n, of, per, talk, old }: { step: Step; n: number; of: number; per: number; talk: number; old: boolean }) => {
   const now = useFrame();
@@ -724,7 +724,7 @@ const Title = ({ frames }: { frames: number }) => {
 };
 
 // Line-art version of the school building (outline only, stroke colour set by caller).
-const CampusLine = ({ c = "#fff", w = 5 }: { c?: string; w?: number }) => (
+export const CampusLine = ({ c = "#fff", w = 5 }: { c?: string; w?: number }) => (
   <g fill="none" stroke={c} strokeWidth={w} strokeLinejoin="round" strokeLinecap="round">
     <path d="M140 383 V255 H888 M888 255 V122 L150 176 V255" />
     <path d="M170 152 L532 92 L546 106 L196 168 Z" />
