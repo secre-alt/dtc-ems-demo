@@ -1,0 +1,92 @@
+{
+ "theme": null,
+ "format": "wav",
+ "formats": [
+  "wav"
+ ],
+ "sounds": [
+  {
+   "name": "music",
+   "file": "music.wav",
+   "files": [
+    "music.wav"
+   ],
+   "sound": "bed/warm",
+   "dur_s": 17.143,
+   "lufs_max": -24.0,
+   "loop": true,
+   "ok": true,
+   "pitch": "F3"
+  },
+  {
+   "name": "paper",
+   "file": "paper.wav",
+   "files": [
+    "paper.wav"
+   ],
+   "sound": "page/turn",
+   "dur_s": 1.775,
+   "lufs_max": -19.8,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 2,
+    "of": 3,
+    "recording": "recording 2 of 3"
+   }
+  },
+  {
+   "name": "tap",
+   "file": "tap.wav",
+   "files": [
+    "tap.wav"
+   ],
+   "sound": "hover/fingertip",
+   "dur_s": 0.344,
+   "lufs_max": -21.0,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "payment",
+   "file": "payment.wav",
+   "files": [
+    "payment.wav"
+   ],
+   "sound": "tick/key",
+   "dur_s": 0.054,
+   "lufs_max": -21.6,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 2,
+    "of": 2,
+    "recording": "recording 2 of 2"
+   }
+  },
+  {
+   "name": "complete",
+   "file": "complete.wav",
+   "files": [
+    "complete.wav"
+   ],
+   "sound": "success/shutter",
+   "dur_s": 0.362,
+   "lufs_max": -14.7,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "reveal",
+   "file": "reveal.wav",
+   "files": [
+    "reveal.wav"
+   ],
+   "sound": "send/swoosh",
+   "dur_s": 0.289,
+   "lufs_max": -22.9,
+   "loop": false,
+   "ok": true
+  }
+ ]
+}

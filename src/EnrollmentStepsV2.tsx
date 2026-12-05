@@ -7,13 +7,12 @@ import { Audio } from "@remotion/media";
 import { useId } from "react";
 import { AbsoluteFill, CalculateMetadataFunction, Easing, Img, interpolate, staticFile } from "remotion";
 import { Seq, TimeScaleContext, useFrame } from "./lib/timescale";
-import { enrollmentMusicMix } from "./config/enrollment-music";
 import { enrollmentMapStops, enrollmentTiming } from "./config/enrollment-timing";
-import { enrollmentHand, enrollmentMove, enrollmentWipe } from "./config/enrollment-motion";
+import { enrollmentHand, enrollmentMove } from "./config/enrollment-motion";
 import { clamp, font } from "./components/flow/shared";
-import { Icon, LOGO, Sfx } from "./components/promo2/ui";
+import { Icon, LOGO } from "./components/promo2/ui";
 import { VoiceClips, Voiceover, duck, loadVoice, speak } from "./components/promo2/Voice";
-import { CampusLine, HEAD, NEW, OLD, Person, STEPS_FPS, Step, StepSounds, stepStretch } from "./EnrollmentStepsDemo";
+import { CampusLine, HEAD, NEW, OLD, Person, STEPS_FPS, Step, stepStretch } from "./EnrollmentStepsDemo";
 
 export const V2_WIDTH = 1080;
 export const V2_HEIGHT = 1440;
@@ -29,8 +28,25 @@ const RSOFT = "#FFDDD6";
 const INK = "#3A1F12";
 const SOFT = "#8C5E48";
 const SCALE = STEPS_FPS / 30;
-const MUSIC = 0.32;
+const MUSIC = 0.18;
 const FOLDER = "assets/enrollment-v2-voiceover";
+const AUDIO = "assets/audio/enrollment-v2-earshot";
+
+const V2Sound = ({ at, sound, volume = 0.12 }: { at: number; sound: "paper" | "tap" | "payment" | "complete" | "reveal"; volume?: number }) => (
+  <Seq from={at} durationInFrames={60} layout="none">
+    <Audio src={staticFile(`${AUDIO}/${sound}.wav`)} volume={volume} />
+  </Seq>
+);
+
+const StepSounds = ({ kind, final, k }: { kind: Step["kind"]; final: boolean; k: number }) => {
+  const w = (at: number) => Math.round(24 + (at - 24) * k);
+  return <>
+    {(kind === "submit" || kind === "copy") && <V2Sound at={w(38)} sound="paper" />}
+    {(kind === "verify" || kind === "grades" || kind === "clearance" || kind === "clinic") && <V2Sound at={w(61)} sound="tap" volume={0.09} />}
+    {kind === "pay" && <V2Sound at={w(72)} sound="payment" />}
+    {final && <V2Sound at={w(94)} sound="complete" volume={0.18} />}
+  </>;
+};
 
 const ease = Easing.bezier(0.2, 0.8, 0.2, 1);
 const prog = (f: number, from: number, to: number) => interpolate(f, [from, to], [0, 1], { ...clamp, easing: ease });
@@ -350,7 +366,7 @@ const StepScene = ({ step, n, of, per, talk, old }: { step: Step; n: number; of:
           </g>
         </svg>
       </div>
-      <StepSounds kind={step.kind} final={final} frames={per} k={k} />
+      <StepSounds kind={step.kind} final={final} k={k} />
     </AbsoluteFill>
   );
 };
@@ -431,7 +447,7 @@ const RouteScene = ({ title, steps, old, frames }: { title: string; steps: Step[
           <path d="M-10 -16 L16 0 L-10 16Z" fill="#fff" transform="rotate(90)" />
         </g>
       </svg>
-      <Sfx at={30} sound="promo2-rise" volume={0.22} />
+      <V2Sound at={30} sound="reveal" volume={0.12} />
       <SceneWipe frame={f} frames={frames} old={old} />
     </AbsoluteFill>
   );
@@ -545,17 +561,15 @@ export const EnrollmentStepsV2 = ({ voice }: { voice: VoiceClips }) => {
   return (
     <TimeScaleContext.Provider value={SCALE}>
       <AbsoluteFill style={{ backgroundColor: CREAM }}>
-        {["enrollment-v2-music-sparse", "enrollment-v2-music-journey", "enrollment-v2-music-recap"].map((track, i) => <Audio
-          key={track}
-          src={staticFile(`assets/audio/${track}.wav`)}
+        <Audio
+          src={staticFile(`${AUDIO}/music.wav`)}
           loop
           volume={(real) => {
             const frame = real / SCALE;
             return interpolate(frame, [0, 30, timing.total - 60, timing.total - 1], [0, 1, 1, 0], clamp) * MUSIC * duck(frame, lines) *
-              enrollmentMusicMix(frame, timing.newSteps[0].from, timing.close.from + 76)[i] *
               interpolate(frame, [timing.mapOld.from - 18, timing.mapOld.from + 18, timing.oldSteps[0].from, timing.oldSteps[0].from + 24], [1, 0.78, 0.78, 1], clamp);
           }}
-        />)}
+        />
         <Voiceover lines={lines} folder={FOLDER} />
         <Seq name="Introduction" durationInFrames={timing.title.frames}><Title frames={timing.title.frames} /></Seq>
         <Seq name="New student route" from={timing.mapNew.from} durationInFrames={timing.mapNew.frames}>
