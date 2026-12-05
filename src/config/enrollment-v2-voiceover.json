@@ -1,0 +1,28 @@
+{
+  "voiceId": "rAxJ0rU1mjn97WUtH7PA",
+  "model": "eleven_v4",
+  "directions": {
+    "steps.": "[light Filipino English accent] [warm, calm, friendly guide] [steady, unhurried pace, like a station announcer welcoming you aboard] [clear voice]"
+  },
+  "lines": {
+    "steps.title": "Welcome aboard. Let's get you enrolled at D-T-C, one stop at a time.",
+    "steps.mapnew": "New students, here is your route. Six stops.",
+    "steps.mapold": "Old students, here is yours. Nine stops.",
+    "steps.new.0": "Stop one: verification of your results and requirements.",
+    "steps.new.1": "Stop two: Window one. Pay your fees.",
+    "steps.new.2": "Stop three: the clinic, for your medical screening.",
+    "steps.new.3": "Stop four: copy your study loads by hand.",
+    "steps.new.4": "Stop five: Window two. Submit and encode your study loads.",
+    "steps.new.5": "Final stop: Window three. Pick up your official study loads.",
+    "steps.old.0": "Stop one: Window two. Verification of your clearance.",
+    "steps.old.1": "Stop two: release of your grades.",
+    "steps.old.2": "Stop three: Window one. Pay your fees.",
+    "steps.old.3": "Stop four: the clinic, for your medical screening.",
+    "steps.old.4": "Stop five: your grades get evaluated.",
+    "steps.old.5": "Stop six: academic advising with your adviser.",
+    "steps.old.6": "Stop seven: copy your study loads by hand.",
+    "steps.old.7": "Stop eight: Window two. Submit and encode your study loads.",
+    "steps.old.8": "Final stop: Window three. Pick up your official study loads.",
+    "steps.close": "That's the whole route. Six stops for new students, nine for old students. See you at enrollment."
+  }
+}

@@ -13,7 +13,7 @@ import { enrollmentHand, enrollmentMove, enrollmentWipe } from "./config/enrollm
 import { clamp, font } from "./components/flow/shared";
 import { Icon, LOGO, Sfx } from "./components/promo2/ui";
 import { VoiceClips, Voiceover, duck, loadVoice, speak } from "./components/promo2/Voice";
-import { CampusLine, FOLDER, HEAD, NEW, OLD, Person, STEPS_FPS, Step, StepSounds, stepStretch } from "./EnrollmentStepsDemo";
+import { CampusLine, HEAD, NEW, OLD, Person, STEPS_FPS, Step, StepSounds, stepStretch } from "./EnrollmentStepsDemo";
 
 export const V2_WIDTH = 1080;
 export const V2_HEIGHT = 1440;
@@ -30,6 +30,7 @@ const INK = "#3A1F12";
 const SOFT = "#8C5E48";
 const SCALE = STEPS_FPS / 30;
 const MUSIC = 0.32;
+const FOLDER = "assets/enrollment-v2-voiceover";
 
 const ease = Easing.bezier(0.2, 0.8, 0.2, 1);
 const prog = (f: number, from: number, to: number) => interpolate(f, [from, to], [0, 1], { ...clamp, easing: ease });
@@ -59,9 +60,18 @@ const Backdrop = ({ old = false, f }: { old?: boolean; f: number }) => {
   );
 };
 
-const SceneWipe = ({ frame, frames, old = false }: { frame: number; frames: number; old?: boolean }) => {
-  const x = enrollmentWipe(frame, frames);
-  return x === null ? null : <AbsoluteFill style={{ background: old ? RED : ORANGE, borderLeft: `14px solid ${old ? LRED : LORANGE}`, boxSizing: "border-box", transform: `translateX(${x * 100}%)`, pointerEvents: "none" }} />;
+// A ripple that punches out from a point (the route dot at the bottom, or
+// the bottom centre between sections), covers the scene and then opens at the
+// next point.
+const SceneWipe = ({ frame, frames, old = false, from = [540, V2_HEIGHT] }: { frame: number; frames: number; old?: boolean; from?: [number, number] }) => {
+  const cover = frame < 14 ? 1 - enrollmentMove(frame, 0, 14).progress : frame >= frames - 14 ? enrollmentMove(frame, frames - 14, frames - 1).progress : 0;
+  if (cover <= 0.001) return null;
+  const r = cover * 2000;
+  const at = `${from[0]}px ${from[1]}px`;
+  return <>
+    <AbsoluteFill style={{ background: old ? LRED : LORANGE, clipPath: `circle(${r + 46 * Math.min(1, cover * 3)}px at ${at})`, pointerEvents: "none" }} />
+    <AbsoluteFill style={{ background: old ? RED : ORANGE, clipPath: `circle(${r}px at ${at})`, pointerEvents: "none" }} />
+  </>;
 };
 
 const DocO = ({ x, y, r = 0, s = 1, accent = ORANGE }: { x: number; y: number; r?: number; s?: number; accent?: string }) => (
@@ -326,8 +336,7 @@ const StepScene = ({ step, n, of, per, talk, old }: { step: Step; n: number; of:
   return (
     <AbsoluteFill style={{ fontFamily: font, color: INK }}>
       <Backdrop old={old} f={now} />
-      <div style={{ position: "absolute", left: 70, top: 96, fontSize: 28, fontWeight: 800, letterSpacing: 5, color: accent, opacity: prog(f, 4, 18) }}>{old ? "OLD STUDENTS" : "NEW STUDENTS"}</div>
-      <div style={{ position: "absolute", right: 56, top: 40, fontSize: 210, fontWeight: 800, lineHeight: 1, color: accent, opacity: 0.1 * prog(f, 0, 14) }}>{String(n).padStart(2, "0")}</div>
+      <div style={{ position: "absolute", left: 70, top: 96, fontSize: 28, fontWeight: 800, letterSpacing: 5, color: accent, opacity: prog(f, 4, 18) }}>{old ? "OLD STUDENTS" : "NEW STUDENTS"} · STOP {n} OF {of}</div>
       <div style={{ position: "absolute", left: 70, top: 170, width: 900, opacity: prog(f, 8, 24), translate: `0 ${(1 - prog(f, 8, 26)) * 30}px` }}>
         <div style={{ fontSize: 96, fontWeight: 800, lineHeight: 1.02, letterSpacing: -2.5 }}>{HEAD[step.title] ?? step.title}</div>
         {step.window && <div style={{ display: "inline-block", marginTop: 30, padding: "12px 30px", borderRadius: 999, background: soft, color: accent, fontSize: 36, fontWeight: 800, border: `3px solid ${light}` }}>{step.window}</div>}
@@ -375,7 +384,7 @@ const Track = ({ steps, timing, old, voice }: { steps: Step[]; timing: ReturnTyp
           {steps.length < 8 || i === active ? <text x={at(i)} y={y + 9} textAnchor="middle" fontSize={24} fontWeight={800} fill={i === active || i < active ? "#fff" : SOFT}>{i + 1}</text> : null}
         </g>)}
       </svg>
-      <SceneWipe frame={local} frames={timing[active].frames} old={old} />
+      <SceneWipe frame={local} frames={timing[active].frames} old={old} from={[at(active), y]} />
     </AbsoluteFill>
   );
 };
@@ -471,13 +480,13 @@ const Title = ({ frames }: { frames: number }) => {
   );
 };
 
-const CLOSE_LINE = "And that's it! Six steps for new students, nine for old students. Easy, right?";
+const CLOSE_LINE = "That's the whole route. Six stops for new students, nine for old students. See you at enrollment.";
 
 const Closing = ({ frames, talk }: { frames: number; talk: number }) => {
   const f = useFrame();
   const spoken = talk > 0 ? talk : 130;
   const at = (phrase: string) => 18 + spoken * (CLOSE_LINE.indexOf(phrase) / CLOSE_LINE.length) - 8;
-  const newAt = at("Six steps");
+  const newAt = at("Six stops");
   const oldAt = at("nine for old");
   const out = prog(f, newAt - 14, newAt + 4);
   const card = (title: string, steps: Step[], from: number, old: boolean) => {
@@ -536,7 +545,7 @@ export const EnrollmentStepsV2 = ({ voice }: { voice: VoiceClips }) => {
   return (
     <TimeScaleContext.Provider value={SCALE}>
       <AbsoluteFill style={{ backgroundColor: CREAM }}>
-        {["enrollment-music-sparse", "promo2-music", "enrollment-music-recap"].map((track, i) => <Audio
+        {["enrollment-v2-music-sparse", "enrollment-v2-music-journey", "enrollment-v2-music-recap"].map((track, i) => <Audio
           key={track}
           src={staticFile(`assets/audio/${track}.wav`)}
           loop
