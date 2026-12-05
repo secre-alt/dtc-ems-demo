@@ -68,9 +68,11 @@ export const duck = (frame: number, lines: Spoken[]) =>
 export const Voiceover = ({
   lines,
   folder = FOLDER,
+  volume = 1,
 }: {
   lines: Spoken[];
   folder?: string;
+  volume?: number;
 }) => (
   <>
     {lines.map((line) => (
@@ -83,6 +85,7 @@ export const Voiceover = ({
         <Audio
           src={staticFile(`${folder}/${line.file}`)}
           playbackRate={line.rate}
+          volume={volume}
         />
       </Seq>
     ))}

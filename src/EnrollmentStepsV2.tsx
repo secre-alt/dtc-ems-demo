@@ -7,7 +7,7 @@ import { Audio } from "@remotion/media";
 import { useId } from "react";
 import { AbsoluteFill, CalculateMetadataFunction, Easing, Img, interpolate, staticFile } from "remotion";
 import { Seq, TimeScaleContext, useFrame } from "./lib/timescale";
-import { enrollmentMapStops, enrollmentTiming } from "./config/enrollment-timing";
+import { enrollmentMapStops, enrollmentTiming, enrollmentV2Timing } from "./config/enrollment-timing";
 import { enrollmentHand, enrollmentMove } from "./config/enrollment-motion";
 import { clamp, font } from "./components/flow/shared";
 import { Icon, LOGO } from "./components/promo2/ui";
@@ -548,15 +548,17 @@ const Closing = ({ frames, talk }: { frames: number; talk: number }) => {
 
 export const stepsV2Metadata: CalculateMetadataFunction<{ voice: VoiceClips }> = async () => {
   const voice = await loadVoice(FOLDER);
-  return { props: { voice }, fps: STEPS_FPS, durationInFrames: enrollmentTiming(voice, NEW.length, OLD.length).total * SCALE };
+  return { props: { voice }, fps: STEPS_FPS, durationInFrames: enrollmentV2Timing(voice).total * SCALE };
 };
 
 export const STEPS_V2_TOTAL = enrollmentTiming({}).total * SCALE;
 
 export const EnrollmentStepsV2 = ({ voice }: { voice: VoiceClips }) => {
-  const timing = enrollmentTiming(voice, NEW.length, OLD.length);
+  const timing = enrollmentV2Timing(voice);
   const slots = [timing.title, timing.mapNew, ...timing.newSteps, timing.mapOld, ...timing.oldSteps, timing.close];
-  const lines = speak(slots.map(({ key, from, frames }) => ({ keys: [key], from: from + 18, frames: frames - 36 })), voice);
+  const lines = speak(slots.flatMap(({ key, from, frames }) =>
+    (key === "steps.title" || key === "steps.close" ? [key, `${key}.girl`] : [key])
+      .map((name) => ({ keys: [name], from: from + 18, frames: frames - 36 }))), voice);
   lines.filter((l) => l.tooLong).forEach((l) => console.warn(`Voiceover ${l.key} is too long for its scene.`));
   return (
     <TimeScaleContext.Provider value={SCALE}>
@@ -570,7 +572,8 @@ export const EnrollmentStepsV2 = ({ voice }: { voice: VoiceClips }) => {
               interpolate(frame, [timing.mapOld.from - 18, timing.mapOld.from + 18, timing.oldSteps[0].from, timing.oldSteps[0].from + 24], [1, 0.78, 0.78, 1], clamp);
           }}
         />
-        <Voiceover lines={lines} folder={FOLDER} />
+        <Voiceover lines={lines.filter((line) => !line.key.startsWith("steps.title") && !line.key.startsWith("steps.close"))} folder={FOLDER} />
+        <Voiceover lines={lines.filter((line) => line.key.startsWith("steps.title") || line.key.startsWith("steps.close"))} folder={FOLDER} volume={0.5} />
         <Seq name="Introduction" durationInFrames={timing.title.frames}><Title frames={timing.title.frames} /></Seq>
         <Seq name="New student route" from={timing.mapNew.from} durationInFrames={timing.mapNew.frames}>
           <RouteScene title="For new students" steps={NEW} old={false} frames={timing.mapNew.frames} />

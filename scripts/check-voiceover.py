@@ -67,6 +67,19 @@ class VoiceoverCheck(unittest.TestCase):
                 self.assertEqual(json.loads(manifest.read_text()), saved, "Failure must preserve existing clips")
                 self.assertEqual((out / "flow.intro.mp3").read_bytes(), before_audio)
 
+                convert.side_effect = None
+                config["voices"] = {"steps.": "girl-voice"}
+                generate()
+                self.assertEqual(convert.call_args_list[-1].kwargs["voice_id"], "girl-voice")
+                self.assertEqual(json.loads(manifest.read_text())["lines"]["steps.title"]["voice"], "girl-voice")
+                calls = convert.call_count
+                generate()
+                self.assertEqual(convert.call_count, calls, "Per-section voices should be cached")
+                config.pop("voices")
+                generate()
+                self.assertEqual(convert.call_count, calls + 1, "Removing an override must regenerate its clip")
+                self.assertEqual(convert.call_args.kwargs["voice_id"], "test-voice")
+
 
 if __name__ == "__main__":
     unittest.main(argv=[sys.argv[0]])

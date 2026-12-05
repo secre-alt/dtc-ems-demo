@@ -1,11 +1,18 @@
 {
-  "voiceId": "rAxJ0rU1mjn97WUtH7PA",
+  "voiceId": "A4HpnBUeOmmCiIz09GPB",
+  "voices": {
+    "steps.old.": "RHr4CYy8NPdHn2OdAtSq",
+    "steps.mapold": "RHr4CYy8NPdHn2OdAtSq",
+    "steps.title.girl": "RHr4CYy8NPdHn2OdAtSq",
+    "steps.close.girl": "RHr4CYy8NPdHn2OdAtSq"
+  },
   "model": "eleven_v4",
   "directions": {
     "steps.": "[light Filipino English accent] [warm, calm and clear] [steady, relaxed pace]"
   },
   "lines": {
     "steps.title": "Welcome aboard. Let's get you enrolled at D-T-C, one stop at a time.",
+    "steps.title.girl": "Welcome aboard. Let's get you enrolled at D-T-C, one stop at a time.",
     "steps.mapnew": "New students, here is your route. Six stops.",
     "steps.mapold": "Old students, here is yours. Nine stops.",
     "steps.new.0": "Stop one: verification of your results and requirements.",
@@ -23,6 +30,7 @@
     "steps.old.6": "Stop seven: copy your study loads by hand.",
     "steps.old.7": "Stop eight: Window two. Submit and encode your study loads.",
     "steps.old.8": "And you've arrived. Your official study loads are waiting at Window three.",
-    "steps.close": "That's the whole route. Six stops for new students, nine for old students. See you at enrollment."
+    "steps.close": "That's the whole route. Six stops for new students, nine for old students. See you at enrollment.",
+    "steps.close.girl": "That's the whole route. Six stops for new students, nine for old students. See you at enrollment."
   }
 }

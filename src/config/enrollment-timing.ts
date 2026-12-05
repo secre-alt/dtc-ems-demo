@@ -24,6 +24,12 @@ export const enrollmentTiming = (
   return { title, mapNew, newSteps, mapOld, oldSteps, close, total: end };
 };
 
+export const enrollmentV2Timing = (voice: Record<string, { seconds: number }>) => enrollmentTiming({
+  ...voice,
+  "steps.title": { seconds: Math.max(voice["steps.title"]?.seconds ?? 0, voice["steps.title.girl"]?.seconds ?? 0) },
+  "steps.close": { seconds: Math.max(voice["steps.close"]?.seconds ?? 0, voice["steps.close.girl"]?.seconds ?? 0) },
+});
+
 // Leave an entrance beat, 12 frames at each stop, and a final reading hold.
 export const enrollmentMapStops = (frames: number, count: number) =>
   Array.from({ length: count }, (_, i) => 24 + i * (frames - 60) / (count - 1));

@@ -49,6 +49,8 @@ def main():
         MANIFEST.write_text(json.dumps({"lines": done}, indent=2), encoding="utf-8")
 
     for name, text in config["lines"].items():
+        voice = next((value for prefix, value in config.get("voices", {}).items()
+                      if name.startswith(prefix)), config["voiceId"])
         file = f"{name}.mp3"
         made = {"text": text, "voice": voice, "model": model}
         direction = next((value for prefix, value in config.get("directions", {}).items()
