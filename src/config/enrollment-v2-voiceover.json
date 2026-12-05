@@ -13,7 +13,7 @@
     "steps.new.2": "Stop three: the clinic, for your medical screening.",
     "steps.new.3": "Stop four: copy your study loads by hand.",
     "steps.new.4": "Stop five: Window two. Submit and encode your study loads.",
-    "steps.new.5": "Final stop: Window three. Pick up your official study loads.",
+    "steps.new.5": "Final stop: Window three, where you pick up your official study loads.",
     "steps.old.0": "Stop one: Window two. Verification of your clearance.",
     "steps.old.1": "Stop two: release of your grades.",
     "steps.old.2": "Stop three: Window one. Pay your fees.",
@@ -22,7 +22,7 @@
     "steps.old.5": "Stop six: academic advising with your adviser.",
     "steps.old.6": "Stop seven: copy your study loads by hand.",
     "steps.old.7": "Stop eight: Window two. Submit and encode your study loads.",
-    "steps.old.8": "Final stop: Window three. Pick up your official study loads.",
+    "steps.old.8": "And you've arrived. Your official study loads are waiting at Window three.",
     "steps.close": "That's the whole route. Six stops for new students, nine for old students. See you at enrollment."
   }
 }
