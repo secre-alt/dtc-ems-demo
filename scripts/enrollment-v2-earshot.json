@@ -5,6 +5,7 @@
     {"name": "tap", "want": "a soft fingertip tap on wood", "sound": "hover/fingertip", "seed": 41},
     {"name": "payment", "want": "a soft cash register button click", "sound": "tick/key", "seed": 41},
     {"name": "complete", "want": "a soft success shutter", "sound": "success/shutter", "seed": 41},
-    {"name": "reveal", "want": "a short soft swoosh", "sound": "send/swoosh", "seed": 41}
+    {"name": "reveal", "want": "a short soft swoosh", "sound": "send/swoosh", "seed": 41},
+    {"name": "settle", "want": "a soft low thump when a card settles", "sound": "thump/soft", "seed": 41}
   ]
 }

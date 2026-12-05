@@ -32,8 +32,8 @@ const MUSIC = 0.18;
 const FOLDER = "assets/enrollment-v2-voiceover";
 const AUDIO = "assets/audio/enrollment-v2-earshot";
 
-const V2Sound = ({ at, sound, volume = 0.12 }: { at: number; sound: "paper" | "tap" | "payment" | "complete" | "reveal"; volume?: number }) => (
-  <Seq from={at} durationInFrames={60} layout="none">
+const V2Sound = ({ at, sound, volume = 0.12 }: { at: number; sound: "paper" | "tap" | "payment" | "complete" | "reveal" | "settle"; volume?: number }) => (
+  <Seq from={Math.round(at)} durationInFrames={60} layout="none">
     <Audio src={staticFile(`${AUDIO}/${sound}.wav`)} volume={volume} />
   </Seq>
 );
@@ -448,6 +448,7 @@ const RouteScene = ({ title, steps, old, frames }: { title: string; steps: Step[
         </g>
       </svg>
       <V2Sound at={30} sound="reveal" volume={0.12} />
+      {stops.map((at, i) => <V2Sound key={i} at={at - 2} sound="tap" volume={0.065} />)}
       <SceneWipe frame={f} frames={frames} old={old} />
     </AbsoluteFill>
   );
@@ -462,6 +463,8 @@ const Title = ({ frames }: { frames: number }) => {
   return (
     <AbsoluteFill style={{ fontFamily: font, color: INK }}>
       <Backdrop f={f} />
+      <V2Sound at={80} sound="reveal" volume={0.1} />
+      {[110, 122].map((at) => <V2Sound key={at} at={at} sound="settle" volume={0.14} />)}
       <svg width={V2_WIDTH} height={V2_HEIGHT} style={{ position: "absolute" }}>
         <circle cx={540} cy={1180 - rise * 150} r={470} fill={ORANGE} opacity={0.9} />
         <circle cx={540} cy={1180 - rise * 150} r={470} fill="none" stroke={LORANGE} strokeWidth={30} opacity={0.5} />
@@ -521,6 +524,8 @@ const Closing = ({ frames, talk }: { frames: number; talk: number }) => {
   return (
     <AbsoluteFill style={{ fontFamily: font, color: INK }}>
       <Backdrop f={f} />
+      <V2Sound at={28} sound="complete" volume={0.14} />
+      {[newAt + 12, oldAt + 12].map((at, i) => <V2Sound key={i} at={at} sound="settle" volume={0.12} />)}
       <svg width={V2_WIDTH} height={V2_HEIGHT} style={{ position: "absolute" }}>
         <g transform="translate(110 840) scale(0.8)" opacity={prog(f, newAt, newAt + 36)}><CampusLine c={SOFT} w={5} /></g>
         <rect y={1340} width={1080} height={100} fill={DEEP} />

@@ -12,4 +12,4 @@ for (const { name } of spec.sounds) {
   assert.equal(wav.toString("ascii", 0, 4), "RIFF");
   assert(wav.length > 1000, `${name} is empty`);
 }
-console.log("V2 audio OK: all six WAVs pass Earshot audits and fit their playback slots.");
+console.log(`V2 audio OK: all ${spec.sounds.length} WAVs pass Earshot audits and fit their playback slots.`);

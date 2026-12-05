@@ -2,155 +2,171 @@
   "lines": {
     "steps.title": {
       "text": "Welcome aboard. Let's get you enrolled at D-T-C, one stop at a time.",
-      "voice": "rAxJ0rU1mjn97WUtH7PA",
+      "voice": "A4HpnBUeOmmCiIz09GPB",
       "model": "eleven_v4",
       "direction": "[light Filipino English accent] [warm, calm and clear] [steady, relaxed pace]",
       "file": "steps.title.mp3",
-      "seconds": 5.83
+      "seconds": 5.44
     },
     "steps.mapnew": {
       "text": "New students, here is your route. Six stops.",
-      "voice": "rAxJ0rU1mjn97WUtH7PA",
+      "voice": "A4HpnBUeOmmCiIz09GPB",
       "model": "eleven_v4",
       "direction": "[light Filipino English accent] [warm, calm and clear] [steady, relaxed pace]",
       "file": "steps.mapnew.mp3",
-      "seconds": 3.89
+      "seconds": 3.66
     },
     "steps.mapold": {
       "text": "Old students, here is yours. Nine stops.",
-      "voice": "rAxJ0rU1mjn97WUtH7PA",
+      "voice": "RHr4CYy8NPdHn2OdAtSq",
       "model": "eleven_v4",
       "direction": "[light Filipino English accent] [warm, calm and clear] [steady, relaxed pace]",
       "file": "steps.mapold.mp3",
-      "seconds": 3.74
+      "seconds": 3.66
     },
     "steps.new.0": {
       "text": "Stop one: verification of your results and requirements.",
-      "voice": "rAxJ0rU1mjn97WUtH7PA",
+      "voice": "A4HpnBUeOmmCiIz09GPB",
       "model": "eleven_v4",
       "direction": "[light Filipino English accent] [warm, calm and clear] [steady, relaxed pace]",
       "file": "steps.new.0.mp3",
-      "seconds": 4.78
+      "seconds": 4.55
     },
     "steps.new.1": {
       "text": "Stop two: Window one. Pay your fees.",
-      "voice": "rAxJ0rU1mjn97WUtH7PA",
+      "voice": "A4HpnBUeOmmCiIz09GPB",
       "model": "eleven_v4",
-      "direction": "[light Filipino English accent] [warm, calm, friendly guide] [steady, unhurried pace, like a station announcer welcoming you aboard] [clear voice]",
+      "direction": "[light Filipino English accent] [warm, calm and clear] [steady, relaxed pace]",
       "file": "steps.new.1.mp3",
       "seconds": 4.16
     },
     "steps.new.2": {
       "text": "Stop three: the clinic, for your medical screening.",
-      "voice": "rAxJ0rU1mjn97WUtH7PA",
+      "voice": "A4HpnBUeOmmCiIz09GPB",
       "model": "eleven_v4",
-      "direction": "[light Filipino English accent] [warm, calm, friendly guide] [steady, unhurried pace, like a station announcer welcoming you aboard] [clear voice]",
+      "direction": "[light Filipino English accent] [warm, calm and clear] [steady, relaxed pace]",
       "file": "steps.new.2.mp3",
       "seconds": 4.08
     },
     "steps.new.3": {
       "text": "Stop four: copy your study loads by hand.",
-      "voice": "rAxJ0rU1mjn97WUtH7PA",
+      "voice": "A4HpnBUeOmmCiIz09GPB",
       "model": "eleven_v4",
-      "direction": "[light Filipino English accent] [warm, calm, friendly guide] [steady, unhurried pace, like a station announcer welcoming you aboard] [clear voice]",
+      "direction": "[light Filipino English accent] [warm, calm and clear] [steady, relaxed pace]",
       "file": "steps.new.3.mp3",
-      "seconds": 4.0
+      "seconds": 3.74
     },
     "steps.new.4": {
       "text": "Stop five: Window two. Submit and encode your study loads.",
-      "voice": "rAxJ0rU1mjn97WUtH7PA",
+      "voice": "A4HpnBUeOmmCiIz09GPB",
       "model": "eleven_v4",
-      "direction": "[light Filipino English accent] [warm, calm, friendly guide] [steady, unhurried pace, like a station announcer welcoming you aboard] [clear voice]",
+      "direction": "[light Filipino English accent] [warm, calm and clear] [steady, relaxed pace]",
       "file": "steps.new.4.mp3",
-      "seconds": 5.51
+      "seconds": 5.28
     },
     "steps.new.5": {
       "text": "Final stop: Window three, where you pick up your official study loads.",
-      "voice": "rAxJ0rU1mjn97WUtH7PA",
+      "voice": "A4HpnBUeOmmCiIz09GPB",
       "model": "eleven_v4",
-      "direction": "[light Filipino English accent] [warm, calm, friendly guide] [steady, unhurried pace, like a station announcer welcoming you aboard] [clear voice]",
+      "direction": "[light Filipino English accent] [warm, calm and clear] [steady, relaxed pace]",
       "file": "steps.new.5.mp3",
-      "seconds": 5.1
+      "seconds": 4.78
     },
     "steps.old.0": {
       "text": "Stop one: Window two. Verification of your clearance.",
-      "voice": "rAxJ0rU1mjn97WUtH7PA",
+      "voice": "RHr4CYy8NPdHn2OdAtSq",
       "model": "eleven_v4",
-      "direction": "[light Filipino English accent] [warm, calm, friendly guide] [steady, unhurried pace, like a station announcer welcoming you aboard] [clear voice]",
+      "direction": "[light Filipino English accent] [warm, calm and clear] [steady, relaxed pace]",
       "file": "steps.old.0.mp3",
-      "seconds": 4.86
+      "seconds": 5.02
     },
     "steps.old.1": {
       "text": "Stop two: release of your grades.",
-      "voice": "rAxJ0rU1mjn97WUtH7PA",
+      "voice": "RHr4CYy8NPdHn2OdAtSq",
       "model": "eleven_v4",
-      "direction": "[light Filipino English accent] [warm, calm, friendly guide] [steady, unhurried pace, like a station announcer welcoming you aboard] [clear voice]",
+      "direction": "[light Filipino English accent] [warm, calm and clear] [steady, relaxed pace]",
       "file": "steps.old.1.mp3",
-      "seconds": 3.27
+      "seconds": 3.35
     },
     "steps.old.2": {
       "text": "Stop three: Window one. Pay your fees.",
-      "voice": "rAxJ0rU1mjn97WUtH7PA",
+      "voice": "RHr4CYy8NPdHn2OdAtSq",
       "model": "eleven_v4",
-      "direction": "[light Filipino English accent] [warm, calm, friendly guide] [steady, unhurried pace, like a station announcer welcoming you aboard] [clear voice]",
+      "direction": "[light Filipino English accent] [warm, calm and clear] [steady, relaxed pace]",
       "file": "steps.old.2.mp3",
-      "seconds": 4.31
+      "seconds": 4.16
     },
     "steps.old.3": {
       "text": "Stop four: the clinic, for your medical screening.",
-      "voice": "rAxJ0rU1mjn97WUtH7PA",
+      "voice": "RHr4CYy8NPdHn2OdAtSq",
       "model": "eleven_v4",
-      "direction": "[light Filipino English accent] [warm, calm, friendly guide] [steady, unhurried pace, like a station announcer welcoming you aboard] [clear voice]",
+      "direction": "[light Filipino English accent] [warm, calm and clear] [steady, relaxed pace]",
       "file": "steps.old.3.mp3",
-      "seconds": 3.89
+      "seconds": 4.23
     },
     "steps.old.4": {
       "text": "Stop five: your grades get evaluated.",
-      "voice": "rAxJ0rU1mjn97WUtH7PA",
+      "voice": "RHr4CYy8NPdHn2OdAtSq",
       "model": "eleven_v4",
-      "direction": "[light Filipino English accent] [warm, calm, friendly guide] [steady, unhurried pace, like a station announcer welcoming you aboard] [clear voice]",
+      "direction": "[light Filipino English accent] [warm, calm and clear] [steady, relaxed pace]",
       "file": "steps.old.4.mp3",
-      "seconds": 3.89
+      "seconds": 3.74
     },
     "steps.old.5": {
       "text": "Stop six: academic advising with your adviser.",
-      "voice": "rAxJ0rU1mjn97WUtH7PA",
+      "voice": "RHr4CYy8NPdHn2OdAtSq",
       "model": "eleven_v4",
-      "direction": "[light Filipino English accent] [warm, calm, friendly guide] [steady, unhurried pace, like a station announcer welcoming you aboard] [clear voice]",
+      "direction": "[light Filipino English accent] [warm, calm and clear] [steady, relaxed pace]",
       "file": "steps.old.5.mp3",
-      "seconds": 4.31
+      "seconds": 4.16
     },
     "steps.old.6": {
       "text": "Stop seven: copy your study loads by hand.",
-      "voice": "rAxJ0rU1mjn97WUtH7PA",
+      "voice": "RHr4CYy8NPdHn2OdAtSq",
       "model": "eleven_v4",
-      "direction": "[light Filipino English accent] [warm, calm, friendly guide] [steady, unhurried pace, like a station announcer welcoming you aboard] [clear voice]",
+      "direction": "[light Filipino English accent] [warm, calm and clear] [steady, relaxed pace]",
       "file": "steps.old.6.mp3",
-      "seconds": 4.16
+      "seconds": 4.0
     },
     "steps.old.7": {
       "text": "Stop eight: Window two. Submit and encode your study loads.",
-      "voice": "rAxJ0rU1mjn97WUtH7PA",
+      "voice": "RHr4CYy8NPdHn2OdAtSq",
       "model": "eleven_v4",
-      "direction": "[light Filipino English accent] [warm, calm, friendly guide] [steady, unhurried pace, like a station announcer welcoming you aboard] [clear voice]",
+      "direction": "[light Filipino English accent] [warm, calm and clear] [steady, relaxed pace]",
       "file": "steps.old.7.mp3",
-      "seconds": 5.44
+      "seconds": 5.51
     },
     "steps.old.8": {
       "text": "And you've arrived. Your official study loads are waiting at Window three.",
-      "voice": "rAxJ0rU1mjn97WUtH7PA",
+      "voice": "RHr4CYy8NPdHn2OdAtSq",
       "model": "eleven_v4",
-      "direction": "[light Filipino English accent] [warm, calm, friendly guide] [steady, unhurried pace, like a station announcer welcoming you aboard] [clear voice]",
+      "direction": "[light Filipino English accent] [warm, calm and clear] [steady, relaxed pace]",
       "file": "steps.old.8.mp3",
-      "seconds": 5.36
+      "seconds": 5.28
     },
     "steps.close": {
       "text": "That's the whole route. Six stops for new students, nine for old students. See you at enrollment.",
-      "voice": "rAxJ0rU1mjn97WUtH7PA",
+      "voice": "A4HpnBUeOmmCiIz09GPB",
       "model": "eleven_v4",
-      "direction": "[light Filipino English accent] [warm, calm, friendly guide] [steady, unhurried pace, like a station announcer welcoming you aboard] [clear voice]",
+      "direction": "[light Filipino English accent] [warm, calm and clear] [steady, relaxed pace]",
       "file": "steps.close.mp3",
-      "seconds": 10.48
+      "seconds": 6.3
+    },
+    "steps.title.girl": {
+      "text": "Welcome aboard. Let's get you enrolled at D-T-C, one stop at a time.",
+      "voice": "RHr4CYy8NPdHn2OdAtSq",
+      "model": "eleven_v4",
+      "direction": "[light Filipino English accent] [warm, calm and clear] [steady, relaxed pace]",
+      "file": "steps.title.girl.mp3",
+      "seconds": 5.75
+    },
+    "steps.close.girl": {
+      "text": "That's the whole route. Six stops for new students, nine for old students. See you at enrollment.",
+      "voice": "RHr4CYy8NPdHn2OdAtSq",
+      "model": "eleven_v4",
+      "direction": "[light Filipino English accent] [warm, calm and clear] [steady, relaxed pace]",
+      "file": "steps.close.girl.mp3",
+      "seconds": 6.56
     }
   }
 }

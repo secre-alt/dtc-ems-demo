@@ -87,6 +87,23 @@
    "lufs_max": -22.9,
    "loop": false,
    "ok": true
+  },
+  {
+   "name": "settle",
+   "file": "settle.wav",
+   "files": [
+    "settle.wav"
+   ],
+   "sound": "thump/soft",
+   "dur_s": 0.087,
+   "lufs_max": -25.4,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 2,
+    "of": 8,
+    "recording": "recording 2 of 8"
+   }
   }
  ]
 }
