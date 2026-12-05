@@ -5,7 +5,7 @@ import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "remotion";
 import { theme } from "../../config/theme";
 import { ease, font } from "../flow/shared";
 import { Still } from "../promo/Footage";
-import { OPENING } from "../promo/Opening";
+import { OPENING, PAPERS, Paper } from "../promo/Opening";
 import { BEAT } from "../promo/beat";
 import { INK, LOGO, Sfx, Sky, Veil, Words, tween } from "./ui";
 
@@ -56,7 +56,10 @@ export const Opening2 = ({
       <Sfx at={LINE + 2} sound="promo2-pop" volume={0.45} />
       <Sfx at={RISE} sound="promo2-air" volume={0.9} />
       <Sfx at={OPENING - 14} sound="promo2-air" />
+      {PAPERS.map((paper, i) => <Sfx key={paper.title} at={20 + i * 4} sound="promo2-pop" volume={0.16} />)}
       {frame < HOOK && (
+        <>
+        {PAPERS.map((paper, i) => <Paper key={paper.title} paper={paper} index={i} />)}
         <AbsoluteFill
           style={{
             alignItems: "center",
@@ -78,6 +81,7 @@ export const Opening2 = ({
             <Words text={last} start={34} gap={8} accent={2} />
           </div>
         </AbsoluteFill>
+        </>
       )}
       {frame >= HOOK && frame < MEET && (
         <AbsoluteFill

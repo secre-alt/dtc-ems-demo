@@ -104,6 +104,7 @@ export const PromoDemoV2 = ({ chapters, voice }: PromoV2Props) => {
       "--promo-peach": "#FFE6CC",
       "--promo-light": "#FFB066",
       "--promo-shadow-rgb": "180,80,20",
+      "--promo-paper-shadow-alpha": ".22",
       "--promo-glow-rgb": "255,122,26",
       "--promo-veil": "rgba(255,230,204,.96)",
       "--promo-clouds": "radial-gradient(70% 90% at 90% 10%, #FFE6CC 0%, transparent 100%), radial-gradient(60% 70% at 10% 90%, #FFDDD6 0%, transparent 100%)",

@@ -25,7 +25,7 @@ export const OPENING = BEAT * 14;
 const land = Easing.bezier(0.22, 0.8, 0.24, 1);
 
 // Illustrations of paperwork, not app screens. They carry no data.
-const PAPERS = [
+export const PAPERS = [
   { title: "Request form", x: 150, y: 110, w: 430, tilt: -7, dark: false },
   { title: "Queue number", x: 800, y: 40, w: 320, tilt: 4, dark: true },
   { title: "Logbook", x: 1370, y: 130, w: 420, tilt: 8, dark: false },
@@ -34,7 +34,7 @@ const PAPERS = [
   { title: "Follow-up", x: 1450, y: 730, w: 360, tilt: -8, dark: true },
 ];
 
-const Paper = ({
+export const Paper = ({
   paper,
   index,
 }: {
@@ -53,7 +53,7 @@ const Paper = ({
   });
   const dx = paper.x + paper.w / 2 - 960;
   const dy = paper.y + 110 - 540;
-  const bar = paper.dark ? "rgba(255,255,255,.18)" : "#DCE2EE";
+  const bar = paper.dark ? "rgba(255,255,255,.18)" : "var(--promo-peach, #DCE2EE)";
   return (
     <div
       style={{
@@ -63,10 +63,10 @@ const Paper = ({
         width: paper.w,
         padding: 28,
         borderRadius: 18,
-        backgroundColor: paper.dark ? "rgba(255,255,255,.09)" : "#F7F9FD",
+        backgroundColor: paper.dark ? "var(--promo-deep, rgba(255,255,255,.09))" : "var(--promo-paper, #F7F9FD)",
         border: "1px solid rgba(255,255,255,.18)",
-        boxShadow: "0 30px 60px rgba(0,0,0,.5)",
-        color: paper.dark ? "#E6ECFA" : "#0B1020",
+        boxShadow: "0 30px 60px rgba(var(--promo-shadow-rgb, 0,0,0),var(--promo-paper-shadow-alpha, .5))",
+        color: paper.dark ? "var(--promo-paper, #E6ECFA)" : "var(--promo-ink, #0B1020)",
         opacity: t * (1 - out),
         translate: `${dx * (0.5 * (1 - t) - 0.75 * out)}px ${dy * (0.5 * (1 - t) - 0.75 * out) + Math.sin(frame / 24 + index) * 9}px`,
         rotate: `${paper.tilt * t}deg`,
