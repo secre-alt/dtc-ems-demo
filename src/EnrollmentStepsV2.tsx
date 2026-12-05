@@ -417,6 +417,7 @@ const RouteScene = ({ title, steps, old, frames }: { title: string; steps: Step[
   const yOf = (i: number) => top + i * gap;
   const idx = interpolate(f, stops, stops.map((_, i) => i), { ...clamp, easing: Easing.bezier(0.65, 0, 0.35, 1) });
   const ty = top + idx * gap;
+  const arrival = Math.max(...stops.map((at) => Math.sin(interpolate(f, [at, at + 12], [0, Math.PI], clamp))));
   const big = n <= 6;
   return (
     <AbsoluteFill style={{ fontFamily: font, color: INK }}>
@@ -430,25 +431,29 @@ const RouteScene = ({ title, steps, old, frames }: { title: string; steps: Step[
         <line x1={170} x2={170} y1={top} y2={ty} stroke={accent} strokeWidth={26} strokeLinecap="round" />
         {steps.map((step, i) => {
           const shown = prog(f, stops[i] - 8, stops[i] + 8);
+          const ripple = prog(f, stops[i], stops[i] + 18);
           const passed = idx >= i - 0.02;
           return <g key={i} opacity={0.35 + 0.65 * shown}>
+            <circle cx={170} cy={yOf(i)} r={38 + ripple * 34} fill="none" stroke={accent} strokeWidth={5 * (1 - ripple)} opacity={f >= stops[i] ? (1 - ripple) * 0.5 : 0} />
             <circle cx={170} cy={yOf(i)} r={passed ? 36 : 30} fill={passed ? accent : "#fff"} stroke={passed ? "#fff" : light} strokeWidth={6} />
             <text x={170} y={yOf(i) + 12} textAnchor="middle" fontSize={34} fontWeight={800} fill={passed ? "#fff" : SOFT}>{i + 1}</text>
+            <g transform={`translate(${(1 - shown) * 18} 0)`}>
             <text x={250} y={yOf(i) + (step.window ? (big ? -2 : -4) : 12)} fontSize={big ? 56 : 44} fontWeight={800} fill={INK}>{HEAD[step.title] ?? step.title}</text>
             {step.window && <g transform={`translate(250 ${yOf(i) + (big ? 14 : 10)})`}>
               <rect width={big ? 170 : 150} height={big ? 44 : 38} rx={22} fill={soft} stroke={light} strokeWidth={3} />
               <text x={big ? 85 : 75} y={big ? 31 : 27} textAnchor="middle" fontSize={big ? 26 : 22} fontWeight={800} fill={accent}>{step.window}</text>
             </g>}
+            </g>
           </g>;
         })}
-        <g transform={`translate(170 ${ty})`}>
+        <g transform={`translate(170 ${ty}) scale(${1 + arrival * 0.08})`}>
           <circle r={58 + Math.sin(f / 5) * 4} fill={accent} opacity={0.18} />
           <circle r={44} fill={accent} stroke="#fff" strokeWidth={8} />
           <path d="M-10 -16 L16 0 L-10 16Z" fill="#fff" transform="rotate(90)" />
         </g>
       </svg>
       <V2Sound at={30} sound="reveal" volume={0.12} />
-      {stops.map((at, i) => <V2Sound key={i} at={at - 2} sound="tap" volume={0.065} />)}
+      {stops.map((at, i) => <V2Sound key={i} at={at - 2} sound="tap" volume={0.12} />)}
       <SceneWipe frame={f} frames={frames} old={old} />
     </AbsoluteFill>
   );
