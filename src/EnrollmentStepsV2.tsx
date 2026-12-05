@@ -7,7 +7,7 @@ import { Audio } from "@remotion/media";
 import { useId } from "react";
 import { AbsoluteFill, CalculateMetadataFunction, Easing, Img, interpolate, staticFile } from "remotion";
 import { Seq, TimeScaleContext, useFrame } from "./lib/timescale";
-import { enrollmentMapStops, enrollmentTiming, enrollmentV2Timing } from "./config/enrollment-timing";
+import { enrollmentMapStops, enrollmentTiming, enrollmentV2Timing, enrollmentV2Intro, enrollmentV2Outro } from "./config/enrollment-timing";
 import { enrollmentHand, enrollmentMove } from "./config/enrollment-motion";
 import { clamp, font } from "./components/flow/shared";
 import { Icon, LOGO } from "./components/promo2/ui";
@@ -385,7 +385,7 @@ const StepScene = ({ step, n, of, per, talk, old }: { step: Step; n: number; of:
   return (
     <AbsoluteFill style={{ fontFamily: font, color: INK }}>
       <Backdrop old={old} f={now} />
-      <div style={{ position: "absolute", left: 70, top: 96, fontSize: 28, fontWeight: 800, letterSpacing: 5, color: accent, opacity: prog(f, 4, 18) }}>{old ? "OLD STUDENTS" : "NEW STUDENTS"} · STOP {n} OF {of}</div>
+      <div style={{ position: "absolute", left: 70, top: 96, fontSize: 28, fontWeight: 800, letterSpacing: 5, color: accent, opacity: prog(f, 4, 18) }}>{old ? "OLD STUDENTS" : "NEW STUDENTS"}</div>
       <div style={{ position: "absolute", left: 70, top: 170, width: 900, opacity: prog(f, 8, 24), translate: `0 ${(1 - prog(f, 8, 26)) * 30}px` }}>
         <div style={{ fontSize: 96, fontWeight: 800, lineHeight: 1.02, letterSpacing: -2.5 }}>{HEAD[step.title] ?? step.title}</div>
         {step.window && <div style={{ display: "inline-block", marginTop: 30, padding: "12px 30px", borderRadius: 999, background: soft, color: accent, fontSize: 36, fontWeight: 800, border: `3px solid ${light}` }}>{step.window}</div>}
@@ -543,14 +543,8 @@ const Title = ({ frames }: { frames: number }) => {
   );
 };
 
-const CLOSE_LINE = "That's the whole route. Six stops for new students, nine for old students. See you at enrollment.";
-
-const Closing = ({ frames, talk }: { frames: number; talk: number }) => {
+const Closing = ({ frames, newAt, oldAt }: { frames: number; newAt: number; oldAt: number }) => {
   const f = useFrame();
-  const spoken = talk > 0 ? talk : 130;
-  const at = (phrase: string) => 18 + spoken * (CLOSE_LINE.indexOf(phrase) / CLOSE_LINE.length) - 8;
-  const newAt = at("Six stops");
-  const oldAt = at("nine for old");
   const out = prog(f, newAt - 14, newAt + 4);
   const card = (title: string, steps: Step[], from: number, old: boolean) => {
     const { accent, soft } = theme(old);
@@ -606,10 +600,15 @@ export const STEPS_V2_TOTAL = enrollmentTiming({}).total * SCALE;
 
 export const EnrollmentStepsV2 = ({ voice }: { voice: VoiceClips }) => {
   const timing = enrollmentV2Timing(voice);
-  const slots = [timing.title, timing.mapNew, ...timing.newSteps, timing.mapOld, ...timing.oldSteps, timing.close];
-  const lines = speak(slots.flatMap(({ key, from, frames }) =>
-    (key === "steps.title" || key === "steps.close" ? [key, `${key}.girl`] : [key])
-      .map((name) => ({ keys: [name], from: from + 18, frames: frames - 36 }))), voice);
+  const intro = enrollmentV2Intro(voice);
+  const outro = enrollmentV2Outro(voice);
+  const slots = [timing.mapNew, ...timing.newSteps, timing.mapOld, ...timing.oldSteps];
+  const lines = speak([
+    ...intro.flatMap(({ keys, from, frames }) => keys.map((key) => ({ keys: [key], from, frames }))),
+    ...slots.map(({ key, from, frames }) => ({ keys: [key], from: from + 18, frames: frames - 36 })),
+    ...outro.flatMap(({ keys, from, frames }) => keys.map((key) => ({ keys: [key], from: timing.close.from + from, frames }))),
+  ], voice);
+  const together = (key: string) => ["steps.title", "steps.title.girl", "steps.close", "steps.close.girl", "steps.close.bye", "steps.close.bye.girl"].includes(key);
   lines.filter((l) => l.tooLong).forEach((l) => console.warn(`Voiceover ${l.key} is too long for its scene.`));
   return (
     <TimeScaleContext.Provider value={SCALE}>
@@ -623,8 +622,8 @@ export const EnrollmentStepsV2 = ({ voice }: { voice: VoiceClips }) => {
               interpolate(frame, [timing.mapOld.from - 18, timing.mapOld.from + 18, timing.oldSteps[0].from, timing.oldSteps[0].from + 24], [1, 0.78, 0.78, 1], clamp);
           }}
         />
-        <Voiceover lines={lines.filter((line) => !line.key.startsWith("steps.title") && !line.key.startsWith("steps.close"))} folder={FOLDER} />
-        <Voiceover lines={lines.filter((line) => line.key.startsWith("steps.title") || line.key.startsWith("steps.close"))} folder={FOLDER} volume={0.5} />
+        <Voiceover lines={lines.filter((line) => !together(line.key))} folder={FOLDER} />
+        <Voiceover lines={lines.filter((line) => together(line.key))} folder={FOLDER} volume={0.5} />
         <Seq name="Introduction" durationInFrames={timing.title.frames}><Title frames={timing.title.frames} /></Seq>
         <Seq name="New student route" from={timing.mapNew.from} durationInFrames={timing.mapNew.frames}>
           <RouteScene title="For new students" steps={NEW} old={false} frames={timing.mapNew.frames} />
@@ -639,7 +638,7 @@ export const EnrollmentStepsV2 = ({ voice }: { voice: VoiceClips }) => {
           <Track steps={OLD} timing={timing.oldSteps} old voice={voice} />
         </Seq>
         <Seq name="Enrollment recap" from={timing.close.from} durationInFrames={timing.close.frames}>
-          <Closing frames={timing.close.frames} talk={Math.ceil((voice[timing.close.key]?.seconds ?? 0) * 30)} />
+          <Closing frames={timing.close.frames} newAt={outro[1].from} oldAt={outro[2].from} />
         </Seq>
       </AbsoluteFill>
     </TimeScaleContext.Provider>

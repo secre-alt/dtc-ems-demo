@@ -24,10 +24,35 @@ export const enrollmentTiming = (
   return { title, mapNew, newSteps, mapOld, oldSteps, close, total: end };
 };
 
+const narrationSequence = (voice: Record<string, { seconds: number }>, sections: { keys: string[]; minimum: number }[]) => {
+  let from = 18;
+  return sections.map(({ keys, minimum }) => {
+    const lengths = keys.map((key) => voice[key]?.seconds ?? 0);
+    if (lengths.some((seconds) => !Number.isFinite(seconds) || seconds < 0)) throw new Error("Invalid narration voice duration");
+    const frames = Math.max(minimum, Math.ceil(Math.max(...lengths) * 30));
+    const slot = { keys, from, frames };
+    from += frames + 6;
+    return slot;
+  });
+};
+
+export const enrollmentV2Intro = (voice: Record<string, { seconds: number }>) => narrationSequence(voice, [
+  { keys: ["steps.title", "steps.title.girl"], minimum: 30 },
+  { keys: ["steps.title.enrolled"], minimum: 66 },
+  { keys: ["steps.title.onestep"], minimum: 45 },
+]);
+
+export const enrollmentV2Outro = (voice: Record<string, { seconds: number }>) => narrationSequence(voice, [
+  { keys: ["steps.close", "steps.close.girl"], minimum: 60 },
+  { keys: ["steps.close.new"], minimum: 66 },
+  { keys: ["steps.close.old"], minimum: 66 },
+  { keys: ["steps.close.bye", "steps.close.bye.girl"], minimum: 60 },
+]);
+
 export const enrollmentV2Timing = (voice: Record<string, { seconds: number }>) => enrollmentTiming({
   ...voice,
-  "steps.title": { seconds: Math.max(voice["steps.title"]?.seconds ?? 0, voice["steps.title.girl"]?.seconds ?? 0) },
-  "steps.close": { seconds: Math.max(voice["steps.close"]?.seconds ?? 0, voice["steps.close.girl"]?.seconds ?? 0) },
+  "steps.title": { seconds: enrollmentV2Intro(voice).reduce((sum, slot) => sum + slot.frames + 6, 0) / 30 },
+  "steps.close": { seconds: enrollmentV2Outro(voice).reduce((sum, slot) => sum + slot.frames + 6, 0) / 30 },
 });
 
 // Leave an entrance beat, 12 frames at each stop, and a final reading hold.
