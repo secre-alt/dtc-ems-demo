@@ -486,6 +486,16 @@ const Christmas = ({ f }: { f: number }) => {
 };
 
 const TITLE = ["Maligayang", "Pasko"];
+// Script fonts run wide, so each word is sized to fit the frame. Swashes are
+// measured with the font that actually loaded.
+const fitSize = (word: string, maxWidth: number, maxSize: number) => {
+  if (typeof document === "undefined") return maxSize;
+  const ctx = document.createElement("canvas").getContext("2d");
+  if (!ctx) return maxSize;
+  ctx.font = `italic 100px ${TITLE_FONT}`;
+  const w = ctx.measureText(word).width;
+  return w > 0 ? Math.min(maxSize, (maxWidth / w) * 100) : maxSize;
+};
 const Title = ({ f }: { f: number }) => {
   let n = 0;
   return (
@@ -496,7 +506,7 @@ const Title = ({ f }: { f: number }) => {
           style={{
             fontFamily: TITLE_FONT,
             fontStyle: "italic",
-            fontSize: wi === 0 ? 190 : 210,
+            fontSize: wi === 0 ? fitSize(word, 840, 170) : fitSize(word, 560, 190),
             lineHeight: 1.0,
             marginTop: wi === 0 ? 0 : -10,
             whiteSpace: "nowrap",
@@ -517,7 +527,8 @@ const Title = ({ f }: { f: number }) => {
                   WebkitBackgroundClip: "text",
                   backgroundClip: "text",
                   color: "transparent",
-                  paddingRight: 2,
+                  padding: "0.25em 0.12em",
+                  margin: "-0.25em -0.12em",
                 }}
               >
                 {ch}
