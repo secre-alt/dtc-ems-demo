@@ -1,0 +1,485 @@
+import { Audio } from "@remotion/media";
+import {
+  AbsoluteFill,
+  cancelRender,
+  continueRender,
+  delayRender,
+  Easing,
+  Img,
+  interpolate,
+  staticFile,
+  useCurrentFrame,
+} from "remotion";
+import { useId } from "react";
+
+// Blueprint trace of the CCS emblem, a 3D build, a glow, then a Christmas
+// greeting. 9:16, 30 fps, 20 seconds. Soundtrack: scripts/generate-ccs-logo-audio.py.
+export const CCS_WIDTH = 1080;
+export const CCS_HEIGHT = 1920;
+export const CCS_FPS = 30;
+export const CCS_TOTAL = 600;
+
+const ASSET = "assets/ccs";
+const GOLD = "#ffcd5a";
+const ease = Easing.bezier(0.45, 0, 0.1, 1);
+const out = Easing.bezier(0.25, 0.8, 0.25, 1);
+const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+const seg = (f: number, a: number, b: number, e = ease) =>
+  interpolate(f, [a, b], [0, 1], { ...clamp, easing: e });
+
+// Title font: drop a script font at public/assets/fonts/script.ttf (for example
+// Great Vibes) and it is used automatically. Without it the title falls back to
+// Lora Italic, which ships with the project.
+const TITLE_FONT = "CcsScript, CcsSerif, Georgia, serif";
+const UI_FONT = "DemoPoppins, Poppins, sans-serif";
+if (typeof document !== "undefined") {
+  const handle = delayRender("Loading CCS fonts");
+  const load = async (name: string, file: string, optional: boolean) => {
+    try {
+      const face = new FontFace(name, `url(${staticFile(`assets/fonts/${file}`)})`);
+      document.fonts.add(await face.load());
+    } catch (error) {
+      if (!optional) throw error;
+    }
+  };
+  Promise.all([
+    load("CcsSerif", "Lora-Italic.ttf", false),
+    load("CcsScript", "script.ttf", true),
+    load("DemoPoppins", "Poppins-Medium.ttf", true),
+  ]).then(
+    () => continueRender(handle),
+    (error) => cancelRender(error),
+  );
+}
+
+const LOGO_W = 900;
+const LOGO_H = 830;
+
+// ---------------------------------------------------------------- blueprint
+const Blueprint = ({ f }: { f: number }) => {
+  const draw = seg(f, 12, 112, Easing.bezier(0.3, 0.1, 0.4, 1));
+  const gridIn = seg(f, 0, 30);
+  const notes = seg(f, 30, 90);
+  const scanY = draw * LOGO_H;
+  return (
+    <AbsoluteFill
+      style={{
+        background: "radial-gradient(ellipse at 50% 45%, #14407e 0%, #0a2a5c 55%, #061a3c 100%)",
+      }}
+    >
+      <svg width={CCS_WIDTH} height={CCS_HEIGHT} style={{ position: "absolute", inset: 0, opacity: gridIn }}>
+        {Array.from({ length: 28 }, (_, i) => (
+          <line key={`v${i}`} x1={i * 40} y1={0} x2={i * 40} y2={CCS_HEIGHT} stroke="#8fb8ff" strokeOpacity={i % 5 === 0 ? 0.3 : 0.13} />
+        ))}
+        {Array.from({ length: 49 }, (_, i) => (
+          <line key={`h${i}`} x1={0} y1={i * 40} x2={CCS_WIDTH} y2={i * 40} stroke="#8fb8ff" strokeOpacity={i % 5 === 0 ? 0.3 : 0.13} />
+        ))}
+        {/* centre lines and a dashed construction circle */}
+        <g stroke="#8fb8ff" strokeOpacity={0.55 * notes} strokeDasharray="22 10 4 10" fill="none">
+          <line x1={540} y1={300} x2={540} y2={1560} />
+          <line x1={90} y1={930} x2={990} y2={930} />
+          <circle cx={540} cy={930} r={470} />
+        </g>
+        {/* dimension lines */}
+        <g stroke="#9cc4ff" strokeOpacity={notes} fill="none" strokeWidth={1.5}>
+          <path d="M 90 1500 H 990 M 90 1485 V 1515 M 990 1485 V 1515" />
+          <path d="M 1020 515 V 1345 M 1005 515 H 1035 M 1005 1345 H 1035" />
+        </g>
+        <g fill="#9cc4ff" fontFamily={UI_FONT} fontSize={22} opacity={notes} letterSpacing={2}>
+          <text x={540} y={1488} textAnchor="middle">900.00</text>
+          <text transform="translate(1008 930) rotate(-90)" textAnchor="middle">830.00</text>
+          <text x={560} y={280}>CENTRE AXIS</text>
+          <text x={110} y={860}>R 470</text>
+        </g>
+        {/* corner brackets */}
+        {[[40, 40, 1, 1], [1040, 40, -1, 1], [40, 1880, 1, -1], [1040, 1880, -1, -1]].map(([x, y, sx, sy], i) => (
+          <path key={i} d={`M ${x} ${y + 70 * sy} V ${y} H ${x + 70 * sx}`} stroke="#cfe2ff" strokeWidth={3} fill="none" opacity={gridIn} />
+        ))}
+      </svg>
+
+      {/* the outline draws on top to bottom */}
+      <div style={{ position: "absolute", left: 90, top: 515, width: LOGO_W, height: LOGO_H }}>
+        <Img
+          src={staticFile(`${ASSET}/lineart.png`)}
+          style={{
+            width: LOGO_W,
+            height: LOGO_H,
+            clipPath: `inset(0 0 ${(1 - draw) * 100}% 0)`,
+            filter: "drop-shadow(0 0 6px rgba(255,205,90,.7))",
+          }}
+        />
+        {draw > 0 && draw < 1 && (
+          <div
+            style={{
+              position: "absolute",
+              left: -30,
+              right: -30,
+              top: scanY - 2,
+              height: 4,
+              background: GOLD,
+              boxShadow: "0 0 24px 8px rgba(255,205,90,.75)",
+            }}
+          />
+        )}
+      </div>
+
+      {/* title block */}
+      <div
+        style={{
+          position: "absolute",
+          left: 90,
+          right: 90,
+          bottom: 190,
+          height: 150,
+          border: "2px solid rgba(207,226,255,.8)",
+          opacity: seg(f, 20, 50),
+          color: "#cfe2ff",
+          fontFamily: UI_FONT,
+          display: "grid",
+          gridTemplateColumns: "2fr 1fr",
+          gridTemplateRows: "1fr 1fr",
+          fontSize: 22,
+          letterSpacing: 2,
+        }}
+      >
+        {[
+          "PROJECT  CCS EMBLEM",
+          "SCALE  1 : 1",
+          "DANAO TECHNOLOGICAL COLLEGE",
+          "DWG  CCS-2021-01",
+        ].map((t, i) => (
+          <div
+            key={t}
+            style={{
+              padding: "0 18px",
+              display: "flex",
+              alignItems: "center",
+              borderRight: i % 2 === 0 ? "2px solid rgba(207,226,255,.8)" : undefined,
+              borderBottom: i < 2 ? "2px solid rgba(207,226,255,.8)" : undefined,
+            }}
+          >
+            {t}
+          </div>
+        ))}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+// ------------------------------------------------------------ 3D gold logo
+const DEPTH = 28;
+const Logo3D = ({ f, build, spin }: { f: number; build: number; spin: number }) => {
+  const depth = Math.round(DEPTH * seg(f, 190, 250, out));
+  const sheen = seg(f, 245, 300, ease);
+  const ry = Math.sin(f / 26) * 16 * spin + (1 - seg(f, 150, 210)) * -50;
+  const rx = Math.cos(f / 31) * 4 * spin;
+  const id = useId();
+  return (
+    <div style={{ width: LOGO_W, height: LOGO_H, perspective: 1800 }}>
+      <div
+        style={{
+          width: LOGO_W,
+          height: LOGO_H,
+          transformStyle: "preserve-3d",
+          transform: `rotateY(${ry}deg) rotateX(${rx}deg)`,
+        }}
+      >
+        {Array.from({ length: depth }, (_, i) => (
+          <Img
+            key={`${id}${i}`}
+            src={staticFile(`${ASSET}/silhouette.png`)}
+            style={{
+              position: "absolute",
+              inset: 0,
+              width: LOGO_W,
+              height: LOGO_H,
+              transform: `translateZ(${-(i + 1) * 1.6}px)`,
+              filter: `brightness(${0.55 + (i / Math.max(1, depth)) * 0.5})`,
+            }}
+          />
+        ))}
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            clipPath: `inset(${(1 - build) * 100}% 0 0 0)`,
+          }}
+        >
+          <Img src={staticFile(`${ASSET}/logo.png`)} style={{ width: LOGO_W, height: LOGO_H }} />
+          {/* gold sheen that sweeps across the artwork */}
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              WebkitMaskImage: `url(${staticFile(`${ASSET}/logo.png`)})`,
+              WebkitMaskSize: "100% 100%",
+              maskImage: `url(${staticFile(`${ASSET}/logo.png`)})`,
+              maskSize: "100% 100%",
+              background: `linear-gradient(105deg, transparent ${sheen * 160 - 40}%, rgba(255,240,190,.85) ${sheen * 160 - 25}%, transparent ${sheen * 160 - 10}%)`,
+              mixBlendMode: "screen",
+            }}
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ------------------------------------------------------------ Christmas set
+const BRICK_W = 120;
+const BRICK_H = 56;
+const Bricks = () => (
+  <svg width={CCS_WIDTH} height={CCS_HEIGHT} style={{ position: "absolute", inset: 0 }}>
+    <defs>
+      <pattern id="brick" width={BRICK_W} height={BRICK_H * 2} patternUnits="userSpaceOnUse">
+        <rect width={BRICK_W} height={BRICK_H * 2} fill="#2b120c" />
+        {[0, 1].map((r) =>
+          [0, 1].map((c) => {
+            const x = c * BRICK_W + (r ? -BRICK_W / 2 : 0);
+            const shade = ["#7a3b24", "#6c321f", "#84432a", "#733824"][(r * 2 + c) % 4];
+            return (
+              <rect key={`${r}${c}`} x={x + 3} y={r * BRICK_H + 3} width={BRICK_W - 6} height={BRICK_H - 6} rx={4} fill={shade} />
+            );
+          }),
+        )}
+        <rect x={BRICK_W - 63} y={3} width={BRICK_W - 6} height={BRICK_H - 6} rx={4} fill="#7a3b24" />
+        <rect x={-63} y={BRICK_H + 3} width={BRICK_W - 6} height={BRICK_H - 6} rx={4} fill="#6c321f" />
+      </pattern>
+    </defs>
+    <rect width={CCS_WIDTH} height={CCS_HEIGHT} fill="url(#brick)" />
+  </svg>
+);
+
+const Parol = ({ x, len, color, f, phase, appear }: { x: number; len: number; color: string; f: number; phase: number; appear: number }) => {
+  const sway = Math.sin(f / 22 + phase) * 4;
+  const glow = 0.8 + Math.sin(f / 7 + phase * 3) * 0.2;
+  const drop = (1 - appear) * -(len + 160);
+  const pts = Array.from({ length: 16 }, (_, i) => {
+    const r = i % 2 === 0 ? 70 : 32;
+    const a = (Math.PI * 2 * i) / 16 - Math.PI / 2;
+    return `${Math.cos(a) * r},${Math.sin(a) * r}`;
+  }).join(" ");
+  return (
+    <g transform={`translate(${x} ${drop}) rotate(${sway} 0 0)`}>
+      <line x1={0} y1={0} x2={0} y2={len} stroke="#f3d9a0" strokeWidth={3} />
+      <g transform={`translate(0 ${len + 70})`} style={{ filter: `drop-shadow(0 0 ${22 * glow}px ${color})` }}>
+        <polygon points={pts} fill={color} stroke="#fff3c4" strokeWidth={3} />
+        <polygon points={pts} fill="#fff" opacity={0.22 * glow} transform="scale(.55)" />
+        <circle r={14} fill="#fff6d0" opacity={glow} />
+        {[-34, -12, 12, 34].map((d, i) => (
+          <line key={d} x1={d} y1={64} x2={d * 1.15} y2={64 + 60 + i * 5} stroke={color} strokeWidth={5} strokeLinecap="round" />
+        ))}
+      </g>
+    </g>
+  );
+};
+
+const Person = ({ x, kind, f }: { x: number; kind: number; f: number }) => {
+  const bob = Math.sin(f / 18 + x) * 2;
+  const fill = "#1a0a08";
+  return (
+    <g transform={`translate(${x} ${bob})`} fill={fill}>
+      <circle cx={0} cy={0} r={26} />
+      <path d="M -52 90 Q -52 34 0 32 Q 52 34 52 90 Z" />
+      {kind === 1 && <path d="M -26 -4 Q -34 40 -24 70 L -52 70 Q -42 10 -26 -22 Z" />}
+      {kind === 2 && (
+        <>
+          <circle cx={62} cy={46} r={16} />
+          <path d="M 38 100 Q 38 66 62 64 Q 86 66 86 100 Z" />
+        </>
+      )}
+      {kind === 3 && <path d="M -20 -22 L 0 -62 L 20 -22 Z" />}
+    </g>
+  );
+};
+
+const Window = ({ x, y, w, h, on, kind, f, tone }: { x: number; y: number; w: number; h: number; on: number; kind: number[]; f: number; tone: string }) => {
+  const flick = 0.94 + Math.sin(f / 5 + x) * 0.06;
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <rect x={-12} y={-12} width={w + 24} height={h + 24} rx={14} fill="#3a1a10" stroke="#18080a" strokeWidth={4} />
+      <rect width={w} height={h} rx={6} fill="#241008" />
+      <g opacity={on * flick}>
+        <rect width={w} height={h} rx={6} fill={tone} />
+        <rect width={w} height={h} rx={6} fill="url(#winGlow)" />
+        <svg x={0} y={0} width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
+          <g transform={`translate(${w / 2} ${h - 100}) scale(.95)`}>
+            {kind.map((k, i) => (
+              <Person key={i} x={(i - (kind.length - 1) / 2) * 105} kind={k} f={f} />
+            ))}
+          </g>
+        </svg>
+      </g>
+      <path d={`M ${w / 2} 0 V ${h} M 0 ${h * 0.55} H ${w}`} stroke="#2a1209" strokeWidth={8} />
+      <rect width={w} height={h} rx={6} fill="none" stroke="#2a1209" strokeWidth={8} />
+      <rect x={-22} y={h + 12} width={w + 44} height={16} rx={4} fill="#4a2616" />
+      <ellipse cx={w / 2} cy={h / 2} rx={w * 0.9} ry={h * 0.9} fill="url(#winSpill)" opacity={on * 0.5} />
+    </g>
+  );
+};
+
+const Christmas = ({ f }: { f: number }) => {
+  const t = f - 330; // scene-local frames
+  const colors = ["#e8352e", "#2fae5e", "#ffc83a", "#ff7a2a", "#e8352e", "#2fae5e"];
+  const parols = [
+    { x: 70, len: 210 }, { x: 175, len: 400 }, { x: 905, len: 410 }, { x: 1010, len: 230 },
+    { x: 330, len: 40 }, { x: 750, len: 40 },
+  ];
+  const bulbs = Array.from({ length: 19 }, (_, i) => {
+    const x = (i / 18) * (CCS_WIDTH + 40) - 20;
+    const y = 1815 + Math.sin((i / 18) * Math.PI) * 70;
+    return { x, y, c: ["#ff5a4a", "#ffd24a", "#58d68d", "#6ab7ff"][i % 4], tw: 0.55 + 0.45 * Math.sin(f / 6 + i * 1.7) };
+  });
+  return (
+    <AbsoluteFill style={{ background: "#1c0b07" }}>
+      <Bricks />
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 38%, rgba(255,170,70,.34) 0%, rgba(120,40,10,.1) 45%, rgba(10,3,2,.82) 100%)" }} />
+      <svg width={CCS_WIDTH} height={CCS_HEIGHT} style={{ position: "absolute", inset: 0 }}>
+        <defs>
+          <radialGradient id="winGlow" cx="50%" cy="60%" r="70%">
+            <stop offset="0" stopColor="#fff2b8" stopOpacity="0.9" />
+            <stop offset="1" stopColor="#ff9a3a" stopOpacity="0.2" />
+          </radialGradient>
+          <radialGradient id="winSpill">
+            <stop offset="0" stopColor="#ffb44a" stopOpacity="0.55" />
+            <stop offset="1" stopColor="#ffb44a" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        {parols.map((p, i) => (
+          <Parol key={i} {...p} color={colors[i]} f={f} phase={i * 1.3} appear={seg(t, 4 + i * 6, 44 + i * 6, out)} />
+        ))}
+        {[
+          { x: 90, kind: [0, 1], tone: "#ffb347" },
+          { x: 410, kind: [3, 2], tone: "#ffc65e" },
+          { x: 730, kind: [1, 0, 2], tone: "#ffa94a" },
+        ].map((w, i) => (
+          <Window key={i} x={w.x} y={1445} w={260} h={270} kind={w.kind} tone={w.tone} on={seg(t, 70 + i * 14, 96 + i * 14, out)} f={f} />
+        ))}
+        {/* string lights */}
+        <path d={`M -20 1815 Q 540 1960 1100 1815`} stroke="#2a1a14" strokeWidth={4} fill="none" />
+        {bulbs.map((b, i) => (
+          <g key={i} opacity={seg(t, 100 + i * 2, 114 + i * 2)}>
+            <circle cx={b.x} cy={b.y} r={34 * b.tw} fill={b.c} opacity={0.22} />
+            <circle cx={b.x} cy={b.y} r={11} fill={b.c} opacity={0.6 + b.tw * 0.4} />
+          </g>
+        ))}
+        {/* drifting sparkles */}
+        {Array.from({ length: 28 }, (_, i) => {
+          const sx = (i * 97) % CCS_WIDTH;
+          const sy = CCS_HEIGHT - (((f * (0.5 + (i % 5) * 0.18)) + i * 140) % CCS_HEIGHT);
+          return <circle key={i} cx={sx + Math.sin(f / 30 + i) * 14} cy={sy} r={1.5 + (i % 3)} fill="#ffe3a0" opacity={0.15 + 0.35 * Math.abs(Math.sin(f / 12 + i))} />;
+        })}
+      </svg>
+    </AbsoluteFill>
+  );
+};
+
+const TITLE = ["Maligayang", "Pasko"];
+const Title = ({ f }: { f: number }) => {
+  let n = 0;
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, top: 735, textAlign: "center" }}>
+      {TITLE.map((word, wi) => (
+        <div
+          key={word}
+          style={{
+            fontFamily: TITLE_FONT,
+            fontStyle: "italic",
+            fontSize: wi === 0 ? 190 : 210,
+            lineHeight: 1.0,
+            marginTop: wi === 0 ? 0 : -10,
+            whiteSpace: "nowrap",
+          }}
+        >
+          {word.split("").map((ch) => {
+            const p = seg(f, 392 + n * 3, 410 + n * 3, out);
+            n += 1;
+            return (
+              <span
+                key={n}
+                style={{
+                  display: "inline-block",
+                  opacity: p,
+                  transform: `translateY(${(1 - p) * 30}px) scale(${0.85 + 0.15 * p})`,
+                  filter: `blur(${(1 - p) * 8}px) drop-shadow(0 4px 0 #8a4a12) drop-shadow(0 0 22px rgba(255,190,70,.55))`,
+                  background: "linear-gradient(180deg,#fff3c4 0%,#ffcd5a 45%,#d98a1c 100%)",
+                  WebkitBackgroundClip: "text",
+                  backgroundClip: "text",
+                  color: "transparent",
+                  paddingRight: 2,
+                }}
+              >
+                {ch}
+              </span>
+            );
+          })}
+        </div>
+      ))}
+      <div style={{ opacity: seg(f, 452, 480), transform: `translateY(${(1 - seg(f, 452, 480, out)) * 16}px)`, marginTop: 34, fontFamily: UI_FONT, color: "#ffe6b0" }}>
+        <div style={{ fontSize: 34, letterSpacing: 7, textTransform: "uppercase" }}>College of Computer Studies</div>
+        <div style={{ margin: "18px auto", width: 320, height: 2, background: `linear-gradient(90deg,transparent,${GOLD},transparent)` }} />
+        <div style={{ fontSize: 26, letterSpacing: 6, textTransform: "uppercase", opacity: 0.9 }}>Danao Technological College</div>
+      </div>
+    </div>
+  );
+};
+
+// ------------------------------------------------------------------- video
+export const CcsLogoReveal = () => {
+  const f = useCurrentFrame();
+  const blue = 1 - seg(f, 300, 336);
+  const warm = seg(f, 316, 352);
+  const flash = interpolate(f, [292, 312, 345], [0, 1, 0], clamp);
+  // The logo rises into the greeting layout after the glow.
+  const move = seg(f, 330, 400, out);
+  const y = interpolate(move, [0, 1], [515, 110]);
+  const scale = interpolate(move, [0, 1], [1, 0.68]);
+  const build = seg(f, 150, 215, ease);
+  const lineFade = f < 150 ? 0 : 1 - seg(f, 150, 215);
+  const hum = interpolate(f, [0, 20, 570, 600], [0, 1, 1, 0], clamp);
+  return (
+    <AbsoluteFill style={{ background: "#061a3c", opacity: hum > 0 ? 1 : 1 }}>
+      <Audio src={staticFile("assets/audio/ccs-logo-reveal.wav")} />
+      {blue > 0 && (
+        <AbsoluteFill style={{ opacity: blue }}>
+          <Blueprint f={f} />
+        </AbsoluteFill>
+      )}
+      {warm > 0 && (
+        <AbsoluteFill style={{ opacity: warm }}>
+          <Christmas f={f} />
+        </AbsoluteFill>
+      )}
+      {f >= 150 && (
+        <div
+          style={{
+            position: "absolute",
+            left: 90,
+            top: y,
+            width: LOGO_W,
+            height: LOGO_H,
+            transformOrigin: "50% 0%",
+            transform: `scale(${scale})`,
+            marginLeft: (CCS_WIDTH - LOGO_W - 180) / 2 - 0,
+            filter: `drop-shadow(0 ${30 * (1 - move) + 18}px ${30 + 20 * move}px rgba(0,0,0,.55)) drop-shadow(0 0 ${60 * warm}px rgba(255,170,60,.55))`,
+          }}
+        >
+          <div style={{ position: "absolute", inset: 0, opacity: lineFade }}>
+            <Img src={staticFile(`${ASSET}/lineart.png`)} style={{ width: LOGO_W, height: LOGO_H }} />
+          </div>
+          <Logo3D f={f} build={build} spin={1 - seg(f, 330, 380) * 0.6} />
+        </div>
+      )}
+      {/* glow */}
+      <AbsoluteFill
+        style={{
+          opacity: flash,
+          background: "radial-gradient(circle at 50% 45%, #fffbe6 0%, rgba(255,214,120,.9) 28%, rgba(255,170,60,.35) 60%, transparent 85%)",
+          mixBlendMode: "screen",
+        }}
+      />
+      {f >= 380 && <Title f={f} />}
+      <AbsoluteFill style={{ background: "#000", opacity: seg(f, 575, 600) }} />
+    </AbsoluteFill>
+  );
+};

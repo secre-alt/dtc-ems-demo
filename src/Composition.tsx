@@ -11,6 +11,7 @@ import {
   stepsMetadata,
 } from "./EnrollmentStepsDemo";
 import { EnrollmentStepsV2, STEPS_V2_TOTAL, V2_HEIGHT, V2_WIDTH, stepsV2Metadata } from "./EnrollmentStepsV2";
+import { CCS_FPS, CCS_HEIGHT, CCS_TOTAL, CCS_WIDTH, CcsLogoReveal } from "./CcsLogoReveal";
 import { FlowDemo, flowMetadata } from "./FlowDemo";
 import { DefenseHighlights, defenseMetadata } from "./DefenseHighlights";
 import { DefenseHighlightsV2, defenseV2Metadata } from "./DefenseHighlightsV2";
@@ -57,6 +58,14 @@ export const MyComposition = () => {
         fps={STEPS_FPS}
         width={V2_WIDTH}
         height={V2_HEIGHT}
+      />
+      <Composition
+        id="CcsLogoReveal"
+        component={CcsLogoReveal}
+        durationInFrames={CCS_TOTAL}
+        fps={CCS_FPS}
+        width={CCS_WIDTH}
+        height={CCS_HEIGHT}
       />
       <Composition
         id="FullFlowDemo"

@@ -58,6 +58,7 @@ async function main() {
     "SectionAssignmentDemo",
     "EnrollmentStepsDemo",
     "EnrollmentStepsV2",
+    "CcsLogoReveal",
   ];
   const args = process.argv.slice(2);
   const draft = args.includes("--draft");
