@@ -11,6 +11,7 @@ import {
   useCurrentFrame,
 } from "remotion";
 import React, { useId } from "react";
+import tracePaths from "./config/ccs-trace.json";
 
 // Blueprint trace of the CCS emblem, a 3D build, a glow, then a Christmas
 // greeting. 9:16, 30 fps, 20 seconds. Soundtrack: scripts/generate-ccs-logo-audio.py.
@@ -67,12 +68,11 @@ const PARTS: { key: string; label: string; dir: Dir }[] = [
   { key: "arc", label: "ARC LETTERING", dir: "right" },
   { key: "ribbon", label: "BANNER", dir: "right" },
 ];
-const TRACE_START = 62;
-const TRACE_STEP = 19;
-const TRACE_LEN = 38;
-const FILL_LAG = 5;
-const FILL_LEN = 22;
-const traceP = (f: number, i: number) => seg(f, TRACE_START + i * TRACE_STEP, TRACE_START + i * TRACE_STEP + TRACE_LEN, Easing.bezier(0.3, 0.1, 0.5, 1));
+const TRACE_START = 0;
+const TRACE_STEP = 5;
+const TRACE_LEN = 190;
+const FILL_LAG = 0;
+const FILL_LEN = 12;
 const fillP = (f: number, i: number) => {
   const a = TRACE_START + i * TRACE_STEP + TRACE_LEN + FILL_LAG;
   return seg(f, a, a + FILL_LEN, out);
@@ -99,22 +99,39 @@ const sweep = (dir: Dir, q: number, band: number) => {
 };
 const partMask = (i: number) => `url(${staticFile(`${ASSET}/mask_${i}.png`)})`;
 
-const PartLine = ({ i, p }: { i: number; p: number }) => {
-  if (p <= 0) return null;
-  const q = p * 112;
-  const dir = PARTS[i].dir;
-  const src = staticFile(`${ASSET}/lineart.png`);
+// Distance-based timing keeps the cutting tip attached to the actual logo strokes.
+const STROKES = tracePaths.map((points) => {
+  const distances = [0];
+  for (let i = 1; i < points.length; i++) {
+    distances.push(distances[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
+  }
+  return { points, distances, length: distances[distances.length - 1], d: points.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join(" ") };
+});
+const TRACE_DISTANCE = STROKES.reduce((sum, stroke) => sum + stroke.length, 0);
+const LaserTrace = ({ f }: { f: number }) => {
+  const distance = Math.min(1, Math.max(0, (f + 1) / TRACE_LEN)) * TRACE_DISTANCE;
+  let offset = 0;
+  let tip = tracePaths[0][0];
+  const paths = STROKES.map((stroke, i) => {
+    const drawn = Math.min(stroke.length, Math.max(0, distance - offset));
+    offset += stroke.length;
+    if (drawn <= 0) return null;
+    if (distance >= offset - stroke.length && distance <= offset) {
+      const at = Math.max(1, stroke.distances.findIndex(d => d >= drawn));
+      const t = (drawn - stroke.distances[at - 1]) / (stroke.distances[at] - stroke.distances[at - 1]);
+      tip = stroke.points[at].map((v, axis) => stroke.points[at - 1][axis] + (v - stroke.points[at - 1][axis]) * t);
+    }
+    return <path key={i} d={stroke.d} strokeDasharray={`${stroke.length} ${stroke.length}`} strokeDashoffset={stroke.length - drawn} />;
+  });
   return (
-    <div style={{ position: "absolute", inset: 0, ...maskStyle(partMask(i)) }}>
-      <div style={{ position: "absolute", inset: 0, ...maskStyle(sweep(dir, q, 200)) }}>
-        <Img src={src} style={{ width: LOGO_W, height: LOGO_H, filter: "drop-shadow(0 0 6px rgba(255,205,90,.7))" }} />
-      </div>
-      {p < 1 && (
-        <div style={{ position: "absolute", inset: 0, ...maskStyle(sweep(dir, q, 9)) }}>
-          <Img src={src} style={{ width: LOGO_W, height: LOGO_H, filter: "brightness(4) saturate(.3) drop-shadow(0 0 10px #fff) drop-shadow(0 0 22px #ffcd5a)" }} />
-        </div>
-      )}
-    </div>
+    <svg width={LOGO_W} height={LOGO_H} viewBox="0 0 900 830" style={{ position: "absolute", inset: 0, overflow: "visible" }}>
+      <g fill="none" stroke={GOLD} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" style={{ filter: "drop-shadow(0 0 3px #ffae36)" }}>{paths}</g>
+      {f < TRACE_LEN && <g transform={`translate(${tip[0]} ${tip[1]})`}>
+        <circle r={14} fill="#ff9900" opacity={0.5} style={{ filter: "blur(7px)" }} />
+        <path d="M-15 0H15 M0-15V15" stroke="#fff1bd" strokeWidth={1.3} />
+        <circle r={3.5} fill="#fffdf0" style={{ filter: "drop-shadow(0 0 6px #fff)" }} />
+      </g>}
+    </svg>
   );
 };
 
@@ -134,21 +151,13 @@ const PartFill = ({ i, p }: { i: number; p: number }) => {
 
 // ---------------------------------------------------------------- blueprint
 const Blueprint = ({ f }: { f: number }) => {
-  const gridIn = seg(f, 0, 26);
+  const gridIn = 0.7 + 0.3 * seg(f, 0, 26);
   const notes = seg(f, 26, 70);
   // Drafting lines draw themselves on, like a plotter.
   const D = (a: number, b: number) => ({ pathLength: 1, strokeDasharray: 1, strokeDashoffset: 1 - seg(f, a, b) });
-  // The first pen stroke: a glowing comet along the construction circle.
   const R = 470;
   const CX = 540;
   const CY = 930;
-  const pt = (deg: number) => `${CX + R * Math.cos((deg * Math.PI) / 180)} ${CY + R * Math.sin((deg * Math.PI) / 180)}`;
-  const head = interpolate(f, [34, 78], [158, 28], { ...clamp, easing: Easing.bezier(0.3, 0.1, 0.4, 1) });
-  const cometOn = f >= 34;
-  const cometFade = 1 - 0.7 * seg(f, 80, 120);
-  const tailSegs = Array.from({ length: 10 }, (_, k) => k);
-  const hx = CX + R * Math.cos((head * Math.PI) / 180);
-  const hy = CY + R * Math.sin((head * Math.PI) / 180);
   return (
     <AbsoluteFill
       style={{
@@ -196,38 +205,10 @@ const Blueprint = ({ f }: { f: number }) => {
           <text x={110} y={1538} fontSize={16} opacity={0.7}>NOTES: ALL DIMENSIONS IN MM.</text>
           <text x={110} y={1558} fontSize={16} opacity={0.7}>TOLERANCE ± 0.05 UNLESS STATED.</text>
         </g>
-        {/* the first pen stroke */}
-        {cometOn && (
-          <g style={{ mixBlendMode: "screen" }}>
-            {tailSegs.map((k) => {
-              const a0 = Math.min(158, head + k * 5);
-              const a1 = Math.min(158, head + (k + 1) * 5 + 0.6);
-              if (a0 >= 158) return null;
-              const o = (1 - k / tailSegs.length) * cometFade;
-              return (
-                <path key={k} d={`M ${pt(a1)} A ${R} ${R} 0 0 0 ${pt(a0)}`} stroke={k < 2 ? "#fff1c8" : "#ffb22e"} strokeWidth={k < 2 ? 6 : 5} strokeLinecap="round" fill="none" opacity={o} style={{ filter: "drop-shadow(0 0 9px #ff9a1f)" }} />
-              );
-            })}
-            {head > 28.5 && <circle cx={hx} cy={hy} r={9} fill="#fff7dc" style={{ filter: "drop-shadow(0 0 18px #ffb22e) drop-shadow(0 0 40px #ff8a00)" }} />}
-          </g>
-        )}
       </svg>
 
-      {/* checklist of the parts being traced */}
-      <div style={{ position: "absolute", left: 110, top: 150, fontFamily: UI_FONT, fontSize: 26, letterSpacing: 3, color: "#9cc4ff", opacity: seg(f, 40, 60) }}>
-        <div style={{ fontSize: 20, opacity: 0.7, marginBottom: 14 }}>TRACE SEQUENCE</div>
-        {PARTS.map((pt, i) => {
-          const t = traceP(f, i);
-          const d = fillP(f, i);
-          const state = d >= 1 ? "done" : t > 0 ? "live" : "wait";
-          return (
-            <div key={pt.key} style={{ display: "flex", gap: 16, height: 40, alignItems: "center", color: state === "live" ? GOLD : state === "done" ? "#cfe2ff" : "#5f82b8", textShadow: state === "live" ? "0 0 14px rgba(255,205,90,.8)" : undefined }}>
-              <span style={{ width: 28 }}>{state === "done" ? "✓" : `0${i + 1}`}</span>
-              <span>{pt.label}</span>
-              {state === "live" && <span style={{ fontSize: 20 }}>{Math.round(Math.max(t, d * 0.999) * 100)}%</span>}
-            </div>
-          );
-        })}
+      <div style={{ position: "absolute", left: 110, top: 150, fontFamily: UI_FONT, fontSize: 22, letterSpacing: 3, color: GOLD, opacity: seg(f, 0, 15) }}>
+        {f < TRACE_LEN ? "TRACING EMBLEM" : "TRACE COMPLETE"} / {Math.round(Math.min(1, (f + 1) / TRACE_LEN) * 100)}%
       </div>
 
       {/* title block */}
@@ -304,9 +285,7 @@ const Logo3D = ({ f }: { f: number }) => {
         ))}
         {front && (
           <div style={{ position: "absolute", inset: 0 }}>
-            {PARTS.map((_, i) => (
-              <PartLine key={`l${i}`} i={i} p={traceP(f, i)} />
-            ))}
+            <LaserTrace f={f} />
             {PARTS.map((_, i) => (
               <PartFill key={`f${i}`} i={i} p={fillP(f, i)} />
             ))}
