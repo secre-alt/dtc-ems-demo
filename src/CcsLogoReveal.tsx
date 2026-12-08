@@ -488,16 +488,24 @@ const Christmas = ({ f }: { f: number }) => {
 const TITLE = ["Maligayang", "Pasko"];
 // Script fonts run wide, so each word is sized to fit the frame. Swashes are
 // measured with the font that actually loaded.
-const fitSize = (word: string, maxWidth: number, maxSize: number) => {
-  if (typeof document === "undefined") return maxSize;
+const fitWord = (word: string, maxWidth: number, maxSize: number) => {
+  const none = { size: maxSize, shift: 0 };
+  if (typeof document === "undefined") return none;
   const ctx = document.createElement("canvas").getContext("2d");
-  if (!ctx) return maxSize;
+  if (!ctx) return none;
   ctx.font = `italic 100px ${TITLE_FONT}`;
-  const w = ctx.measureText(word).width;
-  return w > 0 ? Math.min(maxSize, (maxWidth / w) * 100) : maxSize;
+  const m = ctx.measureText(word);
+  const left = m.actualBoundingBoxLeft ?? 0;
+  const right = m.actualBoundingBoxRight ?? m.width;
+  const ink = Math.max(m.width, left + right);
+  const size = ink > 0 ? Math.min(maxSize, (maxWidth / ink) * 100) : maxSize;
+  // Move the visible ink, not the advance box, to the middle of the frame.
+  const shift = ((m.width / 2 - (right - left) / 2) * size) / 100;
+  return { size, shift };
 };
 const Title = ({ f }: { f: number }) => {
   let n = 0;
+  const fits = [fitWord(TITLE[0], 780, 170), fitWord(TITLE[1], 520, 190)];
   return (
     <div style={{ position: "absolute", left: 0, right: 0, top: 735, textAlign: "center" }}>
       {TITLE.map((word, wi) => (
@@ -506,7 +514,8 @@ const Title = ({ f }: { f: number }) => {
           style={{
             fontFamily: TITLE_FONT,
             fontStyle: "italic",
-            fontSize: wi === 0 ? fitSize(word, 840, 170) : fitSize(word, 560, 190),
+            fontSize: fits[wi].size,
+            transform: `translateX(${fits[wi].shift}px)`,
             lineHeight: 1.0,
             marginTop: wi === 0 ? 0 : -10,
             whiteSpace: "nowrap",
@@ -522,13 +531,9 @@ const Title = ({ f }: { f: number }) => {
                   display: "inline-block",
                   opacity: p,
                   transform: `translateY(${(1 - p) * 30}px) scale(${0.85 + 0.15 * p})`,
-                  filter: `blur(${(1 - p) * 8}px) drop-shadow(0 4px 0 #8a4a12) drop-shadow(0 0 22px rgba(255,190,70,.55))`,
-                  background: "linear-gradient(180deg,#fff3c4 0%,#ffcd5a 45%,#d98a1c 100%)",
-                  WebkitBackgroundClip: "text",
-                  backgroundClip: "text",
-                  color: "transparent",
-                  padding: "0.25em 0.12em",
-                  margin: "-0.25em -0.12em",
+                  filter: `blur(${(1 - p) * 8}px) drop-shadow(0 0 22px rgba(255,190,70,.55))`,
+                  color: "#ffd56a",
+                  textShadow: "0 -2px 0 #fff0b8, 0 3px 0 #b8741a, 0 6px 0 #8a4a12",
                 }}
               >
                 {ch}
