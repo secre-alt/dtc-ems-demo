@@ -10,7 +10,7 @@ import {
   staticFile,
   useCurrentFrame,
 } from "remotion";
-import { useId } from "react";
+import React, { useId } from "react";
 
 // Blueprint trace of the CCS emblem, a 3D build, a glow, then a Christmas
 // greeting. 9:16, 30 fps, 20 seconds. Soundtrack: scripts/generate-ccs-logo-audio.py.
@@ -55,12 +55,87 @@ if (typeof document !== "undefined") {
 const LOGO_W = 900;
 const LOGO_H = 830;
 
+
+// Each part of the emblem is traced, then filled with gold, one after another.
+type Dir = "right" | "up" | "down" | "conic" | "radial";
+const PARTS: { key: string; label: string; dir: Dir }[] = [
+  { key: "rim", label: "SHIELD OUTLINE", dir: "conic" },
+  { key: "body", label: "FIELD AND CIRCUITS", dir: "up" },
+  { key: "person", label: "FIGURE", dir: "down" },
+  { key: "ccs", label: "MONOGRAM", dir: "right" },
+  { key: "nodes", label: "TECH NODES", dir: "radial" },
+  { key: "arc", label: "ARC LETTERING", dir: "right" },
+  { key: "ribbon", label: "BANNER", dir: "right" },
+];
+const TRACE_START = 18;
+const TRACE_STEP = 24;
+const TRACE_LEN = 46;
+const FILL_LAG = 6;
+const FILL_LEN = 26;
+const traceP = (f: number, i: number) => seg(f, TRACE_START + i * TRACE_STEP, TRACE_START + i * TRACE_STEP + TRACE_LEN, Easing.bezier(0.3, 0.1, 0.5, 1));
+const fillP = (f: number, i: number) => {
+  const a = TRACE_START + i * TRACE_STEP + TRACE_LEN + FILL_LAG;
+  return seg(f, a, a + FILL_LEN, out);
+};
+const FILL_DONE = TRACE_START + 6 * TRACE_STEP + TRACE_LEN + FILL_LAG + FILL_LEN; // 232
+const maskStyle = (img: string): React.CSSProperties => ({
+  WebkitMaskImage: img,
+  maskImage: img,
+  WebkitMaskSize: "100% 100%",
+  maskSize: "100% 100%",
+});
+const sweep = (dir: Dir, q: number, band: number) => {
+  const from = q - band;
+  switch (dir) {
+    case "conic":
+      return `conic-gradient(from -135deg at 50% 52%, transparent ${from * 3.6}deg, #000 ${from * 3.6 + 0.01}deg, #000 ${q * 3.6}deg, transparent ${q * 3.6 + 0.01}deg)`;
+    case "radial":
+      return `radial-gradient(circle at 50% 50%, transparent ${from * 0.6}%, #000 ${from * 0.6 + 0.01}%, #000 ${q * 0.6}%, transparent ${q * 0.6 + 0.01}%)`;
+    default: {
+      const a = dir === "right" ? "90deg" : dir === "up" ? "0deg" : "180deg";
+      return `linear-gradient(${a}, transparent ${from}%, #000 ${from + 0.01}%, #000 ${q}%, transparent ${q + 0.01}%)`;
+    }
+  }
+};
+const partMask = (i: number) => `url(${staticFile(`${ASSET}/mask_${i}.png`)})`;
+
+const PartLine = ({ i, p }: { i: number; p: number }) => {
+  if (p <= 0) return null;
+  const q = p * 112;
+  const dir = PARTS[i].dir;
+  const src = staticFile(`${ASSET}/lineart.png`);
+  return (
+    <div style={{ position: "absolute", inset: 0, ...maskStyle(partMask(i)) }}>
+      <div style={{ position: "absolute", inset: 0, ...maskStyle(sweep(dir, q, 200)) }}>
+        <Img src={src} style={{ width: LOGO_W, height: LOGO_H, filter: "drop-shadow(0 0 6px rgba(255,205,90,.7))" }} />
+      </div>
+      {p < 1 && (
+        <div style={{ position: "absolute", inset: 0, ...maskStyle(sweep(dir, q, 9)) }}>
+          <Img src={src} style={{ width: LOGO_W, height: LOGO_H, filter: "brightness(4) saturate(.3) drop-shadow(0 0 10px #fff) drop-shadow(0 0 22px #ffcd5a)" }} />
+        </div>
+      )}
+    </div>
+  );
+};
+
+const PartFill = ({ i, p }: { i: number; p: number }) => {
+  if (p <= 0) return null;
+  const q = p * 112;
+  return (
+    <div style={{ position: "absolute", inset: 0, filter: "drop-shadow(2px 4px 0 #6b3d06) drop-shadow(0 8px 10px rgba(0,0,0,.45))" }}>
+      <div style={{ position: "absolute", inset: 0, ...maskStyle(partMask(i)) }}>
+        <div style={{ position: "absolute", inset: 0, ...maskStyle(sweep(PARTS[i].dir, q, 200)), filter: `brightness(${1 + (1 - p) * 0.9})` }}>
+          <Img src={staticFile(`${ASSET}/gold.png`)} style={{ width: LOGO_W, height: LOGO_H }} />
+        </div>
+      </div>
+    </div>
+  );
+};
+
 // ---------------------------------------------------------------- blueprint
 const Blueprint = ({ f }: { f: number }) => {
-  const draw = seg(f, 12, 112, Easing.bezier(0.3, 0.1, 0.4, 1));
   const gridIn = seg(f, 0, 30);
   const notes = seg(f, 30, 90);
-  const scanY = draw * LOGO_H;
   return (
     <AbsoluteFill
       style={{
@@ -97,30 +172,21 @@ const Blueprint = ({ f }: { f: number }) => {
         ))}
       </svg>
 
-      {/* the outline draws on top to bottom */}
-      <div style={{ position: "absolute", left: 90, top: 515, width: LOGO_W, height: LOGO_H }}>
-        <Img
-          src={staticFile(`${ASSET}/lineart.png`)}
-          style={{
-            width: LOGO_W,
-            height: LOGO_H,
-            clipPath: `inset(0 0 ${(1 - draw) * 100}% 0)`,
-            filter: "drop-shadow(0 0 6px rgba(255,205,90,.7))",
-          }}
-        />
-        {draw > 0 && draw < 1 && (
-          <div
-            style={{
-              position: "absolute",
-              left: -30,
-              right: -30,
-              top: scanY - 2,
-              height: 4,
-              background: GOLD,
-              boxShadow: "0 0 24px 8px rgba(255,205,90,.75)",
-            }}
-          />
-        )}
+      {/* checklist of the parts being traced */}
+      <div style={{ position: "absolute", left: 110, top: 150, fontFamily: UI_FONT, fontSize: 26, letterSpacing: 3, color: "#9cc4ff", opacity: seg(f, 10, 30) }}>
+        <div style={{ fontSize: 20, opacity: 0.7, marginBottom: 14 }}>TRACE SEQUENCE</div>
+        {PARTS.map((pt, i) => {
+          const t = traceP(f, i);
+          const d = fillP(f, i);
+          const state = d >= 1 ? "done" : t > 0 ? "live" : "wait";
+          return (
+            <div key={pt.key} style={{ display: "flex", gap: 16, height: 40, alignItems: "center", color: state === "live" ? GOLD : state === "done" ? "#cfe2ff" : "#5f82b8", textShadow: state === "live" ? "0 0 14px rgba(255,205,90,.8)" : undefined }}>
+              <span style={{ width: 28 }}>{state === "done" ? "✓" : `0${i + 1}`}</span>
+              <span>{pt.label}</span>
+              {state === "live" && <span style={{ fontSize: 20 }}>{Math.round(Math.max(t, d * 0.999) * 100)}%</span>}
+            </div>
+          );
+        })}
       </div>
 
       {/* title block */}
@@ -167,23 +233,20 @@ const Blueprint = ({ f }: { f: number }) => {
 };
 
 // ------------------------------------------------------------ 3D gold logo
-const DEPTH = 28;
-const Logo3D = ({ f, build, spin }: { f: number; build: number; spin: number }) => {
-  const depth = Math.round(DEPTH * seg(f, 190, 250, out));
-  const sheen = seg(f, 245, 300, ease);
-  const ry = Math.sin(f / 26) * 16 * spin + (1 - seg(f, 150, 210)) * -50;
-  const rx = Math.cos(f / 31) * 4 * spin;
+const DEPTH = 30;
+const COLOR_START = FILL_DONE + 6;
+const Logo3D = ({ f }: { f: number }) => {
+  const depth = Math.round(DEPTH * seg(f, FILL_DONE - 4, FILL_DONE + 50, out));
+  const color = seg(f, COLOR_START, COLOR_START + 44, ease);
+  const sheen = seg(f, COLOR_START + 30, COLOR_START + 84, ease);
+  const orbit = seg(f, FILL_DONE - 6, FILL_DONE + 20) * (1 - 0.55 * seg(f, 340, 400));
+  const ry = Math.sin((f - FILL_DONE) / 17) * 26 * orbit;
+  const rx = Math.cos((f - FILL_DONE) / 23) * 6 * orbit;
   const id = useId();
+  const front = f >= TRACE_START;
   return (
     <div style={{ width: LOGO_W, height: LOGO_H, perspective: 1800 }}>
-      <div
-        style={{
-          width: LOGO_W,
-          height: LOGO_H,
-          transformStyle: "preserve-3d",
-          transform: `rotateY(${ry}deg) rotateX(${rx}deg)`,
-        }}
-      >
+      <div style={{ width: LOGO_W, height: LOGO_H, transformStyle: "preserve-3d", transform: `rotateY(${ry}deg) rotateX(${rx}deg)` }}>
         {Array.from({ length: depth }, (_, i) => (
           <Img
             key={`${id}${i}`}
@@ -198,28 +261,35 @@ const Logo3D = ({ f, build, spin }: { f: number; build: number; spin: number }) 
             }}
           />
         ))}
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            clipPath: `inset(${(1 - build) * 100}% 0 0 0)`,
-          }}
-        >
-          <Img src={staticFile(`${ASSET}/logo.png`)} style={{ width: LOGO_W, height: LOGO_H }} />
-          {/* gold sheen that sweeps across the artwork */}
-          <div
-            style={{
-              position: "absolute",
-              inset: 0,
-              WebkitMaskImage: `url(${staticFile(`${ASSET}/logo.png`)})`,
-              WebkitMaskSize: "100% 100%",
-              maskImage: `url(${staticFile(`${ASSET}/logo.png`)})`,
-              maskSize: "100% 100%",
-              background: `linear-gradient(105deg, transparent ${sheen * 160 - 40}%, rgba(255,240,190,.85) ${sheen * 160 - 25}%, transparent ${sheen * 160 - 10}%)`,
-              mixBlendMode: "screen",
-            }}
-          />
-        </div>
+        {front && (
+          <div style={{ position: "absolute", inset: 0 }}>
+            {PARTS.map((_, i) => (
+              <PartLine key={`l${i}`} i={i} p={traceP(f, i)} />
+            ))}
+            {PARTS.map((_, i) => (
+              <PartFill key={`f${i}`} i={i} p={fillP(f, i)} />
+            ))}
+            {color > 0 && (
+              <div style={{ position: "absolute", inset: 0, ...maskStyle(sweep("down", color * 112, 200)) }}>
+                <Img src={staticFile(`${ASSET}/logo.png`)} style={{ width: LOGO_W, height: LOGO_H }} />
+              </div>
+            )}
+            {color > 0 && color < 1 && (
+              <div style={{ position: "absolute", inset: 0, ...maskStyle(sweep("down", color * 112, 7)), filter: "brightness(2.4) saturate(.5) drop-shadow(0 0 16px #fff2c0)" }}>
+                <Img src={staticFile(`${ASSET}/gold.png`)} style={{ width: LOGO_W, height: LOGO_H }} />
+              </div>
+            )}
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                ...maskStyle(`url(${staticFile(`${ASSET}/logo.png`)})`),
+                background: `linear-gradient(105deg, transparent ${sheen * 160 - 40}%, rgba(255,240,190,.85) ${sheen * 160 - 25}%, transparent ${sheen * 160 - 10}%)`,
+                mixBlendMode: "screen",
+              }}
+            />
+          </div>
+        )}
       </div>
     </div>
   );
@@ -434,8 +504,7 @@ export const CcsLogoReveal = () => {
   const move = seg(f, 330, 400, out);
   const y = interpolate(move, [0, 1], [515, 110]);
   const scale = interpolate(move, [0, 1], [1, 0.68]);
-  const build = seg(f, 150, 215, ease);
-  const lineFade = f < 150 ? 0 : 1 - seg(f, 150, 215);
+  const zoom = 1 + 0.1 * seg(f, 0, 300, Easing.linear);
   const hum = interpolate(f, [0, 20, 570, 600], [0, 1, 1, 0], clamp);
   return (
     <AbsoluteFill style={{ background: "#061a3c", opacity: hum > 0 ? 1 : 1 }}>
@@ -450,26 +519,20 @@ export const CcsLogoReveal = () => {
           <Christmas f={f} />
         </AbsoluteFill>
       )}
-      {f >= 150 && (
-        <div
-          style={{
-            position: "absolute",
-            left: 90,
-            top: y,
-            width: LOGO_W,
-            height: LOGO_H,
-            transformOrigin: "50% 0%",
-            transform: `scale(${scale})`,
-            marginLeft: (CCS_WIDTH - LOGO_W - 180) / 2 - 0,
-            filter: `drop-shadow(0 ${30 * (1 - move) + 18}px ${30 + 20 * move}px rgba(0,0,0,.55)) drop-shadow(0 0 ${60 * warm}px rgba(255,170,60,.55))`,
-          }}
-        >
-          <div style={{ position: "absolute", inset: 0, opacity: lineFade }}>
-            <Img src={staticFile(`${ASSET}/lineart.png`)} style={{ width: LOGO_W, height: LOGO_H }} />
-          </div>
-          <Logo3D f={f} build={build} spin={1 - seg(f, 330, 380) * 0.6} />
-        </div>
-      )}
+      <div
+        style={{
+          position: "absolute",
+          left: 90,
+          top: y,
+          width: LOGO_W,
+          height: LOGO_H,
+          transformOrigin: "50% 0%",
+          transform: `scale(${scale * zoom})`,
+          filter: `drop-shadow(0 ${30 * (1 - move) + 18}px ${30 + 20 * move}px rgba(0,0,0,.55)) drop-shadow(0 0 ${60 * warm}px rgba(255,170,60,.55))`,
+        }}
+      >
+        <Logo3D f={f} />
+      </div>
       {/* glow */}
       <AbsoluteFill
         style={{
