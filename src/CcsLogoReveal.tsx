@@ -67,11 +67,11 @@ const PARTS: { key: string; label: string; dir: Dir }[] = [
   { key: "arc", label: "ARC LETTERING", dir: "right" },
   { key: "ribbon", label: "BANNER", dir: "right" },
 ];
-const TRACE_START = 18;
-const TRACE_STEP = 24;
-const TRACE_LEN = 46;
-const FILL_LAG = 6;
-const FILL_LEN = 26;
+const TRACE_START = 62;
+const TRACE_STEP = 19;
+const TRACE_LEN = 38;
+const FILL_LAG = 5;
+const FILL_LEN = 22;
 const traceP = (f: number, i: number) => seg(f, TRACE_START + i * TRACE_STEP, TRACE_START + i * TRACE_STEP + TRACE_LEN, Easing.bezier(0.3, 0.1, 0.5, 1));
 const fillP = (f: number, i: number) => {
   const a = TRACE_START + i * TRACE_STEP + TRACE_LEN + FILL_LAG;
@@ -134,46 +134,87 @@ const PartFill = ({ i, p }: { i: number; p: number }) => {
 
 // ---------------------------------------------------------------- blueprint
 const Blueprint = ({ f }: { f: number }) => {
-  const gridIn = seg(f, 0, 30);
-  const notes = seg(f, 30, 90);
+  const gridIn = seg(f, 0, 26);
+  const notes = seg(f, 26, 70);
+  // Drafting lines draw themselves on, like a plotter.
+  const D = (a: number, b: number) => ({ pathLength: 1, strokeDasharray: 1, strokeDashoffset: 1 - seg(f, a, b) });
+  // The first pen stroke: a glowing comet along the construction circle.
+  const R = 470;
+  const CX = 540;
+  const CY = 930;
+  const pt = (deg: number) => `${CX + R * Math.cos((deg * Math.PI) / 180)} ${CY + R * Math.sin((deg * Math.PI) / 180)}`;
+  const head = interpolate(f, [34, 78], [158, 28], { ...clamp, easing: Easing.bezier(0.3, 0.1, 0.4, 1) });
+  const cometOn = f >= 34;
+  const cometFade = 1 - 0.7 * seg(f, 80, 120);
+  const tailSegs = Array.from({ length: 10 }, (_, k) => k);
+  const hx = CX + R * Math.cos((head * Math.PI) / 180);
+  const hy = CY + R * Math.sin((head * Math.PI) / 180);
   return (
     <AbsoluteFill
       style={{
         background: "radial-gradient(ellipse at 50% 45%, #14407e 0%, #0a2a5c 55%, #061a3c 100%)",
       }}
     >
-      <svg width={CCS_WIDTH} height={CCS_HEIGHT} style={{ position: "absolute", inset: 0, opacity: gridIn }}>
-        {Array.from({ length: 28 }, (_, i) => (
-          <line key={`v${i}`} x1={i * 40} y1={0} x2={i * 40} y2={CCS_HEIGHT} stroke="#8fb8ff" strokeOpacity={i % 5 === 0 ? 0.3 : 0.13} />
-        ))}
-        {Array.from({ length: 49 }, (_, i) => (
-          <line key={`h${i}`} x1={0} y1={i * 40} x2={CCS_WIDTH} y2={i * 40} stroke="#8fb8ff" strokeOpacity={i % 5 === 0 ? 0.3 : 0.13} />
-        ))}
-        {/* centre lines and a dashed construction circle */}
-        <g stroke="#8fb8ff" strokeOpacity={0.55 * notes} strokeDasharray="22 10 4 10" fill="none">
+      <svg width={CCS_WIDTH} height={CCS_HEIGHT} style={{ position: "absolute", inset: 0 }}>
+        <g opacity={gridIn}>
+          {Array.from({ length: 28 }, (_, i) => (
+            <line key={`v${i}`} x1={i * 40} y1={0} x2={i * 40} y2={CCS_HEIGHT} stroke="#8fb8ff" strokeOpacity={i % 5 === 0 ? 0.3 : 0.12} />
+          ))}
+          {Array.from({ length: 49 }, (_, i) => (
+            <line key={`h${i}`} x1={0} y1={i * 40} x2={CCS_WIDTH} y2={i * 40} stroke="#8fb8ff" strokeOpacity={i % 5 === 0 ? 0.3 : 0.12} />
+          ))}
+        </g>
+        {/* drawing sheet: double border */}
+        <g stroke="#cfe2ff" fill="none" strokeOpacity={0.75}>
+          <rect x={36} y={36} width={1008} height={1848} strokeWidth={1.5} {...D(0, 40)} />
+          <rect x={56} y={56} width={968} height={1808} strokeWidth={3} {...D(6, 46)} />
+        </g>
+        {/* centre lines and the construction circle (comet runs along it) */}
+        <g stroke="#8fb8ff" strokeOpacity={0.55} strokeDasharray="22 10 4 10" fill="none" opacity={notes}>
           <line x1={540} y1={300} x2={540} y2={1560} />
           <line x1={90} y1={930} x2={990} y2={930} />
-          <circle cx={540} cy={930} r={470} />
         </g>
+        <circle cx={CX} cy={CY} r={R} fill="none" stroke="#8fb8ff" strokeOpacity={0.35} strokeWidth={1.5} {...D(12, 56)} />
+        <circle cx={760} cy={430} r={86} fill="none" stroke="#8fb8ff" strokeOpacity={0.4} strokeWidth={1.5} {...D(20, 60)} />
+        <path d="M 760 430 L 880 330" stroke="#9cc4ff" strokeOpacity={0.7} fill="none" {...D(40, 64)} />
         {/* dimension lines */}
-        <g stroke="#9cc4ff" strokeOpacity={notes} fill="none" strokeWidth={1.5}>
-          <path d="M 90 1500 H 990 M 90 1485 V 1515 M 990 1485 V 1515" />
-          <path d="M 1020 515 V 1345 M 1005 515 H 1035 M 1005 1345 H 1035" />
+        <g stroke="#9cc4ff" strokeOpacity={0.9} fill="none" strokeWidth={1.5}>
+          <path d="M 90 1500 H 990" {...D(14, 50)} />
+          <path d="M 90 1485 V 1515 M 990 1485 V 1515" opacity={notes} />
+          <path d="M 1020 515 V 1345" {...D(18, 54)} />
+          <path d="M 1005 515 H 1035 M 1005 1345 H 1035" opacity={notes} />
+          <path d="M 300 380 H 780" strokeOpacity={0.6} {...D(24, 58)} />
+          <path d="M 300 366 V 394 M 780 366 V 394" opacity={notes} />
         </g>
         <g fill="#9cc4ff" fontFamily={UI_FONT} fontSize={22} opacity={notes} letterSpacing={2}>
           <text x={540} y={1488} textAnchor="middle">900.00</text>
           <text transform="translate(1008 930) rotate(-90)" textAnchor="middle">830.00</text>
-          <text x={560} y={280}>CENTRE AXIS</text>
+          <text x={540} y={364} textAnchor="middle" fontSize={20}>480.00</text>
+          <text x={560} y={286} fontSize={20}>FRONT ELEVATION</text>
           <text x={110} y={860}>R 470</text>
+          <text x={890} y={326} fontSize={20}>R 86</text>
+          <text x={110} y={1538} fontSize={16} opacity={0.7}>NOTES: ALL DIMENSIONS IN MM.</text>
+          <text x={110} y={1558} fontSize={16} opacity={0.7}>TOLERANCE ± 0.05 UNLESS STATED.</text>
         </g>
-        {/* corner brackets */}
-        {[[40, 40, 1, 1], [1040, 40, -1, 1], [40, 1880, 1, -1], [1040, 1880, -1, -1]].map(([x, y, sx, sy], i) => (
-          <path key={i} d={`M ${x} ${y + 70 * sy} V ${y} H ${x + 70 * sx}`} stroke="#cfe2ff" strokeWidth={3} fill="none" opacity={gridIn} />
-        ))}
+        {/* the first pen stroke */}
+        {cometOn && (
+          <g style={{ mixBlendMode: "screen" }}>
+            {tailSegs.map((k) => {
+              const a0 = Math.min(158, head + k * 5);
+              const a1 = Math.min(158, head + (k + 1) * 5 + 0.6);
+              if (a0 >= 158) return null;
+              const o = (1 - k / tailSegs.length) * cometFade;
+              return (
+                <path key={k} d={`M ${pt(a1)} A ${R} ${R} 0 0 0 ${pt(a0)}`} stroke={k < 2 ? "#fff1c8" : "#ffb22e"} strokeWidth={k < 2 ? 6 : 5} strokeLinecap="round" fill="none" opacity={o} style={{ filter: "drop-shadow(0 0 9px #ff9a1f)" }} />
+              );
+            })}
+            {head > 28.5 && <circle cx={hx} cy={hy} r={9} fill="#fff7dc" style={{ filter: "drop-shadow(0 0 18px #ffb22e) drop-shadow(0 0 40px #ff8a00)" }} />}
+          </g>
+        )}
       </svg>
 
       {/* checklist of the parts being traced */}
-      <div style={{ position: "absolute", left: 110, top: 150, fontFamily: UI_FONT, fontSize: 26, letterSpacing: 3, color: "#9cc4ff", opacity: seg(f, 10, 30) }}>
+      <div style={{ position: "absolute", left: 110, top: 150, fontFamily: UI_FONT, fontSize: 26, letterSpacing: 3, color: "#9cc4ff", opacity: seg(f, 40, 60) }}>
         <div style={{ fontSize: 20, opacity: 0.7, marginBottom: 14 }}>TRACE SEQUENCE</div>
         {PARTS.map((pt, i) => {
           const t = traceP(f, i);
@@ -209,10 +250,10 @@ const Blueprint = ({ f }: { f: number }) => {
         }}
       >
         {[
-          "PROJECT  CCS EMBLEM",
+          "CCS EMBLEM  ·  2026",
           "SCALE  1 : 1",
-          "DANAO TECHNOLOGICAL COLLEGE",
-          "DWG  CCS-2021-01",
+          "COLLEGE OF COMPUTER STUDIES",
+          "SHEET  1 / 1",
         ].map((t, i) => (
           <div
             key={t}

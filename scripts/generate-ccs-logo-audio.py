@@ -60,8 +60,12 @@ def tick(g=0.1, f=2400):
 
 # Blueprint: low hum and scan ticks that climb while the outline draws.
 put(0, pad([33, 40, 45], 10.2, 0.16))
-for k in range(34):
-    put(0.45 + k * 0.1, tick(0.07, 1800 + k * 38))
+for k in range(30):  # sheet plotting, then the pen stroke
+    put(0.1 + k * 0.05, tick(0.05, 1500 + k * 20))
+t = tt(1.5)
+put(1.1, noise(1.5, 1) * np.sin(np.pi * t / 1.5) * 0.12 + 0.1 * np.sin(2 * np.pi * (500 + 700 * t / 1.5) * t) * np.sin(np.pi * t / 1.5))
+for k in range(70):
+    put(2.05 + k * 0.06, tick(0.07, 1800 + k * 38))
 for s in (1.0, 2.0, 3.0):
     put(s, tick(0.12, 3200))
     put(s + 0.09, tick(0.1, 3900))
