@@ -507,7 +507,7 @@ const Title = ({ f }: { f: number }) => {
   let n = 0;
   const fits = [fitWord(TITLE[0], 780, 170), fitWord(TITLE[1], 520, 190)];
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, top: 735, textAlign: "center" }}>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 715, textAlign: "center" }}>
       {TITLE.map((word, wi) => (
         <div
           key={word}
@@ -516,8 +516,8 @@ const Title = ({ f }: { f: number }) => {
             fontStyle: "italic",
             fontSize: fits[wi].size,
             transform: `translateX(${fits[wi].shift}px)`,
-            lineHeight: 1.0,
-            marginTop: wi === 0 ? 0 : -10,
+            lineHeight: 1.3,
+            marginTop: wi === 0 ? 0 : 6,
             whiteSpace: "nowrap",
           }}
         >
