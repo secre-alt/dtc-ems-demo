@@ -521,7 +521,10 @@ const Title = ({ f }: { f: number }) => {
           })}
         </div>
       ))}
-      <div style={{ opacity: seg(f, 452, 480), transform: `translateY(${(1 - seg(f, 452, 480, out)) * 16}px)`, marginTop: 34, fontFamily: UI_FONT, color: "#ffe6b0" }}>
+      <div style={{ opacity: seg(f, 446, 470), transform: `translateY(${(1 - seg(f, 446, 470, out)) * 12}px)`, marginTop: 4, fontFamily: TITLE_FONT, fontStyle: "italic", fontSize: 52, lineHeight: 1.1, color: "#ffd56a", textShadow: "0 2px 0 #8a4a12, 0 0 18px rgba(255,190,70,.5)" }}>
+        from
+      </div>
+      <div style={{ opacity: seg(f, 462, 490), transform: `translateY(${(1 - seg(f, 462, 490, out)) * 16}px)`, marginTop: 14, fontFamily: UI_FONT, color: "#ffe6b0" }}>
         <div style={{ fontSize: 34, letterSpacing: 7, textTransform: "uppercase" }}>College of Computer Studies</div>
         <div style={{ margin: "18px auto", width: 320, height: 2, background: `linear-gradient(90deg,transparent,${GOLD},transparent)` }} />
         <div style={{ fontSize: 26, letterSpacing: 6, textTransform: "uppercase", opacity: 0.9 }}>Danao Technological College</div>
