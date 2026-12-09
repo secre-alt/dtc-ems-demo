@@ -89,20 +89,20 @@ const maskStyle = (img: string): React.CSSProperties => ({
   WebkitMaskSize: "100% 100%",
   maskSize: "100% 100%",
 });
-const sweep = (dir: Dir, q: number, band: number) => {
+const sweep = (dir: Dir, q: number, band: number, feather = 0.01) => {
   const from = q - band;
   switch (dir) {
     case "conic":
-      return `conic-gradient(from -135deg at 50% 52%, transparent ${from * 3.6}deg, #000 ${from * 3.6 + 0.01}deg, #000 ${q * 3.6}deg, transparent ${q * 3.6 + 0.01}deg)`;
+      return `conic-gradient(from -135deg at 50% 52%, transparent ${from * 3.6}deg, #000 ${from * 3.6 + 0.01}deg, #000 ${(q - feather) * 3.6}deg, transparent ${q * 3.6}deg)`;
     case "radial":
-      return `radial-gradient(circle at 50% 50%, transparent ${from * 0.6}%, #000 ${from * 0.6 + 0.01}%, #000 ${q * 0.6}%, transparent ${q * 0.6 + 0.01}%)`;
+      return `radial-gradient(circle at 50% 50%, transparent ${from * 0.6}%, #000 ${from * 0.6 + 0.01}%, #000 ${(q - feather) * 0.6}%, transparent ${q * 0.6}%)`;
     default: {
       const a = dir === "right" ? "90deg" : dir === "up" ? "0deg" : "180deg";
-      return `linear-gradient(${a}, transparent ${from}%, #000 ${from + 0.01}%, #000 ${q}%, transparent ${q + 0.01}%)`;
+      return `linear-gradient(${a}, transparent ${from}%, #000 ${from + 0.01}%, #000 ${q - feather}%, transparent ${q}%)`;
     }
   }
 };
-const partMask = (i: number) => `url(${staticFile(`${ASSET}/mask_${i}.png`)})`;
+const partMask = (i: number) => `url(${staticFile(`${ASSET}/fill_${i}.png`)})`;
 
 // Distance-based timing keeps the cutting tip attached to the actual logo strokes.
 const STROKES = tracePaths.map((points) => {
@@ -143,7 +143,7 @@ const LaserTrace = ({ f }: { f: number }) => {
 const PartFill = ({ i, p, outline, depth }: { i: number; p: number; outline: number; depth: number }) => {
   const q = p * 112;
   return (
-    <div style={{ position: "absolute", inset: 0, filter: "drop-shadow(2px 4px 0 #6b3d06) drop-shadow(0 8px 10px rgba(0,0,0,.45))" }}>
+    <div style={{ position: "absolute", inset: 0 }}>
       {p > 0 && Array.from({ length: depth }, (_, layer) => (
         <div key={layer} style={{ position: "absolute", inset: 0, ...maskStyle(partMask(i)), transform: `translateZ(${-2 * (depth - layer)}px)`, filter: "brightness(.48)" }}>
           <div style={{ position: "absolute", inset: 0, ...maskStyle(sweep(PARTS[i].dir, q, 200)) }}>
@@ -153,7 +153,7 @@ const PartFill = ({ i, p, outline, depth }: { i: number; p: number; outline: num
       ))}
       <div style={{ position: "absolute", inset: 0, ...maskStyle(partMask(i)) }}>
         {p < 1 && <div style={{ position: "absolute", inset: 0, opacity: outline * (1 - p) }}><LaserTrace f={TRACE_LEN} /></div>}
-        {p > 0 && <div style={{ position: "absolute", inset: 0, ...maskStyle(sweep(PARTS[i].dir, q, 200)), filter: `brightness(${1 + (1 - p) * 0.3})` }}>
+        {p > 0 && <div style={{ position: "absolute", inset: 0, ...maskStyle(sweep(PARTS[i].dir, q, 200, 1.8)) }}>
           <Img src={staticFile(`${ASSET}/gold.png`)} style={{ width: LOGO_W, height: LOGO_H }} />
         </div>}
       </div>
@@ -298,7 +298,7 @@ const Logo3D = ({ f }: { f: number }) => {
               </div>
             )}
             {PARTS.map((_, i) => (
-              <PartFill key={`f${i}`} i={i} p={fillP(f, i)} outline={seg(f, TRACE_LEN, TRACE_LEN + FILL_LAG)} depth={f < FILL_DONE ? Math.round(6 * fillP(f, i)) : 0} />
+              <PartFill key={`f${i}`} i={i} p={fillP(f, i)} outline={seg(f, TRACE_LEN, TRACE_LEN + FILL_LAG)} depth={f < FILL_DONE && fillP(f, i) === 1 ? 6 : 0} />
             ))}
             {color > 0 && (
               <div style={{ position: "absolute", inset: 0, ...maskStyle(sweep("down", color * 112, 200)) }}>
