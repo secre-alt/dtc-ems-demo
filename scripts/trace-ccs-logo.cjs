@@ -5,7 +5,6 @@ const assert = require('node:assert/strict');
 
 const outline = [
   '', // Outer contour is extracted from logo.png below.
-  'M210 265 Q450 205 690 265',
   'M410 178 C412 160 425 158 434 148 L434 137 C414 110 428 88 450 88 C472 88 486 110 466 137 L466 148 C475 158 488 160 490 178 Z',
   'M213 276 L363 237 L363 318 L315 341 L315 290 L270 304 L270 444 L315 460 L315 410 L362 432 L362 522 L225 491 Z',
   'M379 237 Q450 231 522 237 L520 337 L473 315 L473 278 L424 277 L424 478 L450 490 L475 478 L475 444 L519 424 L516 529 L450 545 L377 527 Z',
@@ -78,10 +77,10 @@ const outline = [
       });
       });
     }, { outline, logo: 'data:image/png;base64,' + fs.readFileSync('public/assets/ccs/logo.png').toString('base64') });
-    assert(paths.length === 8);
+    assert(paths.length === 7);
     assert(paths.every(p => p.length > 2 && p.every(([x, y]) => x >= 0 && x <= 900 && y >= 0 && y <= 830)));
     // The middle C deliberately extends below the outer letters, as in logo.png.
-    const bottoms = paths.slice(3, 6).map(p => Math.max(...p.map(v => v[1])));
+    const bottoms = paths.slice(2, 5).map(p => Math.max(...p.map(v => v[1])));
     assert(bottoms[1] > bottoms[0] + 15 && bottoms[1] > bottoms[2] + 15);
     fs.writeFileSync('src/config/ccs-trace.json', JSON.stringify(paths));
     console.log('Generated clean sketch; perspective CCS geometry checks passed.');
