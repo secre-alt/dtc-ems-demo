@@ -9,7 +9,9 @@ const outline = [
   'M213 276 L363 237 L363 318 L315 341 L315 290 L270 304 L270 444 L315 460 L315 410 L362 432 L362 522 L225 491 Z',
   'M379 237 Q450 231 522 237 L520 337 L473 315 L473 278 L424 277 L424 478 L450 490 L475 478 L475 444 L519 424 L516 529 L450 545 L377 527 Z',
   'M537 239 L686 279 L682 368 L631 343 L631 299 L584 283 L584 338 L678 385 L674 489 L533 525 L535 441 L582 420 L582 467 L625 450 L627 409 L536 365 Z',
-  'M170 464 L190 550 Q450 690 710 550 L730 464 M125 580 Q450 790 775 580',
+  'M170 464 C176 515 177 543 205 560 C355 640 545 640 695 560 C723 543 724 515 730 464',
+  'M735 490 L855 428 L827 503 L888 525 L810 580 Z',
+  'M165 490 L45 428 L73 503 L12 525 L90 580 Z',
 ];
 
 (async () => {
@@ -61,7 +63,14 @@ const outline = [
         });
         return best > 1 ? [...simplify(points.slice(0, index + 1)).slice(0, -1), ...simplify(points.slice(index))] : [points[0], points[points.length - 1]];
       };
-      const contour = simplify(loops.sort((a, b) => b.length - a.length)[0]);
+      const source = simplify(loops.sort((a, b) => b.length - a.length)[0]);
+      // Mirror the clean left edge instead of following the source's S-shaped notch.
+      const left = source.filter(([x]) => x <= 450);
+      const bottom = left.reduce((best, p, i) => p[1] > left[best][1] ? i : best, 0);
+      const side = [...left.slice(bottom), ...left.slice(0, bottom)];
+      side[0] = [450, Math.max(...source.map(p => p[1]))];
+      side[side.length - 1] = [450, Math.min(...source.map(p => p[1]))];
+      const contour = [...side, ...side.slice(0, -1).reverse().map(([x, y]) => [900 - x, y])];
       outline[0] = contour.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' ');
       return outline.flatMap(d => {
       // Separate pen lifts so the laser never draws a connector across the emblem.
@@ -77,7 +86,7 @@ const outline = [
       });
       });
     }, { outline, logo: 'data:image/png;base64,' + fs.readFileSync('public/assets/ccs/logo.png').toString('base64') });
-    assert(paths.length === 7);
+    assert(paths.length === 8);
     assert(paths.every(p => p.length > 2 && p.every(([x, y]) => x >= 0 && x <= 900 && y >= 0 && y <= 830)));
     // The middle C deliberately extends below the outer letters, as in logo.png.
     const bottoms = paths.slice(2, 5).map(p => Math.max(...p.map(v => v[1])));

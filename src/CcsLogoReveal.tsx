@@ -72,15 +72,17 @@ const PARTS: { key: string; label: string; dir: Dir }[] = [
   { key: "ribbon", label: "BANNER", dir: "right" },
 ];
 const TRACE_START = 0;
-const TRACE_STEP = 5;
+const TRACE_STEP = 12;
 const TRACE_LEN = 190;
-const FILL_LAG = 0;
+const FILL_LAG = 12;
 const FILL_LEN = 12;
+// Shield and ribbon first, inner relief next, then the monogram and fine details.
+const BUILD_ORDER = [0, 1, 2, 3, 4, 4, 0];
 const fillP = (f: number, i: number) => {
-  const a = TRACE_START + i * TRACE_STEP + TRACE_LEN + FILL_LAG;
+  const a = TRACE_START + BUILD_ORDER[i] * TRACE_STEP + TRACE_LEN + FILL_LAG;
   return seg(f, a, a + FILL_LEN, out);
 };
-const FILL_DONE = TRACE_START + 6 * TRACE_STEP + TRACE_LEN + FILL_LAG + FILL_LEN; // 232
+const FILL_DONE = TRACE_START + 4 * TRACE_STEP + TRACE_LEN + FILL_LAG + FILL_LEN; // 262
 const maskStyle = (img: string): React.CSSProperties => ({
   WebkitMaskImage: img,
   maskImage: img,
@@ -138,15 +140,22 @@ const LaserTrace = ({ f }: { f: number }) => {
   );
 };
 
-const PartFill = ({ i, p }: { i: number; p: number }) => {
-  if (p <= 0) return null;
+const PartFill = ({ i, p, outline, depth }: { i: number; p: number; outline: number; depth: number }) => {
   const q = p * 112;
   return (
     <div style={{ position: "absolute", inset: 0, filter: "drop-shadow(2px 4px 0 #6b3d06) drop-shadow(0 8px 10px rgba(0,0,0,.45))" }}>
-      <div style={{ position: "absolute", inset: 0, ...maskStyle(partMask(i)) }}>
-        <div style={{ position: "absolute", inset: 0, ...maskStyle(sweep(PARTS[i].dir, q, 200)), filter: `brightness(${1 + (1 - p) * 0.9})` }}>
-          <Img src={staticFile(`${ASSET}/gold.png`)} style={{ width: LOGO_W, height: LOGO_H }} />
+      {p > 0 && Array.from({ length: depth }, (_, layer) => (
+        <div key={layer} style={{ position: "absolute", inset: 0, ...maskStyle(partMask(i)), transform: `translateZ(${-2 * (depth - layer)}px)`, filter: "brightness(.48)" }}>
+          <div style={{ position: "absolute", inset: 0, ...maskStyle(sweep(PARTS[i].dir, q, 200)) }}>
+            <Img src={staticFile(`${ASSET}/gold.png`)} style={{ width: LOGO_W, height: LOGO_H }} />
+          </div>
         </div>
+      ))}
+      <div style={{ position: "absolute", inset: 0, ...maskStyle(partMask(i)) }}>
+        {p < 1 && <div style={{ position: "absolute", inset: 0, opacity: outline * (1 - p) }}><LaserTrace f={TRACE_LEN} /></div>}
+        {p > 0 && <div style={{ position: "absolute", inset: 0, ...maskStyle(sweep(PARTS[i].dir, q, 200)), filter: `brightness(${1 + (1 - p) * 0.3})` }}>
+          <Img src={staticFile(`${ASSET}/gold.png`)} style={{ width: LOGO_W, height: LOGO_H }} />
+        </div>}
       </div>
     </div>
   );
@@ -267,7 +276,7 @@ const Logo3D = ({ f }: { f: number }) => {
   return (
     <div style={{ width: LOGO_W, height: LOGO_H, perspective: 1800 }}>
       <div style={{ width: LOGO_W, height: LOGO_H, transformStyle: "preserve-3d", transform: `rotateY(${ry}deg) rotateX(${rx}deg)` }}>
-        {Array.from({ length: depth }, (_, i) => (
+        {f >= FILL_DONE && Array.from({ length: depth }, (_, i) => (
           <Img
             key={`${id}${i}`}
             src={staticFile(`${ASSET}/silhouette.png`)}
@@ -289,7 +298,7 @@ const Logo3D = ({ f }: { f: number }) => {
               </div>
             )}
             {PARTS.map((_, i) => (
-              <PartFill key={`f${i}`} i={i} p={fillP(f, i)} />
+              <PartFill key={`f${i}`} i={i} p={fillP(f, i)} outline={seg(f, TRACE_LEN, TRACE_LEN + FILL_LAG)} depth={f < FILL_DONE ? Math.round(6 * fillP(f, i)) : 0} />
             ))}
             {color > 0 && (
               <div style={{ position: "absolute", inset: 0, ...maskStyle(sweep("down", color * 112, 200)) }}>
