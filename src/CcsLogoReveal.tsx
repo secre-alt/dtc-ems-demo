@@ -125,7 +125,7 @@ const LaserTrace = ({ f }: { f: number }) => {
   });
   return (
     <svg width={LOGO_W} height={LOGO_H} viewBox="0 0 900 830" style={{ position: "absolute", inset: 0, overflow: "visible" }}>
-      <g fill="none" stroke={GOLD} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" style={{ filter: "drop-shadow(0 0 3px #ffae36)" }}>{paths}</g>
+      <g fill="none" stroke={GOLD} strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round" style={{ filter: "drop-shadow(0 0 3px #ffae36)" }}>{paths}</g>
       {f < TRACE_LEN && <g transform={`translate(${tip[0]} ${tip[1]})`}>
         <circle r={14} fill="#ff9900" opacity={0.5} style={{ filter: "blur(7px)" }} />
         <path d="M-15 0H15 M0-15V15" stroke="#fff1bd" strokeWidth={1.3} />
