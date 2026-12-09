@@ -14,13 +14,14 @@ import React, { useId } from "react";
 import tracePaths from "./config/ccs-trace.json";
 
 // Blueprint trace of the CCS emblem, a 3D build, a glow, then a Christmas
-// greeting. 9:16, 30 fps, 30 seconds. Soundtrack: scripts/generate-ccs-logo-audio.py.
+// greeting. 9:16, 30 fps, 39.5 seconds. Soundtrack: scripts/generate-ccs-logo-audio.py.
 export const CCS_WIDTH = 1080;
 export const CCS_HEIGHT = 1920;
 export const CCS_FPS = 30;
-// The animation is authored in 600 frames and played 1.5x slower: 30 seconds.
+// Double the sketch time, then preserve the later scene pacing at 1.5x slower.
 const SLOW = 1.5;
-export const CCS_TOTAL = 900;
+const SKETCH_EXTRA = 190;
+export const CCS_TOTAL = (600 + SKETCH_EXTRA) * SLOW;
 
 const ASSET = "assets/ccs";
 const GOLD = "#ffcd5a";
@@ -532,7 +533,8 @@ const Title = ({ f }: { f: number }) => {
 
 // ------------------------------------------------------------------- video
 export const CcsLogoReveal = () => {
-  const f = useCurrentFrame() / SLOW;
+  const time = useCurrentFrame() / SLOW;
+  const f = time < TRACE_LEN * 2 ? time / 2 : time - SKETCH_EXTRA;
   const blue = 1 - seg(f, 300, 336);
   const warm = seg(f, 316, 352);
   const flash = interpolate(f, [292, 312, 345], [0, 1, 0], clamp);
@@ -544,7 +546,7 @@ export const CcsLogoReveal = () => {
   const hum = interpolate(f, [0, 20, 570, 600], [0, 1, 1, 0], clamp);
   return (
     <AbsoluteFill style={{ background: "#061a3c", opacity: hum > 0 ? 1 : 1 }}>
-      <Audio src={staticFile("assets/audio/ccs-logo-reveal.wav")} />
+      <Audio src={staticFile("assets/audio/ccs-logo-reveal-slow-sketch.wav")} />
       {blue > 0 && (
         <AbsoluteFill style={{ opacity: blue }}>
           <Blueprint f={f} />
