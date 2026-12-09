@@ -283,7 +283,11 @@ const Logo3D = ({ f }: { f: number }) => {
         ))}
         {front && (
           <div style={{ position: "absolute", inset: 0 }}>
-            <LaserTrace f={f} />
+            {f < TRACE_LEN + FILL_LEN && (
+              <div style={{ position: "absolute", inset: 0, opacity: 1 - seg(f, TRACE_LEN, TRACE_LEN + FILL_LEN) }}>
+                <LaserTrace f={f} />
+              </div>
+            )}
             {PARTS.map((_, i) => (
               <PartFill key={`f${i}`} i={i} p={fillP(f, i)} />
             ))}
