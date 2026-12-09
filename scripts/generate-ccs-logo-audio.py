@@ -2,7 +2,7 @@
 #
 #   python scripts/generate-ccs-logo-audio.py   (needs numpy)
 #
-# 20 seconds: a quiet blueprint hum with scan ticks, a riser into the glow at
+# 30 seconds (20 s of events at 1.5x): a quiet blueprint hum with scan ticks, a riser into the glow at
 # 10.3 s, then a warm music-box tune over pads and a soft shaker for the
 # Christmas scene. Frame times match src/CcsLogoReveal.tsx (30 fps).
 import os
@@ -11,7 +11,8 @@ import wave
 import numpy as np
 
 RATE = 32000
-DUR = 20.0
+K = 1.5  # the video plays its 20 s of events 1.5x slower
+DUR = 30.0
 OUT = "public/assets/audio"
 rng = np.random.default_rng(7)
 N = int(RATE * DUR)
@@ -23,7 +24,7 @@ def hz(n):
 
 
 def put(t, s, g=1.0):
-    i = int(t * RATE)
+    i = int(t * K * RATE)
     if i >= N:
         return
     e = min(N, i + len(s))
@@ -59,7 +60,7 @@ def tick(g=0.1, f=2400):
 
 
 # Blueprint: low hum and scan ticks that climb while the outline draws.
-put(0, pad([33, 40, 45], 10.2, 0.16))
+put(0, pad([33, 40, 45], 10.2 * K, 0.16))
 for k in range(30):  # sheet plotting, then the pen stroke
     put(0.1 + k * 0.05, tick(0.05, 1500 + k * 20))
 t = tt(1.5)
@@ -75,8 +76,9 @@ t = tt(0.5)
 put(5.2, 0.5 * np.sin(2 * np.pi * (60 + 80 * np.exp(-18 * t)) * t) * np.exp(-9 * t))
 for k, n in enumerate((81, 84, 88, 93)):
     put(7.4 + k * 0.12, bell(n, 1.6, 0.16))
-t = tt(2.6)
-rise = noise(2.6, 1) * (t / 2.6) ** 2 * 0.34 + np.sin(2 * np.pi * (200 + 900 * (t / 2.6) ** 2) * t) * (t / 2.6) ** 2 * 0.12
+L = 2.6 * K
+t = tt(L)
+rise = noise(L, 1) * (t / L) ** 2 * 0.34 + np.sin(2 * np.pi * (200 + 900 * (t / L) ** 2) * t) * (t / L) ** 2 * 0.12
 put(7.7, rise)
 
 # The glow: boom, bright chord and a whoosh.
@@ -91,7 +93,7 @@ CH = [(60, [64, 67, 72]), (65, [69, 72, 77]), (67, [71, 74, 79]), (60, [64, 67, 
 BAR = 2.0
 for b in range(5):
     r, ns = CH[b % 4]
-    put(10.9 + b * BAR, pad(ns + [r - 12], BAR + 0.5), 1.0)
+    put(10.9 + b * BAR, pad(ns + [r - 12], BAR * K + 0.5), 1.0)
 TUNE = [
     (0.0, 79), (0.5, 76), (1.0, 79), (1.5, 84),
     (2.0, 81), (2.5, 77), (3.0, 81), (3.5, 84),
@@ -102,7 +104,7 @@ for dt, n in TUNE:
     put(11.1 + dt, bell(n, 2.0, 0.3))
     if dt % 1.0 == 0:
         put(11.1 + dt, bell(n - 12, 2.0, 0.12))
-for k in range(int((DUR - 11) / 0.25)):
+for k in range(int((20 - 11) / 0.25)):
     put(11.0 + k * 0.25, noise(0.06, 1) * np.exp(-tt(0.06) * 50) * (0.07 if k % 2 == 0 else 0.04))
 for k in range(16):  # letters appear (frame 390 on, 3 frames apart)
     put(13.0 + k * 0.1, tick(0.09, 3500 + 120 * k))

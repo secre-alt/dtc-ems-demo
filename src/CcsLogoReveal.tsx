@@ -14,11 +14,13 @@ import React, { useId } from "react";
 import tracePaths from "./config/ccs-trace.json";
 
 // Blueprint trace of the CCS emblem, a 3D build, a glow, then a Christmas
-// greeting. 9:16, 30 fps, 20 seconds. Soundtrack: scripts/generate-ccs-logo-audio.py.
+// greeting. 9:16, 30 fps, 30 seconds. Soundtrack: scripts/generate-ccs-logo-audio.py.
 export const CCS_WIDTH = 1080;
 export const CCS_HEIGHT = 1920;
 export const CCS_FPS = 30;
-export const CCS_TOTAL = 600;
+// The animation is authored in 600 frames and played 1.5x slower: 30 seconds.
+const SLOW = 1.5;
+export const CCS_TOTAL = 900;
 
 const ASSET = "assets/ccs";
 const GOLD = "#ffcd5a";
@@ -530,7 +532,7 @@ const Title = ({ f }: { f: number }) => {
 
 // ------------------------------------------------------------------- video
 export const CcsLogoReveal = () => {
-  const f = useCurrentFrame();
+  const f = useCurrentFrame() / SLOW;
   const blue = 1 - seg(f, 300, 336);
   const warm = seg(f, 316, 352);
   const flash = interpolate(f, [292, 312, 345], [0, 1, 0], clamp);

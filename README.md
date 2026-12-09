@@ -250,4 +250,4 @@ The `directions["steps."]` audio tags in that config request a light Filipino En
 
 ## CcsLogoReveal
 
-9:16 (1080×1920, 30 fps, 20 s) animation of the CCS logo: blueprint trace, 3D gold build, glow, then a "Maligayang Pasko" Christmas scene. Assets in `public/assets/ccs/`; music from `py scripts/generate-ccs-logo-audio.py`. For a script-style title, drop a font at `public/assets/fonts/script.ttf` (e.g. Great Vibes); otherwise Lora Italic is used. Render: `node scripts/render.mjs CcsLogoReveal`.
+9:16 (1080×1920, 30 fps, 30 s) animation of the CCS logo: blueprint trace, 3D gold build, glow, then a "Maligayang Pasko" Christmas scene. Assets in `public/assets/ccs/`; music from `py scripts/generate-ccs-logo-audio.py`. For a script-style title, drop a font at `public/assets/fonts/script.ttf` (e.g. Great Vibes); otherwise Lora Italic is used. Render: `node scripts/render.mjs CcsLogoReveal`.
