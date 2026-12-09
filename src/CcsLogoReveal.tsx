@@ -173,11 +173,6 @@ const Blueprint = ({ f }: { f: number }) => {
             <line key={`h${i}`} x1={0} y1={i * 40} x2={CCS_WIDTH} y2={i * 40} stroke="#8fb8ff" strokeOpacity={i % 5 === 0 ? 0.3 : 0.12} />
           ))}
         </g>
-        {/* drawing sheet: double border */}
-        <g stroke="#cfe2ff" fill="none" strokeOpacity={0.75}>
-          <rect x={36} y={36} width={1008} height={1848} strokeWidth={1.5} {...D(0, 40)} />
-          <rect x={56} y={56} width={968} height={1808} strokeWidth={3} {...D(6, 46)} />
-        </g>
         {/* centre lines and the construction circle (comet runs along it) */}
         <g stroke="#8fb8ff" strokeOpacity={0.55} strokeDasharray="22 10 4 10" fill="none" opacity={notes}>
           <line x1={540} y1={300} x2={540} y2={1560} />
