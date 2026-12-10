@@ -68,8 +68,8 @@ export const PromoDemoV2 = ({ chapters, voice }: PromoV2Props) => {
     return (
       <AbsoluteFill
         style={{
-          backgroundColor: "#FFF7EE",
-          color: "#3A1F12",
+          backgroundColor: "#F4F8FF",
+          color: "#0B1A3D",
           alignItems: "center",
           justifyContent: "center",
           fontFamily: theme.font,
@@ -95,20 +95,20 @@ export const PromoDemoV2 = ({ chapters, voice }: PromoV2Props) => {
   const first = highlightsOf(chapters[0])[0].scene;
   return (
     <AbsoluteFill style={{
-      "--promo-ink": "#3A1F12",
-      "--promo-soft-ink": "#8C5E48",
-      "--promo-accent": "#FF7A1A",
-      "--promo-success": "#F26A5A",
-      "--promo-deep": "#E85D04",
-      "--promo-paper": "#FFF7EE",
-      "--promo-peach": "#FFE6CC",
-      "--promo-light": "#FFB066",
-      "--promo-shadow-rgb": "180,80,20",
+      "--promo-ink": "#0B1A3D",
+      "--promo-soft-ink": "#4A5F8C",
+      "--promo-accent": "#1F5BFF",
+      "--promo-success": "#F5B400",
+      "--promo-deep": "#1546C8",
+      "--promo-paper": "#F4F8FF",
+      "--promo-peach": "#DCEBFF",
+      "--promo-light": "#BBD5FF",
+      "--promo-shadow-rgb": "30,74,160",
       "--promo-paper-shadow-alpha": ".22",
-      "--promo-glow-rgb": "255,122,26",
-      "--promo-veil": "rgba(255,230,204,.96)",
-      "--promo-clouds": "radial-gradient(70% 90% at 90% 10%, #FFE6CC 0%, transparent 100%), radial-gradient(60% 70% at 10% 90%, #FFDDD6 0%, transparent 100%)",
-      backgroundColor: "#FFF7EE",
+      "--promo-glow-rgb": "255,199,44",
+      "--promo-veil": "rgba(226,240,255,.96)",
+      "--promo-clouds": "radial-gradient(70% 90% at 90% 10%, #FFE8A3 0%, transparent 100%), radial-gradient(60% 70% at 10% 90%, #C6DCFF 0%, transparent 100%)",
+      backgroundColor: "#F4F8FF",
     } as CSSProperties}>
       <Audio
         src={staticFile("assets/audio/promo2-earshot/music.mp3")}
