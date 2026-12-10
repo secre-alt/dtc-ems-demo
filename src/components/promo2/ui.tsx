@@ -267,6 +267,9 @@ const LENGTH = {
   "promo2-thump": 24,
   "promo2-rise": 36,
   "promo2-chime": 15,
+  "promo2-whoosh": 13,
+  "promo2-ding": 17,
+  "promo2-success": 29,
   click: 6,
 };
 

@@ -195,13 +195,15 @@ export const Ending2 = ({
         <Sfx key={row.name} at={i * BEAT + 3} sound="promo2-pop" />
       ))}
       {rows.map((row, i) => (
-        <Sfx
-          key={`${row.name}-tick`}
-          at={i * BEAT + 19}
-          sound="click"
-          volume={0.8}
-        />
+        <Sfx key={`${row.name}-whoosh`} at={i * BEAT - 1} sound="promo2-whoosh" volume={0.45} />
       ))}
+      {rows.map((row, i) => (
+        <Sfx key={`${row.name}-tick`} at={i * BEAT + 19} sound="click" volume={0.6} />
+      ))}
+      {rows.map((row, i) => (
+        <Sfx key={`${row.name}-ding`} at={i * BEAT + 19} sound="promo2-ding" volume={0.6} />
+      ))}
+      <Sfx at={(rows.length - 1) * BEAT + 26} sound="promo2-success" volume={0.55} />
       <Sfx at={LINE - 10} sound="promo2-air" />
       {words.map((word, i) => (
         <Sfx
