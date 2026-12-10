@@ -155,6 +155,7 @@ export const Stack = ({
       ))}
       <Sfx at={0} sound="promo2-air" volume={0.6} />
       <Sfx at={front + 12} sound="promo2-chime" volume={0.85} />
+      <Sfx at={front + 10} sound="promo2-success" volume={0.55} />
       <Sfx at={RESULT - 14} sound="promo2-air" />
     </AbsoluteFill>
   );

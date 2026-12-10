@@ -379,6 +379,7 @@ export const Shot2 = ({
         <>
           <Sfx at={PRESS - 2} sound="click" volume={1.6} />
           <Sfx at={RESUME} sound="promo2-pop" volume={0.6} />
+          <Sfx at={RESUME + 5} sound="promo2-ding" volume={0.4} />
         </>
       )}
       <Sequence layout="none">

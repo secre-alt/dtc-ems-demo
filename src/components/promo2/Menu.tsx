@@ -255,6 +255,7 @@ export const ButtonPick = ({
       <Sfx at={1} sound="promo2-pop" />
       <Sfx at={PRESS - 2} sound="click" volume={1.4} />
       <Sfx at={PRESS} sound="promo2-thump" volume={0.55} />
+      <Sfx at={PRESS + 6} sound="promo2-ding" volume={0.4} />
       <Sfx at={HERO - 12} sound="promo2-air" />
       <Veil length={HERO} enter={false} />
     </AbsoluteFill>
