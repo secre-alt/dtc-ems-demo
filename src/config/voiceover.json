@@ -2,32 +2,35 @@
   "voiceId": "nE6BOFG71vTN2eqpB5q2",
   "model": "eleven_v4",
   "lines": {
-    "hook": "Still lining up for school paperwork?",
+    "hook": "Tired of lining up for school paperwork?",
     "meet": "Meet D-T-C E-M-S.",
-
-    "Enroll.intro": "Let's start with online enrollment.",
-    "Enroll.admission": "Just fill in your details, take a quick look, then send in your application.",
-    "Enroll.application-review": "Then the Registrar reviews and approves it.",
-    "Enroll.enrollment": "Next, go ahead and submit your enrollment.",
+    "Enroll.intro": "Enroll online. From anywhere.",
+    "Enroll.admission": "Fill in your details, review, and send your application.",
+    "Enroll.application-review": "The Registrar reviews and approves it.",
+    "Enroll.enrollment": "Then submit your enrollment. It's that simple.",
     "Enroll.certificate": "And there's your Certificate of Registration.",
     "Enroll.result": "And just like that, you're enrolled.",
-
-    "Request.intro": "Now, let's request a document.",
-    "Request.request.typing": "You can ask right from your account.",
-    "Request.request.result": "Then just send in your request.",
-    "Request.assessment": "Next, your requirements get checked.",
-    "Request.payment": "After that, your payment's recorded.",
-    "Request.released": "And you can follow each status along the way.",
-    "Request.result": "You can track it all the way to release.",
-
-    "Book.intro": "Need the Registrar? Book a visit.",
+    "Request.intro": "Need a document? Request it online.",
+    "Request.request.typing": "Ask right from your account.",
+    "Request.request.result": "Send it in, and you're done.",
+    "Request.assessment": "Your requirements get checked.",
+    "Request.payment": "Your payment is recorded.",
+    "Request.released": "Follow every status along the way.",
+    "Request.result": "Track it all the way to release.",
+    "Book.intro": "Need the Registrar? Skip the line. Book a visit.",
     "Book.booking.3": "Just pick a date and time.",
-    "Book.booking.result": "Then send your appointment request.",
-    "Book.confirmation": "The Registrar then confirms it.",
-    "Book.completed": "And your visit stays on record.",
-    "Book.result": "And your consultation's done.",
-
+    "Book.booking.result": "Send your appointment request.",
+    "Book.confirmation": "The Registrar confirms it.",
+    "Book.completed": "Your visit stays on record.",
+    "Book.result": "And your consultation is done.",
     "words": "Enroll. Request. Book. All in one system.",
-    "brand": "That's D-T-C E-M-S, for Danao Technological College."
+    "brand": "D-T-C E-M-S. Built for Danao Technological College."
+  },
+  "directions": {
+    "hook": "[curious] [punchy, attention-grabbing]",
+    "meet": "[excited] [bright, confident]",
+    "words": "[confident] [crisp, rhythmic, a beat between each word]",
+    "brand": "[warmly] [proud, closing tagline]",
+    "": "[confident] [upbeat promo narrator] [energetic, steady pace]"
   }
 }
