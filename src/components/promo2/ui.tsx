@@ -263,10 +263,10 @@ export const LOGO = "assets/branding/DTC-LOGO.png";
 // How many frames each sound lasts.
 const LENGTH = {
   "promo2-air": 16,
-  "promo2-pop": 6,
+  "promo2-pop": 11,
   "promo2-thump": 24,
   "promo2-rise": 36,
-  "promo2-chime": 42,
+  "promo2-chime": 15,
   click: 6,
 };
 
@@ -284,7 +284,7 @@ export const Sfx = ({
 }) => (
   <Seq from={at} durationInFrames={LENGTH[sound]} layout="none">
     <Audio
-      src={staticFile(`assets/audio/${sound}.wav`)}
+      src={staticFile(`assets/audio/promo2-earshot/${sound}.wav`)}
       volume={volume * LEVEL}
     />
   </Seq>

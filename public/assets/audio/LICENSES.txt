@@ -16,3 +16,16 @@ promo2-rise.wav, promo2-chime.wav
 Original procedural synthesis for PromoDemoV2. No third-party recordings,
 music or samples, and nothing taken from any reference video.
 Reproduce with: python scripts/generate-promo-v2-audio.py
+
+promo2-earshot/music.mp3
+"Killing Time" Kevin MacLeod (incompetech.com), ISRC USUAN1100570.
+Source: https://incompetech.com/music/royalty-free/mp3-royaltyfree/Killing%20Time.mp3
+Licensed under Creative Commons Attribution 4.0:
+https://creativecommons.org/licenses/by/4.0/
+Music level adjusted; edited to the video. Include this attribution when publishing.
+
+promo2-earshot/*.wav
+Generated with Earshot 1.0.0; commercial use permitted without credit.
+Includes procedural motion effects and takes derived from public-domain recordings.
+Spec: scripts/promo-v2-earshot.json; generation audits: promo2-earshot/manifest.json.
+Rebuild all current V2 audio: python scripts/prepare-promo-v2-audio.py

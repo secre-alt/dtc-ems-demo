@@ -1,0 +1,15 @@
+{
+  "sounds": [
+    {"name": "promo2-air", "want": "a short soft whoosh", "sound": "whoosh/soft", "dur": 0.45, "seed": 72, "lufs": -22},
+    {"name": "promo2-pop", "want": "a soft fingertip tap on wood", "sound": "hover/fingertip", "seed": 72, "lufs": -25},
+    {"name": "promo2-thump", "want": "a low punchy title hit in a short burst of air", "sound": "slam/title", "seed": 72, "lufs": -18},
+    {"name": "promo2-rise", "want": "a reversed whoosh swelling into a cut", "sound": "rise/reverse", "dur": 1.2, "seed": 72, "lufs": -23},
+    {"name": "promo2-chime", "want": "a soft success shutter", "sound": "success/shutter", "seed": 72, "lufs": -23},
+    {"name": "click", "want": "a single mechanical keyboard key press", "sound": "tick/key", "seed": 72, "lufs": -32},
+    {"name": "key-1", "want": "a single mechanical keyboard key press", "sound": "tick/key", "seed": 73, "lufs": -29},
+    {"name": "key-2", "want": "a single mechanical keyboard key press", "sound": "tick/key", "seed": 74, "lufs": -29},
+    {"name": "key-3", "want": "a single mechanical keyboard key press", "sound": "tick/key", "seed": 75, "lufs": -29},
+    {"name": "key-4", "want": "a single mechanical keyboard key press", "sound": "tick/key", "seed": 76, "lufs": -29},
+    {"name": "key-space", "want": "a single mechanical keyboard key press", "sound": "tick/key", "seed": 77, "lufs": -29}
+  ]
+}

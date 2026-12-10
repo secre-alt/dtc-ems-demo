@@ -156,7 +156,6 @@ export const ChapterPick = ({
       )}
       {enter && <Sfx at={0} sound="promo2-air" volume={0.5} />}
       <Sfx at={PICK - 2} sound="click" volume={1.2} />
-      <Sfx at={PICK} sound="promo2-pop" />
       <Sfx at={PICK + 6} sound="promo2-air" />
       {enter && <Veil length={TITLE} leave={false} />}
     </AbsoluteFill>

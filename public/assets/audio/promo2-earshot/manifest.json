@@ -1,0 +1,186 @@
+{
+ "theme": null,
+ "format": "wav",
+ "formats": [
+  "wav"
+ ],
+ "sounds": [
+  {
+   "name": "promo2-air",
+   "file": "promo2-air.wav",
+   "files": [
+    "promo2-air.wav"
+   ],
+   "sound": "whoosh/soft",
+   "dur_s": 0.398,
+   "lufs_max": -22.0,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 3,
+    "recording": "recording 1 of 3"
+   }
+  },
+  {
+   "name": "promo2-pop",
+   "file": "promo2-pop.wav",
+   "files": [
+    "promo2-pop.wav"
+   ],
+   "sound": "hover/fingertip",
+   "dur_s": 0.344,
+   "lufs_max": -25.0,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "promo2-thump",
+   "file": "promo2-thump.wav",
+   "files": [
+    "promo2-thump.wav"
+   ],
+   "sound": "slam/title",
+   "dur_s": 0.45,
+   "lufs_max": -18.0,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 2,
+    "recording": "recording 1 of 2"
+   }
+  },
+  {
+   "name": "promo2-rise",
+   "file": "promo2-rise.wav",
+   "files": [
+    "promo2-rise.wav"
+   ],
+   "sound": "rise/reverse",
+   "dur_s": 1.148,
+   "lufs_max": -23.0,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 4,
+    "recording": "recording 1 of 4"
+   }
+  },
+  {
+   "name": "promo2-chime",
+   "file": "promo2-chime.wav",
+   "files": [
+    "promo2-chime.wav"
+   ],
+   "sound": "success/shutter",
+   "dur_s": 0.362,
+   "lufs_max": -23.0,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "click",
+   "file": "click.wav",
+   "files": [
+    "click.wav"
+   ],
+   "sound": "tick/key",
+   "dur_s": 0.064,
+   "lufs_max": -32.0,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 2,
+    "recording": "recording 1 of 2"
+   }
+  },
+  {
+   "name": "key-1",
+   "file": "key-1.wav",
+   "files": [
+    "key-1.wav"
+   ],
+   "sound": "tick/key",
+   "dur_s": 0.046,
+   "lufs_max": -29.0,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 2,
+    "of": 2,
+    "recording": "recording 2 of 2"
+   }
+  },
+  {
+   "name": "key-2",
+   "file": "key-2.wav",
+   "files": [
+    "key-2.wav"
+   ],
+   "sound": "tick/key",
+   "dur_s": 0.06,
+   "lufs_max": -29.0,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 2,
+    "recording": "recording 1 of 2"
+   }
+  },
+  {
+   "name": "key-3",
+   "file": "key-3.wav",
+   "files": [
+    "key-3.wav"
+   ],
+   "sound": "tick/key",
+   "dur_s": 0.046,
+   "lufs_max": -29.0,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 2,
+    "of": 2,
+    "recording": "recording 2 of 2"
+   }
+  },
+  {
+   "name": "key-4",
+   "file": "key-4.wav",
+   "files": [
+    "key-4.wav"
+   ],
+   "sound": "tick/key",
+   "dur_s": 0.06,
+   "lufs_max": -29.0,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 2,
+    "recording": "recording 1 of 2"
+   }
+  },
+  {
+   "name": "key-space",
+   "file": "key-space.wav",
+   "files": [
+    "key-space.wav"
+   ],
+   "sound": "tick/key",
+   "dur_s": 0.046,
+   "lufs_max": -29.0,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 2,
+    "of": 2,
+    "recording": "recording 2 of 2"
+   }
+  }
+ ]
+}

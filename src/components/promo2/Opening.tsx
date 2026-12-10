@@ -47,16 +47,12 @@ export const Opening2 = ({
   return (
     <AbsoluteFill style={{ fontFamily: font }}>
       <Sky kind="wash" />
-      <Sfx at={6} sound="promo2-air" volume={0.5} />
       <Sfx at={HOOK - 10} sound="promo2-air" />
       <Sfx at={HOOK + 2} sound="promo2-pop" volume={0.8} />
       <Sfx at={MEET - 24} sound="promo2-rise" volume={0.5} />
       <Sfx at={MEET + 10} sound="promo2-thump" volume={0.9} />
-      <Sfx at={MEET + 12} sound="promo2-chime" volume={0.5} />
-      <Sfx at={LINE + 2} sound="promo2-pop" volume={0.45} />
       <Sfx at={RISE} sound="promo2-air" volume={0.9} />
       <Sfx at={OPENING - 14} sound="promo2-air" />
-      {PAPERS.map((paper, i) => <Sfx key={paper.title} at={20 + i * 4} sound="promo2-pop" volume={0.16} />)}
       {frame < HOOK && (
         <>
         {PAPERS.map((paper, i) => <Paper key={paper.title} paper={paper} index={i} />)}

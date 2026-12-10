@@ -39,7 +39,7 @@ import {
 } from "./PromoDemo";
 import { theme } from "./config/theme";
 
-const MUSIC = 0.55;
+const MUSIC = 0.65;
 
 export type PromoV2Props = PromoDemoProps & { voice: VoiceClips };
 
@@ -111,7 +111,7 @@ export const PromoDemoV2 = ({ chapters, voice }: PromoV2Props) => {
       backgroundColor: "#FFF7EE",
     } as CSSProperties}>
       <Audio
-        src={staticFile("assets/audio/promo2-music.wav")}
+        src={staticFile("assets/audio/promo2-earshot/music.mp3")}
         loop
         volume={(frame) =>
           interpolate(
@@ -124,7 +124,7 @@ export const PromoDemoV2 = ({ chapters, voice }: PromoV2Props) => {
           duck(frame, spoken)
         }
       />
-      <Voiceover lines={spoken} />
+      <Voiceover lines={spoken} volume={0.82} />
       <Series>
         <Series.Sequence durationInFrames={OPENING}>
           <Opening2

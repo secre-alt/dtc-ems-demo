@@ -378,12 +378,11 @@ export const Shot2 = ({
       {clicked && (
         <>
           <Sfx at={PRESS - 2} sound="click" volume={1.6} />
-          <Sfx at={PRESS} sound="promo2-thump" volume={0.45} />
           <Sfx at={RESUME} sound="promo2-pop" volume={0.6} />
         </>
       )}
       <Sequence layout="none">
-        <InteractionSounds events={sounds} trim={0} fps={FPS} />
+        <InteractionSounds events={sounds} trim={0} fps={FPS} folder="assets/audio/promo2-earshot" level={0.25} />
       </Sequence>
     </AbsoluteFill>
   );

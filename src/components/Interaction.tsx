@@ -23,10 +23,14 @@ export const InteractionSounds = ({
   events,
   trim,
   fps,
+  folder = "assets/audio",
+  level = 1,
 }: {
   events: SoundEvent[];
   trim: number;
   fps: number;
+  folder?: string;
+  level?: number;
 }) => (
   <>
     {events.map((event, i) => {
@@ -41,7 +45,7 @@ export const InteractionSounds = ({
             : `key-${keyNumber(i)}`;
       return (
         <Sequence key={i} from={from} durationInFrames={frames} layout="none">
-          <Audio src={staticFile(`assets/audio/${file}.wav`)} volume={volume} />
+          <Audio src={staticFile(`${folder}/${file}.wav`)} volume={volume * level} />
         </Sequence>
       );
     })}
