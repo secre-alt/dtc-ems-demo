@@ -11,6 +11,9 @@ public/assets/capture-manifest.json
 
 # Ignore the output video from Git but not videos you import into src/.
 out
+/tools/mcp-for-blender/
+/tools/blender-releases.html
+/scripts/__pycache__/
 
 # A local copy of a third-party skill, kept out of this project.
 video-shotcraft-skill/

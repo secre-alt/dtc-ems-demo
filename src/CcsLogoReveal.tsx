@@ -7,6 +7,8 @@ import {
   Easing,
   Img,
   interpolate,
+  OffthreadVideo,
+  Sequence,
   staticFile,
   useCurrentFrame,
 } from "remotion";
@@ -14,14 +16,12 @@ import React, { useId } from "react";
 import tracePaths from "./config/ccs-trace.json";
 
 // Blueprint trace of the CCS emblem, a 3D build, a glow, then a Christmas
-// greeting. 9:16, 30 fps, 39.5 seconds. Soundtrack: scripts/generate-ccs-logo-audio.py.
+// greeting. 9:16, 30 fps, 41.4 seconds. Soundtrack: scripts/generate-ccs-logo-audio.py.
 export const CCS_WIDTH = 1080;
 export const CCS_HEIGHT = 1920;
 export const CCS_FPS = 30;
-// Double the sketch time, then preserve the later scene pacing at 1.5x slower.
-const SLOW = 1.5;
-const SKETCH_EXTRA = 190;
-export const CCS_TOTAL = (600 + SKETCH_EXTRA) * SLOW;
+// A quicker trace, slower assembly, and a hold before the final tilt.
+export const CCS_TOTAL = 1242;
 
 const ASSET = "assets/ccs";
 const GOLD = "#ffcd5a";
@@ -60,49 +60,28 @@ const LOGO_W = 900;
 const LOGO_H = 830;
 
 
-// Each part of the emblem is traced, then filled with gold, one after another.
-type Dir = "right" | "up" | "down" | "conic" | "radial";
-const PARTS: { key: string; label: string; dir: Dir }[] = [
-  { key: "rim", label: "SHIELD OUTLINE", dir: "conic" },
-  { key: "body", label: "FIELD AND CIRCUITS", dir: "up" },
-  { key: "person", label: "FIGURE", dir: "down" },
-  { key: "ccs", label: "MONOGRAM", dir: "right" },
-  { key: "nodes", label: "TECH NODES", dir: "radial" },
-  { key: "arc", label: "ARC LETTERING", dir: "right" },
-  { key: "ribbon", label: "BANNER", dir: "right" },
-];
+// Whole pieces cast into gold, then acquire engraved detail, as in the reference.
 const TRACE_START = 0;
-const TRACE_STEP = 12;
 const TRACE_LEN = 190;
 const FILL_LAG = 12;
-const FILL_LEN = 12;
-// Shield and ribbon first, inner relief next, then the monogram and fine details.
-const BUILD_ORDER = [0, 1, 2, 3, 4, 4, 0];
-const fillP = (f: number, i: number) => {
-  const a = TRACE_START + BUILD_ORDER[i] * TRACE_STEP + TRACE_LEN + FILL_LAG;
-  return seg(f, a, a + FILL_LEN, out);
-};
-const FILL_DONE = TRACE_START + 4 * TRACE_STEP + TRACE_LEN + FILL_LAG + FILL_LEN; // 262
+const BUILD_PARTS = [
+  { mask: 0, start: 150, end: 176, detail: 178 }, // Shield casting.
+  { mask: 1, start: 150, end: 176, detail: 178 },
+  { mask: 6, start: 150, end: 176, detail: 178 }, // Ribbon belongs to the outer casting.
+  { mask: 5, start: 178, end: 202, detail: 188 }, // Engraved heading.
+  { mask: 2, start: 202, end: 222, detail: 212 }, // Figure relief.
+  { mask: 3, start: 222, end: 248, detail: 236 }, // CCS casting.
+  { mask: 4, start: 244, end: 262, detail: 250 }, // Fine relief.
+];
+const FILL_DONE = 262;
 const maskStyle = (img: string): React.CSSProperties => ({
   WebkitMaskImage: img,
   maskImage: img,
   WebkitMaskSize: "100% 100%",
   maskSize: "100% 100%",
 });
-const sweep = (dir: Dir, q: number, band: number, feather = 0.01) => {
-  const from = q - band;
-  switch (dir) {
-    case "conic":
-      return `conic-gradient(from -135deg at 50% 52%, transparent ${from * 3.6}deg, #000 ${from * 3.6 + 0.01}deg, #000 ${(q - feather) * 3.6}deg, transparent ${q * 3.6}deg)`;
-    case "radial":
-      return `radial-gradient(circle at 50% 50%, transparent ${from * 0.6}%, #000 ${from * 0.6 + 0.01}%, #000 ${(q - feather) * 0.6}%, transparent ${q * 0.6}%)`;
-    default: {
-      const a = dir === "right" ? "90deg" : dir === "up" ? "0deg" : "180deg";
-      return `linear-gradient(${a}, transparent ${from}%, #000 ${from + 0.01}%, #000 ${q - feather}%, transparent ${q}%)`;
-    }
-  }
-};
-const partMask = (i: number) => `url(${staticFile(`${ASSET}/fill_${i}.png`)})`;
+const sweep = (_dir: "down", q: number, band: number) =>
+  `linear-gradient(180deg, transparent ${q - band}%, #000 ${q - band + 0.01}%, #000 ${q}%, transparent ${q + 0.01}%)`;
 
 // Distance-based timing keeps the cutting tip attached to the actual logo strokes.
 const STROKES = tracePaths.map((points) => {
@@ -140,26 +119,23 @@ const LaserTrace = ({ f }: { f: number }) => {
   );
 };
 
-const PartFill = ({ i, p, outline, depth }: { i: number; p: number; outline: number; depth: number }) => {
-  const q = p * 112;
-  return (
-    <div style={{ position: "absolute", inset: 0 }}>
-      {p > 0 && Array.from({ length: depth }, (_, layer) => (
-        <div key={layer} style={{ position: "absolute", inset: 0, ...maskStyle(partMask(i)), transform: `translateZ(${-2 * (depth - layer)}px)`, filter: "brightness(.48)" }}>
-          <div style={{ position: "absolute", inset: 0, ...maskStyle(sweep(PARTS[i].dir, q, 200)) }}>
-            <Img src={staticFile(`${ASSET}/gold.png`)} style={{ width: LOGO_W, height: LOGO_H }} />
-          </div>
+const GoldBuild = ({ f }: { f: number }) => (
+  <div style={{ position: "absolute", inset: 0, transformStyle: "preserve-3d" }}>
+    {BUILD_PARTS.map(({ mask, start, end, detail }) => {
+      const cast = seg(f, start, end, out);
+      const engraving = seg(f, detail, Math.max(end, detail + 16), ease);
+      return (
+        <div key={mask} style={{ position: "absolute", inset: 0, ...maskStyle(`url(${staticFile(`${ASSET}/fill_${mask}.png`)})`) }}>
+          {cast < 1 && <div style={{ position: "absolute", inset: 0, opacity: 1 - cast }}><LaserTrace f={f} /></div>}
+          {cast > 0 && <div style={{ position: "absolute", inset: 0, opacity: cast }}>
+            <div style={{ position: "absolute", inset: 0, ...maskStyle(`url(${staticFile(`${ASSET}/gold.png`)})`), background: "linear-gradient(125deg, #fff0a5 0%, #e6b249 42%, #f7d477 65%, #b77b21 100%)" }} />
+            <Img src={staticFile(`${ASSET}/gold.png`)} style={{ position: "absolute", inset: 0, width: LOGO_W, height: LOGO_H, opacity: engraving }} />
+          </div>}
         </div>
-      ))}
-      <div style={{ position: "absolute", inset: 0, ...maskStyle(partMask(i)) }}>
-        {p < 1 && <div style={{ position: "absolute", inset: 0, opacity: outline * (1 - p) }}><LaserTrace f={TRACE_LEN} /></div>}
-        {p > 0 && <div style={{ position: "absolute", inset: 0, ...maskStyle(sweep(PARTS[i].dir, q, 200, 1.8)) }}>
-          <Img src={staticFile(`${ASSET}/gold.png`)} style={{ width: LOGO_W, height: LOGO_H }} />
-        </div>}
-      </div>
-    </div>
-  );
-};
+      );
+    })}
+  </div>
+);
 
 // ---------------------------------------------------------------- blueprint
 const Blueprint = ({ f }: { f: number }) => {
@@ -292,14 +268,7 @@ const Logo3D = ({ f }: { f: number }) => {
         ))}
         {front && (
           <div style={{ position: "absolute", inset: 0 }}>
-            {f < TRACE_LEN + FILL_LEN && (
-              <div style={{ position: "absolute", inset: 0, opacity: 1 - seg(f, TRACE_LEN, TRACE_LEN + FILL_LEN) }}>
-                <LaserTrace f={f} />
-              </div>
-            )}
-            {PARTS.map((_, i) => (
-              <PartFill key={`f${i}`} i={i} p={fillP(f, i)} outline={seg(f, TRACE_LEN, TRACE_LEN + FILL_LAG)} depth={f < FILL_DONE && fillP(f, i) === 1 ? 6 : 0} />
-            ))}
+            <GoldBuild f={f} />
             {color > 0 && (
               <div style={{ position: "absolute", inset: 0, ...maskStyle(sweep("down", color * 112, 200)) }}>
                 <Img src={staticFile(`${ASSET}/logo.png`)} style={{ width: LOGO_W, height: LOGO_H }} />
@@ -546,8 +515,13 @@ const Title = ({ f }: { f: number }) => {
 
 // ------------------------------------------------------------------- video
 export const CcsLogoReveal = () => {
-  const time = useCurrentFrame() / SLOW;
-  const f = time < TRACE_LEN * 2 ? time / 2 : time - SKETCH_EXTRA;
+  const frame = useCurrentFrame();
+  const f = interpolate(
+    frame,
+    [0, 480, 516, 660, 690, 780, CCS_TOTAL],
+    [0, TRACE_LEN, TRACE_LEN + FILL_LAG, FILL_DONE, FILL_DONE, 292, 600],
+    clamp,
+  );
   const blue = 1 - seg(f, 300, 336);
   const warm = seg(f, 316, 352);
   const flash = interpolate(f, [292, 312, 345], [0, 1, 0], clamp);
@@ -555,11 +529,11 @@ export const CcsLogoReveal = () => {
   const move = seg(f, 330, 400, out);
   const y = interpolate(move, [0, 1], [515, 110]);
   const scale = interpolate(move, [0, 1], [1, 0.68]);
-  const zoom = 1 + 0.1 * seg(f, 0, 300, Easing.linear);
+  const zoom = 1 + 0.1 * seg(f, 330, 400, Easing.linear);
   const hum = interpolate(f, [0, 20, 570, 600], [0, 1, 1, 0], clamp);
   return (
     <AbsoluteFill style={{ background: "#061a3c", opacity: hum > 0 ? 1 : 1 }}>
-      <Audio src={staticFile("assets/audio/ccs-logo-reveal-slow-sketch.wav")} />
+      <Audio src={staticFile("assets/audio/ccs-logo-reveal-paced.wav")} />
       {blue > 0 && (
         <AbsoluteFill style={{ opacity: blue }}>
           <Blueprint f={f} />
@@ -574,6 +548,7 @@ export const CcsLogoReveal = () => {
         style={{
           position: "absolute",
           left: 90,
+          opacity: frame < 811 ? 1 - seg(frame, 379, 391) : 1,
           top: y,
           width: LOGO_W,
           height: LOGO_H,
@@ -584,6 +559,9 @@ export const CcsLogoReveal = () => {
       >
         <Logo3D f={f} />
       </div>
+      <Sequence from={379} durationInFrames={432} style={{ opacity: seg(frame, 379, 391) }}>
+        <OffthreadVideo src={staticFile("assets/ccs/blender-process.webm")} transparent muted style={{ width: "100%", height: "100%", filter: "drop-shadow(0 24px 24px rgba(0,0,0,.45))" }} />
+      </Sequence>
       {/* glow */}
       <AbsoluteFill
         style={{
