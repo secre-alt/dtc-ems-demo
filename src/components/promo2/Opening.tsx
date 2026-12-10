@@ -53,6 +53,26 @@ export const Opening2 = ({
       <Sfx at={MEET + 10} sound="promo2-thump" volume={0.9} />
       <Sfx at={RISE} sound="promo2-air" volume={0.9} />
       <Sfx at={OPENING - 14} sound="promo2-air" />
+      {/* Paperwork drifts in, one sheet at a time. */}
+      {PAPERS.map((paper, i) => (
+        <Sfx key={`${paper.title}-in`} at={14 + i * 4} sound="promo2-whoosh" volume={0.22} />
+      ))}
+      {PAPERS.map((paper, i) => (
+        <Sfx key={`${paper.title}-land`} at={32 + i * 4} sound="promo2-pop" volume={0.2} />
+      ))}
+      {/* The question types in, word by word. */}
+      {first.split(" ").map((word, i) => (
+        <Sfx key={`first-${i}`} at={6 + i * 6} sound="click" volume={0.55} />
+      ))}
+      {last.split(" ").map((word, i) => (
+        <Sfx key={`last-${i}`} at={34 + i * 8} sound="promo2-pop" volume={0.6} />
+      ))}
+      {/* The sheets are pulled into the middle. */}
+      <Sfx at={HOOK - 12} sound="promo2-whoosh" volume={0.6} />
+      {/* The logo and name close in, then settle. */}
+      <Sfx at={MEET} sound="promo2-whoosh" volume={0.5} />
+      <Sfx at={MEET + 16} sound="promo2-ding" volume={0.35} />
+      <Sfx at={LINE} sound="promo2-whoosh" volume={0.35} />
       {frame < HOOK && (
         <>
         {PAPERS.map((paper, i) => <Paper key={paper.title} paper={paper} index={i} />)}
