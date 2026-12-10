@@ -25,7 +25,7 @@ BYTES_PER_SECOND = 128000 / 8
 
 
 def main():
-    key = os.environ.get("ELEVENLABS_API_KEY")
+    key = (os.environ.get("ELEVENLABS_API_KEY") or "").strip().strip("\"'")
     if not key:
         sys.exit("Set ELEVENLABS_API_KEY in this terminal first. See README.md.")
     try:
