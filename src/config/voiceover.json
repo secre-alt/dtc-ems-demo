@@ -17,7 +17,7 @@
     "Request.payment": "Your payment is recorded.",
     "Request.released": "Follow every status along the way.",
     "Request.result": "Track it all the way to release.",
-    "Book.intro": "Need the Registrar? Skip the line. Book a visit.",
+    "Book.intro": "Need the Registrar? Book a visit.",
     "Book.booking.3": "Just pick a date and time.",
     "Book.booking.result": "Send your appointment request.",
     "Book.confirmation": "The Registrar confirms it.",
@@ -31,6 +31,7 @@
     "meet": "[excited] [bright, confident]",
     "words": "[confident] [crisp, rhythmic, a beat between each word]",
     "brand": "[warmly] [proud, closing tagline]",
+    "Book.intro": "[confident] [warm, lower pitch, relaxed and natural, not rushed]",
     "": "[confident] [upbeat promo narrator] [energetic, steady pace]"
   }
 }
