@@ -8,7 +8,7 @@ import { FPS, clamp } from "../flow/shared";
 
 const FOLDER = "assets/voiceover";
 // The most a long line is sped up to fit its part.
-const FASTEST = 1.15;
+const FASTEST = 1.2;
 // The music's share of its level while someone speaks.
 const DUCKED = 0.35;
 const FADE = 8;
